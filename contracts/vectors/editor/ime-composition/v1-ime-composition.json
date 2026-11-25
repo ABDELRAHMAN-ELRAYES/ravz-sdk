@@ -1,0 +1,46 @@
+{
+  "conformanceFormatVersion": 1,
+  "suite": "ime-composition",
+  "vectors": [
+    {
+      "id": "IME-001-start-update-commit-and-undo",
+      "steps": [
+        { "intent": "insert_block_paragraph" },
+        { "intent": "insert_text", "text": "Hello ", "tickMs": 100 },
+        { "intent": "start_composition", "block": 1, "utf16Offset": 6 },
+        { "intent": "update_composition", "text": "n", "selectionUtf16": 1 },
+        { "intent": "update_composition", "text": "ni", "selectionUtf16": 2 },
+        { "intent": "split_conflict", "expectError": "CMP-ACTIVE-CONFLICT" },
+        { "intent": "commit_composition", "finalText": "你好", "tickMs": 900 },
+        { "intent": "undo" },
+        { "intent": "redo" }
+      ],
+      "expectedPlainText": "Hello 你好",
+      "expectedUndoCount": 3
+    },
+    {
+      "id": "IME-002-cancel-composition-leaves-doc-unchanged",
+      "steps": [
+        { "intent": "insert_block_paragraph" },
+        { "intent": "insert_text", "text": "Stage", "tickMs": 100 },
+        { "intent": "start_composition", "block": 1, "utf16Offset": 5 },
+        { "intent": "update_composition", "text": "tmp", "selectionUtf16": 3 },
+        { "intent": "cancel_composition" }
+      ],
+      "expectedPlainText": "Stage",
+      "expectedUndoCount": 2
+    },
+    {
+      "id": "IME-003-grapheme-delete-zwj-and-arabic-replace-range-utf16",
+      "steps": [
+        { "intent": "insert_block_paragraph" },
+        { "intent": "insert_text", "text": "مُحَمَّد 👨‍👩‍👧‍👦!", "tickMs": 100 },
+        { "intent": "set_cursor_utf16", "block": 1, "utf16Offset": 20 },
+        { "intent": "delete_backward_grapheme", "tickMs": 700 },
+        { "intent": "replace_range_utf16", "block": 1, "startUtf16": 0, "endUtf16": 8, "text": "أَحْمَد", "tickMs": 1400 }
+      ],
+      "expectedPlainText": "أَحْمَد !",
+      "expectedUndoCount": 4
+    }
+  ]
+}

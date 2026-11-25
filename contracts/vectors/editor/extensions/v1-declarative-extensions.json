@@ -1,0 +1,129 @@
+{
+  "formatVersion": 1,
+  "suite": "extensions/v1-declarative-extensions",
+  "vectors": [
+    {
+      "id": "EXT-001-manifest-custom-block-inline-command",
+      "manifest": {
+        "extensionAbiVersion": 1,
+        "blocks": [
+          {
+            "typeId": "tally.metric_card",
+            "textCapability": "PlainText",
+            "childConstraint": { "mode": "Disallowed" },
+            "properties": [
+              { "name": "score", "kind": "float", "required": true, "min": 0.0 },
+              { "name": "trend", "kind": "enum", "allowed": ["up", "down"], "default": "up" }
+            ]
+          }
+        ],
+        "inlines": [
+          {
+            "kind": "tally.mention",
+            "attributes": [
+              { "name": "userId", "kind": "string", "required": true },
+              { "name": "handle", "kind": "string", "required": true }
+            ]
+          }
+        ],
+        "commands": [
+          {
+            "id": "tally.insert_card",
+            "action": {
+              "type": "InsertBlockAfter",
+              "blockType": "tally.metric_card",
+              "properties": { "score": 9.5 }
+            }
+          }
+        ]
+      },
+      "steps": [
+        { "type": "InsertInlineNode", "kind": "tally.mention", "attrs": { "userId": "u-1", "handle": "@ada" } },
+        { "type": "Custom", "name": "tally.insert_card", "args": {} },
+        { "type": "Undo" },
+        { "type": "Redo" }
+      ],
+      "expectedOutcome": { "status": "ok", "expectedCustomBlockType": "tally.metric_card", "expectedInlineUtf16Len": 1 }
+    },
+    {
+      "id": "EXT-002-reserved-core-prefix-rejected",
+      "manifest": {
+        "extensionAbiVersion": 1,
+        "blocks": [
+          { "typeId": "core.custom_illegal", "textCapability": "PlainText", "childConstraint": { "mode": "Disallowed" } }
+        ]
+      },
+      "expectedOutcome": { "status": "error", "errorCode": "EXT-REG-RESERVED-PREFIX" }
+    },
+    {
+      "id": "EXT-003-duplicate-block-rejected",
+      "manifest": {
+        "extensionAbiVersion": 1,
+        "blocks": [
+          { "typeId": "acme.badge", "textCapability": "None", "childConstraint": { "mode": "Disallowed" } },
+          { "typeId": "acme.badge", "textCapability": "None", "childConstraint": { "mode": "Disallowed" } }
+        ]
+      },
+      "expectedOutcome": { "status": "error", "errorCode": "EXT-REG-DUPLICATE" }
+    },
+    {
+      "id": "EXT-004-abi-version-mismatch",
+      "manifest": {
+        "extensionAbiVersion": 99,
+        "blocks": []
+      },
+      "expectedOutcome": { "status": "error", "errorCode": "EXT-ABI-VERSION-MISMATCH" }
+    },
+    {
+      "id": "EXT-005-invalid-float-constraint-rejected",
+      "manifest": {
+        "extensionAbiVersion": 1,
+        "blocks": [
+          {
+            "typeId": "tally.metric_card",
+            "textCapability": "PlainText",
+            "childConstraint": { "mode": "Disallowed" },
+            "properties": [
+              { "name": "score", "kind": "float", "required": true, "min": 0.0 }
+            ]
+          }
+        ],
+        "commands": [
+          {
+            "id": "tally.bad_insert",
+            "action": {
+              "type": "InsertBlockAfter",
+              "blockType": "tally.metric_card",
+              "properties": { "score": -2.5 }
+            }
+          }
+        ]
+      },
+      "steps": [
+        { "type": "Custom", "name": "tally.bad_insert", "args": {} }
+      ],
+      "expectedOutcome": { "status": "error", "errorCode": "SCH-INVALID-PROPERTY" }
+    },
+    {
+      "id": "EXT-006-unknown-block-preserve-inert-roundtrip",
+      "unknownBlockPolicy": "preserve",
+      "document": {
+        "schemaVersion": 1,
+        "documentId": "00000000000000000000000000000099",
+        "metadata": {},
+        "deletedBlockIds": [],
+        "blocks": [
+          {
+            "id": "00000000000000000000000000000101",
+            "type": "vendor.unknown_widget",
+            "parentId": null,
+            "position": "V",
+            "properties": { "zoom": 1.25, "title": "Saved" },
+            "content": [{ "kind": "text", "text": "Inert text", "marks": [] }]
+          }
+        ]
+      },
+      "expectedOutcome": { "status": "ok", "preservedBlockType": "vendor.unknown_widget" }
+    }
+  ]
+}
