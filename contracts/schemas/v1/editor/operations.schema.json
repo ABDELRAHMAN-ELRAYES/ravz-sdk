@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/editor-contracts/v1/operations.schema.json",
+  "title": "RavzOperation",
+  "description": "Atomic invertible document operations executed inside TransactionExecutor.",
+  "type": "object",
+  "required": [
+    "op"
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "enum": [
+        "InsertBlock",
+        "InsertPositionedBlock",
+        "RestoreSubtree",
+        "DeleteBlock",
+        "MoveBlock",
+        "SetBlockPlacement",
+        "SplitBlock",
+        "MergeBlocks",
+        "ChangeBlockType",
+        "RestoreBlockState",
+        "UpdateProperties",
+        "ReplaceProperties",
+        "InsertText",
+        "InsertRichSlice",
+        "DeleteText",
+        "ReplaceRichRange",
+        "ApplyMark",
+        "RemoveMark",
+        "InsertInlineNode"
+      ]
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

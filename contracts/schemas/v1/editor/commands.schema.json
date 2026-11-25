@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/editor-contracts/v1/commands.schema.json",
+  "title": "RavzCommand",
+  "description": "Two-phase high-level user commands supported by EditorEngine.",
+  "type": "object",
+  "required": [
+    "command"
+  ],
+  "properties": {
+    "command": {
+      "type": "string",
+      "enum": [
+        "InsertText",
+        "DeleteBackward",
+        "DeleteForward",
+        "ToggleMark",
+        "ApplyMark",
+        "RemoveMark",
+        "ApplyLink",
+        "RemoveLink",
+        "InsertBlockBefore",
+        "InsertBlockAfter",
+        "InsertChildBlock",
+        "DeleteSelectionOrBlock",
+        "DeleteBlocks",
+        "DuplicateBlocks",
+        "SplitBlockAtSelection",
+        "MergeWithPreviousBlock",
+        "MoveBlock",
+        "MoveBlocks",
+        "MoveBlockUp",
+        "MoveBlockDown",
+        "ChangeBlockType",
+        "TransformBlocks",
+        "ReplaceBlock",
+        "ExecuteSlashCommand",
+        "IndentBlock",
+        "OutdentBlock",
+        "ToggleTodo",
+        "ToggleCollapse",
+        "InsertInlineNode",
+        "UpdateBlockProperties",
+        "UpdateBlockContent",
+        "UpdateDocumentMetadata",
+        "Undo",
+        "Redo",
+        "Custom"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

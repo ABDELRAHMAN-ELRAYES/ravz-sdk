@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ravz Declarative Cross-FFI Extension Manifest",
+  "contractVersion": 1,
+  "extensionAbiVersion": 1,
+  "type": "object",
+  "required": [
+    "extensionAbiVersion"
+  ],
+  "properties": {
+    "extensionAbiVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "typeId",
+          "textCapability"
+        ],
+        "properties": {
+          "typeId": {
+            "type": "string",
+            "pattern": "^(?!core\\.)[a-z0-9_.-]+$"
+          },
+          "textCapability": {
+            "type": "string",
+            "enum": [
+              "None",
+              "PlainText",
+              "RichText"
+            ]
+          },
+          "childConstraint": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "Disallowed",
+                  "AnyRegistered",
+                  "OnlyTypes"
+                ]
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "convertibleTo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "properties": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/$defs/FieldSpec"
+            }
+          }
+        }
+      }
+    },
+    "inlines": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^(?!core\\.)[a-z0-9_.-]+$"
+          },
+          "attributes": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/$defs/FieldSpec"
+            }
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?!core\\.)[a-z0-9_.-]+$"
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "InsertBlockAfter",
+                  "InsertInlineNode"
+                ]
+              },
+              "blockType": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "properties": {
+                "type": "object"
+              },
+              "attrs": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "FieldSpec": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "boolean",
+            "integer",
+            "float",
+            "string",
+            "enum",
+            "safe_url"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "allowed": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string"
+          }
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default": {}
+      }
+    }
+  }
+}

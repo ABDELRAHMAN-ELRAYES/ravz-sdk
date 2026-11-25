@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/editor-contracts/v1/changeset.schema.json",
+  "title": "RavzChangeSet",
+  "description": "Granular delta emitted synchronously upon atomic transaction commit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "revision",
+    "insertedBlocks",
+    "updatedBlocks",
+    "deletedBlocks",
+    "movedBlocks",
+    "affectedParents",
+    "selectionChanged",
+    "activeMarksChanged",
+    "historyChanged",
+    "compositionChanged"
+  ],
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "string"
+    },
+    "docChanged": {
+      "type": "boolean"
+    },
+    "metadataChanged": {
+      "type": "boolean"
+    },
+    "insertedBlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "updatedBlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deletedBlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "movedBlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "affectedParents": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "selectionChanged": {
+      "type": "boolean"
+    },
+    "activeMarksChanged": {
+      "type": "boolean"
+    },
+    "historyChanged": {
+      "type": "boolean"
+    },
+    "compositionChanged": {
+      "type": "boolean"
+    }
+  }
+}
