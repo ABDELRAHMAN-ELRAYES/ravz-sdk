@@ -1,0 +1,40 @@
+name: Conformance, Stress & Performance Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  conformance-stress-and-perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Zero-Dep, License, Architecture & ABI Release Checks
+        run: |
+          ./tools/arch-check/verify-zero-deps.sh
+          ./tools/arch-check/verify-architecture.sh
+          ./tools/release/verify-release-package.sh
+      - name: Format, Clippy & Full Rust + Extension Conformance (CONF-001)
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo test -p ravz-conformance --test conformance
+      - name: Stress & 100k-Op FFI Memory Soak Suite (STRESS-001..005)
+        run: |
+          cargo test --release -p ravz-stress-tests -- --nocapture
+      - name: Cross-Layer JSI Conformance & Ratified PERF-001 / PERF-003 Gates
+        run: |
+          ./tools/build/build-host.sh
+          ./tools/size-report/verify-bundle-size.sh
+          ./target/host-tests/ffi_jsi_asan_test
+          make conformance
+          make rn-test
+          make bench
