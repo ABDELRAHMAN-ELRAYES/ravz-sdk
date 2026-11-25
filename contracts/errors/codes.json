@@ -1,0 +1,290 @@
+{
+  "contractVersion": 1,
+  "errors": [
+    {
+      "code": "ID-ZERO-RESERVED",
+      "domain": "identity",
+      "phase": 1
+    },
+    {
+      "code": "ID-DUPLICATE-BLOCK",
+      "domain": "identity",
+      "phase": 1
+    },
+    {
+      "code": "ID-NOT-FOUND",
+      "domain": "identity",
+      "phase": 1
+    },
+    {
+      "code": "ID-INVALID-FORMAT",
+      "domain": "identity",
+      "phase": 1
+    },
+    {
+      "code": "STR-MISSING-PARENT",
+      "domain": "structure",
+      "phase": 1
+    },
+    {
+      "code": "STR-CYCLE-DETECTED",
+      "domain": "structure",
+      "phase": 1
+    },
+    {
+      "code": "STR-MAX-DEPTH",
+      "domain": "structure",
+      "phase": 1
+    },
+    {
+      "code": "STR-INDEX-PARITY",
+      "domain": "structure",
+      "phase": 1
+    },
+    {
+      "code": "STR-INCOMPATIBLE-MERGE",
+      "domain": "structure",
+      "phase": 1
+    },
+    {
+      "code": "ORD-INVALID-KEY",
+      "domain": "ordering",
+      "phase": 1
+    },
+    {
+      "code": "SCH-UNKNOWN-BLOCK-TYPE",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "SCH-CHILDREN-DISALLOWED",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "SCH-INVALID-CHILD-TYPE",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "SCH-INVALID-PROPERTY",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "SCH-TEXT-CAPABILITY",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "SCH-CONVERSION-DISALLOWED",
+      "domain": "schema",
+      "phase": 1
+    },
+    {
+      "code": "TXT-INVALID-UTF8-BOUNDARY",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-INVALID-UTF16-OFFSET",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-RANGE-OUT-OF-BOUNDS",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-GRAPHEME-BOUNDARY",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-UNSAFE-URL",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-INVALID-INLINE-NODE",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "TXT-PLAIN-TEXT-VIOLATION",
+      "domain": "rich-text",
+      "phase": 1
+    },
+    {
+      "code": "SER-LIMIT-EXCEEDED",
+      "domain": "serialization",
+      "phase": 1
+    },
+    {
+      "code": "SER-UNSUPPORTED-VERSION",
+      "domain": "serialization",
+      "phase": 1
+    },
+    {
+      "code": "SER-MALFORMED-JSON",
+      "domain": "serialization",
+      "phase": 1
+    },
+    {
+      "code": "TX-ATOMIC-ROLLBACK",
+      "domain": "transactions",
+      "phase": 2
+    },
+    {
+      "code": "TX-LIMIT-EXCEEDED",
+      "domain": "transactions",
+      "phase": 2
+    },
+    {
+      "code": "TX-EMPTY-PLAN",
+      "domain": "transactions",
+      "phase": 2
+    },
+    {
+      "code": "TX-PRECONDITION-FAILED",
+      "domain": "transactions",
+      "phase": 2
+    },
+    {
+      "code": "MAP-INVALID-BOUNDARY",
+      "domain": "mapping",
+      "phase": 2
+    },
+    {
+      "code": "MAP-DELETED-TARGET",
+      "domain": "mapping",
+      "phase": 2
+    },
+    {
+      "code": "CMD-CANNOT-EXECUTE",
+      "domain": "commands",
+      "phase": 2
+    },
+    {
+      "code": "CMD-READ-ONLY",
+      "domain": "commands",
+      "phase": 2
+    },
+    {
+      "code": "CMD-UNKNOWN-COMMAND",
+      "domain": "commands",
+      "phase": 2
+    },
+    {
+      "code": "SEL-INVALID-BLOCK",
+      "domain": "selection",
+      "phase": 2
+    },
+    {
+      "code": "SEL-CAPABILITY-INVALID",
+      "domain": "selection",
+      "phase": 2
+    },
+    {
+      "code": "SEL-INVALID-OFFSET",
+      "domain": "selection",
+      "phase": 2
+    },
+    {
+      "code": "CMP-NOT-ACTIVE",
+      "domain": "composition",
+      "phase": 2
+    },
+    {
+      "code": "CMP-ACTIVE-CONFLICT",
+      "domain": "composition",
+      "phase": 2
+    },
+    {
+      "code": "CMP-INVALID-OFFSET",
+      "domain": "composition",
+      "phase": 2
+    },
+    {
+      "code": "HIS-NOTHING-TO-UNDO",
+      "domain": "history",
+      "phase": 2
+    },
+    {
+      "code": "HIS-NOTHING-TO-REDO",
+      "domain": "history",
+      "phase": 2
+    },
+    {
+      "code": "EXT-DUPLICATE-ID",
+      "domain": "extensions",
+      "phase": 2
+    },
+    {
+      "code": "EXT-NORMALIZE-LOOP",
+      "domain": "extensions",
+      "phase": 2
+    },
+    {
+      "code": "EXT-REGISTRATION-FAILED",
+      "domain": "extensions",
+      "phase": 2
+    },
+    {
+      "code": "EXT-REG-RESERVED-PREFIX",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "EXT-REG-DUPLICATE",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "EXT-REG-SEALED",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "EXT-REG-INVALID-SCHEMA",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "EXT-ABI-BOUNDED",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "EXT-ABI-VERSION-MISMATCH",
+      "domain": "extensions",
+      "phase": 4
+    },
+    {
+      "code": "RND-CUSTOM-RENDER-FAILED",
+      "domain": "rendering",
+      "phase": 4
+    },
+    {
+      "code": "THM-INVALID-TOKEN",
+      "domain": "theme",
+      "phase": 4
+    },
+    {
+      "code": "API-REGISTRY-SEALED",
+      "domain": "public-api",
+      "phase": 4
+    },
+    {
+      "code": "API-VERSION-MISMATCH",
+      "domain": "public-api",
+      "phase": 4
+    },
+    {
+      "code": "FFI-ABI-MISMATCH",
+      "domain": "ffi",
+      "phase": 5
+    }
+  ]
+}

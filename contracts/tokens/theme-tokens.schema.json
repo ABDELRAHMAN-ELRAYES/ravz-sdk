@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/theme-tokens.v1.schema.json",
+  "title": "Ravz EditorTheme Tokens v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "colors",
+    "typography",
+    "spacing",
+    "radii",
+    "toolbar"
+  ],
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "background",
+        "surface",
+        "surfaceElevated",
+        "textPrimary",
+        "textSecondary",
+        "textMuted",
+        "accent",
+        "accentText",
+        "border",
+        "selectionFill",
+        "inlineCodeBg",
+        "inlineCodeText",
+        "codeBlockBg",
+        "calloutBg",
+        "quoteBorder",
+        "danger",
+        "link"
+      ],
+      "properties": {
+        "background": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string"
+        },
+        "surfaceElevated": {
+          "type": "string"
+        },
+        "textPrimary": {
+          "type": "string"
+        },
+        "textSecondary": {
+          "type": "string"
+        },
+        "textMuted": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string"
+        },
+        "accentText": {
+          "type": "string"
+        },
+        "border": {
+          "type": "string"
+        },
+        "selectionFill": {
+          "type": "string"
+        },
+        "inlineCodeBg": {
+          "type": "string"
+        },
+        "inlineCodeText": {
+          "type": "string"
+        },
+        "codeBlockBg": {
+          "type": "string"
+        },
+        "calloutBg": {
+          "type": "string"
+        },
+        "quoteBorder": {
+          "type": "string"
+        },
+        "danger": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bodyFontFamily",
+        "monoFontFamily",
+        "bodySize",
+        "bodyLineHeight",
+        "h1Size",
+        "h1LineHeight",
+        "h2Size",
+        "h2LineHeight",
+        "h3Size",
+        "h3LineHeight",
+        "codeSize",
+        "codeLineHeight",
+        "captionSize"
+      ],
+      "properties": {
+        "bodyFontFamily": {
+          "type": "string"
+        },
+        "monoFontFamily": {
+          "type": "string"
+        },
+        "bodySize": {
+          "type": "number",
+          "minimum": 10
+        },
+        "bodyLineHeight": {
+          "type": "number",
+          "minimum": 12
+        },
+        "h1Size": {
+          "type": "number",
+          "minimum": 14
+        },
+        "h1LineHeight": {
+          "type": "number",
+          "minimum": 16
+        },
+        "h2Size": {
+          "type": "number",
+          "minimum": 13
+        },
+        "h2LineHeight": {
+          "type": "number",
+          "minimum": 15
+        },
+        "h3Size": {
+          "type": "number",
+          "minimum": 12
+        },
+        "h3LineHeight": {
+          "type": "number",
+          "minimum": 14
+        },
+        "codeSize": {
+          "type": "number",
+          "minimum": 10
+        },
+        "codeLineHeight": {
+          "type": "number",
+          "minimum": 12
+        },
+        "captionSize": {
+          "type": "number",
+          "minimum": 9
+        }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "blockGap",
+        "indentStep"
+      ],
+      "properties": {
+        "xs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "md": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "xl": {
+          "type": "number",
+          "minimum": 0
+        },
+        "blockGap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "indentStep": {
+          "type": "number",
+          "minimum": 8
+        }
+      }
+    },
+    "radii": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sm",
+        "md",
+        "lg",
+        "pill"
+      ],
+      "properties": {
+        "sm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "md": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pill": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "toolbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "height",
+        "iconSize",
+        "activeItemBg",
+        "inactiveItemText"
+      ],
+      "properties": {
+        "height": {
+          "type": "number",
+          "minimum": 32
+        },
+        "iconSize": {
+          "type": "number",
+          "minimum": 12
+        },
+        "activeItemBg": {
+          "type": "string"
+        },
+        "inactiveItemText": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
