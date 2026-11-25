@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/document-format/v1/block.schema.json",
+  "title": "RavzBlock",
+  "description": "Normalized canonical block record with child-owned parentId and base-62 fractional position.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "parentId", "position", "properties", "content"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{1,32}$",
+      "not": { "pattern": "^0+$" },
+      "description": "Stable non-zero 128-bit BlockId."
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registered BlockTypeId (e.g., core.paragraph, core.heading)."
+    },
+    "parentId": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{1,32}$",
+          "not": { "pattern": "^0+$" }
+        }
+      ],
+      "description": "null for ParentId::Root, or parent BlockId string."
+    },
+    "position": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[0-9A-Za-z]{1,64}$",
+      "description": "Base-62 lexicographic fractional PositionKey."
+    },
+    "properties": {
+      "type": "object",
+      "description": "Type-validated sorted PropertyMap.",
+      "additionalProperties": true
+    },
+    "content": {
+      "$ref": "richtext.schema.json"
+    }
+  }
+}

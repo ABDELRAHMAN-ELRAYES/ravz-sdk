@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/document-format/v1/richtext.schema.json",
+  "title": "RavzRichText",
+  "description": "Canonical normalized sequence of inline rich-text segments.",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      { "$ref": "#/$defs/TextSegment" },
+      { "$ref": "#/$defs/HardBreakSegment" },
+      { "$ref": "#/$defs/InlineNodeSegment" }
+    ]
+  },
+  "$defs": {
+    "Mark": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["bold", "italic", "underline", "strikethrough", "code"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "href"],
+          "properties": {
+            "type": { "type": "string", "const": "link" },
+            "href": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "title": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "color"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["textColor", "highlight"]
+            },
+            "color": { "type": "string", "minLength": 1, "maxLength": 32 }
+          }
+        }
+      ]
+    },
+    "TextSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "text", "marks"],
+      "properties": {
+        "kind": { "type": "string", "const": "text" },
+        "text": { "type": "string", "minLength": 1 },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Mark" }
+        }
+      }
+    },
+    "HardBreakSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "const": "hard_break" }
+      }
+    },
+    "InlineNodeSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "nodeType", "attrs", "marks"],
+      "properties": {
+        "kind": { "type": "string", "const": "inline_node" },
+        "nodeType": { "type": "string", "minLength": 1 },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["boolean", "integer", "string"]
+          }
+        },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Mark" }
+        }
+      }
+    }
+  }
+}
