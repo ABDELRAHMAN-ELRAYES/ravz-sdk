@@ -1,0 +1,63 @@
+{
+  "conformanceFormatVersion": 1,
+  "suite": "editor-transactions",
+  "vectors": [
+    {
+      "id": "ED-TX-001-split-merge-list-indent-and-grouped-undo",
+      "steps": [
+        { "action": "insert_block", "blockType": "core.heading", "tickMs": 100 },
+        { "action": "insert_text", "text": "TitleEnd", "tickMs": 150 },
+        { "action": "set_cursor", "block": 1, "offset": 5 },
+        { "action": "split", "tickMs": 800 },
+        { "action": "backspace", "tickMs": 1500 },
+        { "action": "set_cursor", "block": 1, "offset": 0 },
+        { "action": "backspace", "tickMs": 2200 },
+        { "action": "insert_block", "blockType": "core.bullet_list_item", "tickMs": 3000 },
+        { "action": "insert_text", "text": "ItemA", "tickMs": 3100 },
+        { "action": "split", "tickMs": 3800 },
+        { "action": "indent", "block": 4, "tickMs": 4500 },
+        { "action": "split", "tickMs": 5200 },
+        { "action": "split", "tickMs": 5900 },
+        { "action": "undo" },
+        { "action": "redo" }
+      ],
+      "expectedBlocks": [
+        { "id": 1, "type": "core.paragraph", "parent": null, "text": "TitleEnd" },
+        { "id": 3, "type": "core.bullet_list_item", "parent": null, "text": "ItemA" },
+        { "id": 4, "type": "core.paragraph", "parent": null, "text": "" }
+      ]
+    },
+    {
+      "id": "ED-TX-002-cross-block-bold-and-stored-marks",
+      "steps": [
+        { "action": "insert_block", "blockType": "core.paragraph", "tickMs": 100 },
+        { "action": "insert_text", "text": "Alpha", "tickMs": 150 },
+        { "action": "insert_block", "blockType": "core.divider", "tickMs": 900 },
+        { "action": "insert_block", "blockType": "core.code", "tickMs": 1700 },
+        { "action": "insert_text", "text": "fn main() {}", "tickMs": 1750 },
+        { "action": "insert_block", "blockType": "core.paragraph", "tickMs": 2500 },
+        { "action": "insert_text", "text": "Omega", "tickMs": 2550 },
+        { "action": "select_range", "anchorBlock": 1, "anchorOffset": 1, "focusBlock": 4, "focusOffset": 3 },
+        { "action": "toggle_mark", "mark": "bold", "tickMs": 3200 },
+        { "action": "set_cursor", "block": 1, "offset": 0 },
+        { "action": "toggle_mark", "mark": "italic", "tickMs": 3300 },
+        { "action": "insert_text", "text": "X", "tickMs": 3400 }
+      ],
+      "expectedPlainTexts": [
+        { "id": 1, "text": "XAlpha" },
+        { "id": 3, "text": "fn main() {}" },
+        { "id": 4, "text": "Omega" }
+      ]
+    },
+    {
+      "id": "ED-TX-003-readonly-mode-and-empty-history-errors",
+      "steps": [
+        { "action": "undo", "expectError": "HIS-NOTHING-TO-UNDO" },
+        { "action": "redo", "expectError": "HIS-NOTHING-TO-REDO" },
+        { "action": "set_mode", "mode": "readonly" },
+        { "action": "insert_block", "blockType": "core.paragraph", "expectError": "CMD-READ-ONLY" }
+      ],
+      "expectedBlocks": []
+    }
+  ]
+}
