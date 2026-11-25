@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/editor-contracts/v1/input-intents.schema.json",
+  "title": "RavzInputIntent",
+  "description": "Platform-neutral native input, IME composition, and clipboard intents.",
+  "type": "object",
+  "required": [
+    "intent"
+  ],
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "InsertText",
+        "ReplaceRange",
+        "DeleteBackward",
+        "DeleteForward",
+        "InsertParagraph",
+        "InsertHardBreak",
+        "StartComposition",
+        "UpdateComposition",
+        "CommitComposition",
+        "CancelComposition",
+        "PastePlainText",
+        "PasteSlice"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}
