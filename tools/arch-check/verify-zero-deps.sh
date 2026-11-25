@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT_DIR"
+
+echo "[zero-dep-audit] Verifying Cargo workspace has zero external dependencies..."
+
+# Ensure Cargo.lock is synchronized with Cargo.toml without network access.
+cargo metadata --format-version 1 --offline > /dev/null
+
+if [[ ! -f Cargo.lock ]]; then
+    echo "ERROR: Cargo.lock is missing." >&2
+    exit 1
+fi
+
+# 1. In Cargo.lock, any external crate (crates.io, git, sparse registry) carries a `source = "..."` line.
+if grep -nE '^\s*source\s*=' Cargo.lock; then
+    echo "ERROR: External crate source detected in Cargo.lock! Zero external crates are permitted." >&2
+    exit 1
+fi
+
+# 2. Verify every package in Cargo.lock is an internal workspace `ravz-*` crate.
+NON_RAVZ_PKGS="$(awk '
+    /^\[\[package\]\]/ { in_pkg=1; next }
+    in_pkg && /^name = / {
+        gsub(/^name = "|"/, "", $0)
+        if ($0 !~ /^ravz-/) { print $0 }
+        in_pkg=0
+    }
+' Cargo.lock)"
+
+if [[ -n "$NON_RAVZ_PKGS" ]]; then
+    echo "ERROR: Unauthorized non-workspace package(s) in Cargo.lock:" >&2
+    echo "$NON_RAVZ_PKGS" >&2
+    exit 1
+fi
+
+# 3. Inspect all Cargo.toml files to ensure no external dependency entries exist.
+while IFS= read -r toml_file; do
+    bad_deps="$(awk '
+        /^\[((dev-|build-)?dependencies|workspace\.dependencies)\]/ { in_deps=1; next }
+        /^\[/ { in_deps=0; next }
+        in_deps && NF > 0 && $1 !~ /^#/ {
+            if ($0 !~ /^ravz-[a-z0-9_-]+[[:space:]]*=[[:space:]]*\{[[:space:]]*path[[:space:]]*=/) {
+                print FILENAME ":" NR ": " $0
+            }
+        }
+    ' "$toml_file")"
+    if [[ -n "$bad_deps" ]]; then
+        echo "ERROR: External or non-path dependency found in $toml_file:" >&2
+        echo "$bad_deps" >&2
+        exit 1
+    fi
+done < <(find . -maxdepth 4 -name "Cargo.toml" -not -path "./target/*" | sort)
+
+# 4. Verify crates/ravz-doc has zero dependencies of any kind.
+DOC_DEPS="$(awk '
+    /^\[(dev-|build-)?dependencies\]/ { in_deps=1; next }
+    /^\[/ { in_deps=0; next }
+    in_deps && NF > 0 && $1 !~ /^#/ { print $0 }
+' crates/ravz-doc/Cargo.toml)"
+if [[ -n "$DOC_DEPS" ]]; then
+    echo "ERROR: crates/ravz-doc/Cargo.toml must have zero dependencies, found:" >&2
+    echo "$DOC_DEPS" >&2
+    exit 1
+fi
+
+# 5. Verify crates/ravz-editor runtime dependencies contain ONLY ravz-doc.
+ED_DEPS="$(awk '
+    /^\[dependencies\]/ { in_deps=1; next }
+    /^\[/ { in_deps=0; next }
+    in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
+' crates/ravz-editor/Cargo.toml)"
+if [[ "$ED_DEPS" != "ravz-doc" ]]; then
+    echo "ERROR: crates/ravz-editor [dependencies] must contain exclusively ravz-doc, found: '$ED_DEPS'" >&2
+    exit 1
+fi
+
+# 6. Verify packages/react-native & packages/react package.json have zero runtime dependencies.
+for pkg_json in packages/react-native/package.json packages/react/package.json; do
+  if [[ -f "$pkg_json" ]]; then
+    node -e '
+      const fs = require("fs");
+      const filePath = process.argv[1];
+      const pkg = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      const deps = Object.keys(pkg.dependencies || {});
+      if (deps.length > 0) {
+        console.error(`ERROR: ${filePath} dependencies must be empty, found:`, deps);
+        process.exit(1);
+      }
+      const peers = Object.keys(pkg.peerDependencies || {});
+      const badPeers = peers.filter(p => p !== "react" && p !== "react-native" && p !== "react-dom");
+      if (badPeers.length > 0) {
+        console.error(`ERROR: ${filePath} unexpected peerDependencies:`, badPeers);
+        process.exit(1);
+      }
+      const devDeps = Object.keys(pkg.devDependencies || {});
+      if (devDeps.length > 0) {
+        console.error(`ERROR: ${filePath} devDependencies must be empty (zero external npm deps):`, devDeps);
+        process.exit(1);
+      }
+      if (pkg.license !== "Apache-2.0 OR MIT") {
+        console.error(`ERROR: ${filePath} license must be "Apache-2.0 OR MIT", found:`, pkg.license);
+        process.exit(1);
+      }
+    ' "$pkg_json"
+  fi
+done
+
+# 7. Verify license/SBOM cleanliness across Cargo workspace manifests.
+BAD_LICENSE="$(grep -L 'license' crates/*/Cargo.toml bindings/ffi/Cargo.toml || true)"
+if [[ -n "$BAD_LICENSE" ]]; then
+    echo "ERROR: Missing license field in Cargo manifests: $BAD_LICENSE" >&2
+    exit 1
+fi
+
+echo "[zero-dep-audit] OK — 0 external crates, 0 runtime npm dependencies, and license parity verified."
