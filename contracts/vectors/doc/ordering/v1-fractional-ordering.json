@@ -1,0 +1,93 @@
+{
+  "conformanceFormatVersion": 1,
+  "suite": "ordering",
+  "vectors": [
+    {
+      "id": "ORD-VAL-001-valid-base62",
+      "kind": "validate_key",
+      "key": "09AZaz",
+      "valid": true
+    },
+    {
+      "id": "ORD-VAL-002-empty-rejected",
+      "kind": "validate_key",
+      "key": "",
+      "valid": false
+    },
+    {
+      "id": "ORD-VAL-003-non-base62-rejected",
+      "kind": "validate_key",
+      "key": "V_1",
+      "valid": false
+    },
+    {
+      "id": "ORD-VAL-004-over-64-bytes-rejected",
+      "kind": "validate_key",
+      "key": "0000000000000000000000000000000000000000000000000000000000000000V",
+      "valid": false
+    },
+    {
+      "id": "ORD-BTW-001-initial",
+      "kind": "between",
+      "left": null,
+      "right": null,
+      "expected": "V"
+    },
+    {
+      "id": "ORD-BTW-002-append",
+      "kind": "between",
+      "left": "V",
+      "right": null,
+      "expected": "W"
+    },
+    {
+      "id": "ORD-BTW-003-prepend",
+      "kind": "between",
+      "left": null,
+      "right": "V",
+      "expected": "F"
+    },
+    {
+      "id": "ORD-BTW-004-midpoint",
+      "kind": "between",
+      "left": "A",
+      "right": "C",
+      "expected": "B"
+    },
+    {
+      "id": "ORD-BTW-005-adjacent-digits-extend",
+      "kind": "between",
+      "left": "A",
+      "right": "B",
+      "expected": "AV"
+    },
+    {
+      "id": "ORD-BTW-006-zero-exhausted-rebalance",
+      "kind": "between",
+      "left": null,
+      "right": "0",
+      "rebalanceRequired": true
+    },
+    {
+      "id": "ORD-BTW-007-trailing-zero-gap-rebalance",
+      "kind": "between",
+      "left": "A",
+      "right": "A0",
+      "rebalanceRequired": true
+    },
+    {
+      "id": "ORD-TIE-001-equal-keys-break-by-block-id",
+      "kind": "tie_break",
+      "keyA": "V",
+      "idA": 2,
+      "keyB": "V",
+      "idB": 9,
+      "expectedOrder": "less"
+    },
+    {
+      "id": "ORD-REBAL-001-220-consecutive-prepends",
+      "kind": "prepend_stress",
+      "count": 220
+    }
+  ]
+}

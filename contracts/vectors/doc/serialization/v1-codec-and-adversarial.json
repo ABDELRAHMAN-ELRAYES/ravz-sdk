@@ -1,0 +1,63 @@
+{
+  "conformanceFormatVersion": 1,
+  "suite": "serialization",
+  "vectors": [
+    {
+      "id": "SER-RT-001-multilingual-roundtrip",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"مرحبا Ravz\"},\"deletedBlockIds\":[\"00000000000000000000000000000099\"],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.toggle\",\"parentId\":null,\"position\":\"V\",\"properties\":{\"collapsed_default\":false},\"content\":[{\"kind\":\"text\",\"text\":\"Section 🇪🇬\",\"marks\":[{\"type\":\"bold\"}]}]},{\"id\":\"00000000000000000000000000000002\",\"type\":\"core.paragraph\",\"parentId\":\"00000000000000000000000000000001\",\"position\":\"V\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"مرحبا بالعالم 👨‍👩‍👧‍👦\",\"marks\":[{\"type\":\"link\",\"href\":\"https://ravz.dev\",\"title\":\"Ravz\"}]}]},{\"id\":\"00000000000000000000000000000003\",\"type\":\"core.code\",\"parentId\":null,\"position\":\"W\",\"properties\":{\"language\":\"rust\"},\"content\":[{\"kind\":\"text\",\"text\":\"fn main() {}\",\"marks\":[]}]}]}"
+    },
+    {
+      "id": "SER-ERR-001-future-schema-version",
+      "rawJson": "{\"schemaVersion\":99,\"documentId\":\"1\",\"blocks\":[]}",
+      "expectError": "SER-UNSUPPORTED-VERSION"
+    },
+    {
+      "id": "SER-ERR-002-zero-document-id",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000000\",\"blocks\":[]}",
+      "expectError": "ID-ZERO-RESERVED"
+    },
+    {
+      "id": "SER-ERR-003-duplicate-block-id",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[]},{\"id\":\"1\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"V\",\"properties\":{},\"content\":[]}]}",
+      "expectError": "ID-DUPLICATE-BLOCK"
+    },
+    {
+      "id": "SER-ERR-004-cycle-in-blocks",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"core.toggle\",\"parentId\":\"2\",\"position\":\"V\",\"properties\":{\"collapsed_default\":false},\"content\":[]},{\"id\":\"2\",\"type\":\"core.toggle\",\"parentId\":\"1\",\"position\":\"V\",\"properties\":{\"collapsed_default\":false},\"content\":[]}]}",
+      "expectError": "STR-CYCLE-DETECTED"
+    },
+    {
+      "id": "SER-ERR-005-unknown-block-type",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"unknown.widget\",\"parentId\":null,\"position\":\"V\",\"properties\":{},\"content\":[]}]}",
+      "expectError": "SCH-UNKNOWN-BLOCK-TYPE"
+    },
+    {
+      "id": "SER-ERR-006-unsafe-link-url",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"V\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Click\",\"marks\":[{\"type\":\"link\",\"href\":\"javascript:alert(1)\",\"title\":null}]}]}]}",
+      "expectError": "TXT-UNSAFE-URL"
+    },
+    {
+      "id": "SER-ERR-007-exceed-max-json-depth",
+      "deepArrayNesting": 128,
+      "limits": { "maxJsonDepth": 32 },
+      "expectError": "SER-LIMIT-EXCEEDED"
+    },
+    {
+      "id": "SER-ERR-008-exceed-max-blocks",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[]},{\"id\":\"2\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"V\",\"properties\":{},\"content\":[]}]}",
+      "limits": { "maxBlocks": 1 },
+      "expectError": "SER-LIMIT-EXCEEDED"
+    },
+    {
+      "id": "SER-ERR-009-exceed-max-payload-bytes",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"blocks\":[]}",
+      "limits": { "maxPayloadBytes": 16 },
+      "expectError": "SER-LIMIT-EXCEEDED"
+    },
+    {
+      "id": "SER-ERR-010-unpaired-utf16-surrogate",
+      "rawJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"metadata\":{\"bad\":\"\\uD83D\"},\"blocks\":[]}",
+      "expectError": "SER-MALFORMED-JSON"
+    }
+  ]
+}

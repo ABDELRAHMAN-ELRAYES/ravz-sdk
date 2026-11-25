@@ -1,0 +1,33 @@
+{
+  "conformanceFormatVersion": 1,
+  "suite": "document-operations",
+  "vectors": [
+    {
+      "id": "DOC-OPS-001-nested-transforms-and-cycle-rejection",
+      "steps": [
+        { "op": "insert", "parent": null, "after": null, "blockType": "core.toggle", "text": "Root Toggle" },
+        { "op": "insert", "parent": 1, "after": null, "blockType": "core.paragraph", "text": "Hello world" },
+        { "op": "split", "blockId": 2, "byteOffset": 5 },
+        { "op": "move", "blockId": 1, "newParent": 2, "after": null, "expectError": "STR-CYCLE-DETECTED" },
+        { "op": "insert", "parent": 2, "after": null, "blockType": "core.paragraph", "text": "Illegal child", "expectError": "SCH-CHILDREN-DISALLOWED" },
+        { "op": "insert", "parent": 1, "after": 3, "blockType": "core.quote", "text": "Quote" },
+        { "op": "insert", "parent": 4, "after": null, "blockType": "core.heading", "text": "Disallowed in quote", "expectError": "SCH-INVALID-CHILD-TYPE" },
+        { "op": "merge", "targetId": 2, "sourceId": 3 }
+      ],
+      "expectedPreorder": [1, 2, 4]
+    },
+    {
+      "id": "DOC-OPS-002-reparent-delete-and-non-reuse",
+      "steps": [
+        { "op": "insert", "parent": null, "after": null, "blockType": "core.toggle", "text": "Container" },
+        { "op": "insert", "parent": 1, "after": null, "blockType": "core.paragraph", "text": "Child A" },
+        { "op": "insert", "parent": 1, "after": 2, "blockType": "core.paragraph", "text": "Child B" },
+        { "op": "remove", "blockId": 1, "policy": "reparent" },
+        { "op": "insert", "parent": null, "after": null, "blockId": 1, "blockType": "core.paragraph", "text": "Reuse attempt", "expectError": "ID-DUPLICATE-BLOCK" },
+        { "op": "change_type", "blockId": 2, "newType": "core.heading", "properties": { "level": 2 } },
+        { "op": "update_properties", "blockId": 2, "patch": { "level": 9 }, "expectError": "SCH-INVALID-PROPERTY" }
+      ],
+      "expectedPreorder": [2, 3]
+    }
+  ]
+}
