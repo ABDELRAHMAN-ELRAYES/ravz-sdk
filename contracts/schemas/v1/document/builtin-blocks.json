@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "builtinBlocks": [
+    {
+      "typeId": "core.paragraph",
+      "category": "text",
+      "textCapability": "RichText",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": {},
+      "requiredProperties": [],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.heading",
+      "category": "text",
+      "textCapability": "RichText",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": { "level": 1 },
+      "requiredProperties": ["level"],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.bullet_list_item",
+      "category": "list",
+      "textCapability": "RichText",
+      "childConstraint": {
+        "mode": "OnlyTypes",
+        "allowed": [
+          "core.paragraph",
+          "core.bullet_list_item",
+          "core.numbered_list_item",
+          "core.todo_item",
+          "core.quote",
+          "core.callout",
+          "core.toggle",
+          "core.code"
+        ]
+      },
+      "defaultProperties": {},
+      "requiredProperties": [],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.numbered_list_item",
+      "category": "list",
+      "textCapability": "RichText",
+      "childConstraint": {
+        "mode": "OnlyTypes",
+        "allowed": [
+          "core.paragraph",
+          "core.bullet_list_item",
+          "core.numbered_list_item",
+          "core.todo_item",
+          "core.quote",
+          "core.callout",
+          "core.toggle",
+          "core.code"
+        ]
+      },
+      "defaultProperties": {},
+      "requiredProperties": [],
+      "optionalProperties": ["start"]
+    },
+    {
+      "typeId": "core.todo_item",
+      "category": "list",
+      "textCapability": "RichText",
+      "childConstraint": {
+        "mode": "OnlyTypes",
+        "allowed": [
+          "core.paragraph",
+          "core.bullet_list_item",
+          "core.numbered_list_item",
+          "core.todo_item",
+          "core.quote",
+          "core.callout",
+          "core.toggle",
+          "core.code"
+        ]
+      },
+      "defaultProperties": { "checked": false },
+      "requiredProperties": ["checked"],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.quote",
+      "category": "structured",
+      "textCapability": "RichText",
+      "childConstraint": {
+        "mode": "OnlyTypes",
+        "allowed": [
+          "core.paragraph",
+          "core.bullet_list_item",
+          "core.numbered_list_item",
+          "core.todo_item",
+          "core.code"
+        ]
+      },
+      "defaultProperties": {},
+      "requiredProperties": [],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.callout",
+      "category": "structured",
+      "textCapability": "RichText",
+      "childConstraint": {
+        "mode": "OnlyTypes",
+        "allowed": [
+          "core.paragraph",
+          "core.bullet_list_item",
+          "core.numbered_list_item",
+          "core.todo_item",
+          "core.quote",
+          "core.code",
+          "core.image",
+          "core.file",
+          "core.bookmark",
+          "core.table"
+        ]
+      },
+      "defaultProperties": { "tone": "info" },
+      "requiredProperties": ["tone"],
+      "optionalProperties": ["icon"]
+    },
+    {
+      "typeId": "core.toggle",
+      "category": "structured",
+      "textCapability": "RichText",
+      "childConstraint": { "mode": "AnyRegistered" },
+      "defaultProperties": { "collapsed_default": false },
+      "requiredProperties": ["collapsed_default"],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.divider",
+      "category": "separator",
+      "textCapability": "None",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": {},
+      "requiredProperties": [],
+      "optionalProperties": []
+    },
+    {
+      "typeId": "core.image",
+      "category": "media",
+      "textCapability": "None",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": { "alt": "", "asset_id": "pending-image" },
+      "requiredProperties": ["alt"],
+      "optionalProperties": ["asset_id", "uri", "caption", "width", "height", "aspect_ratio"]
+    },
+    {
+      "typeId": "core.file",
+      "category": "media",
+      "textCapability": "None",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": {
+        "file_name": "attachment.bin",
+        "byte_size": 0,
+        "mime": "application/octet-stream",
+        "asset_id": "pending-asset"
+      },
+      "requiredProperties": ["file_name", "byte_size", "mime"],
+      "optionalProperties": ["asset_id", "uri", "caption"]
+    },
+    {
+      "typeId": "core.code",
+      "category": "developer",
+      "textCapability": "PlainText",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": { "language": "plain" },
+      "requiredProperties": ["language"],
+      "optionalProperties": ["caption"]
+    },
+    {
+      "typeId": "core.bookmark",
+      "category": "media",
+      "textCapability": "None",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": { "url": "https://example.com" },
+      "requiredProperties": ["url"],
+      "optionalProperties": ["title", "description", "site_name"]
+    },
+    {
+      "typeId": "core.table",
+      "category": "structured",
+      "textCapability": "None",
+      "childConstraint": { "mode": "Disallowed" },
+      "defaultProperties": {
+        "columns": 2,
+        "has_header_row": true,
+        "rows": [["", ""], ["", ""]]
+      },
+      "requiredProperties": ["columns", "has_header_row", "rows"],
+      "optionalProperties": []
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz.dev/schemas/document-format/v1/document-envelope.schema.json",
+  "title": "RavzDocumentEnvelope",
+  "description": "Canonical versioned document snapshot envelope owned by ravz-doc.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "documentId", "blocks"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Wire schema version matching contracts/versions.json."
+    },
+    "documentId": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{1,32}$",
+      "not": { "pattern": "^0+$" },
+      "description": "Non-zero 128-bit hexadecimal DocumentId (canonical output is 32 lowercase hex chars)."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Deterministic sorted key-value map of document-level metadata.",
+      "additionalProperties": true
+    },
+    "deletedBlockIds": {
+      "type": "array",
+      "description": "Non-reuse guard recording retired BlockIds within the document lifecycle.",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{1,32}$",
+        "not": { "pattern": "^0+$" }
+      },
+      "uniqueItems": true
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Normalized flat list of active blocks serialized in canonical pre-order traversal.",
+      "items": { "$ref": "block.schema.json" }
+    }
+  }
+}
