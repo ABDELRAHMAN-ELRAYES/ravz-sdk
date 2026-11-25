@@ -1,0 +1,6 @@
+{
+    "cmake.sourceDirectory": "/home/abdelrahman/elrayes/2026/projects/ravz-sdk/packages/react-native/android",
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}"
+    ]
+}

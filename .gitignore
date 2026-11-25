@@ -1,0 +1,16 @@
+/target
+**/*.rs.bk
+.DS_Store
+*.swp
+*~
+/compile_commands.json
+/.cache
+/packages/react-native/dist
+/packages/react-native/prebuilt
+/packages/react/dist
+/apps/example-react-native/node_modules
+/apps/example-react-native/.expo
+/apps/example-react-native/android
+/apps/example-react-native/ios
+/apps/example-react-native/dist
+/apps/example-react-native/dist-web

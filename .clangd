@@ -1,0 +1,6 @@
+CompileFlags:
+  CompilationDatabase: .
+  Add:
+    - -std=c++17
+    - -Wall
+    - -Wextra
