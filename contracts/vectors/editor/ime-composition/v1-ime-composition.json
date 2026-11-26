@@ -1,5 +1,6 @@
 {
   "conformanceFormatVersion": 1,
+  "provenance": "hand-derived",
   "suite": "ime-composition",
   "vectors": [
     {

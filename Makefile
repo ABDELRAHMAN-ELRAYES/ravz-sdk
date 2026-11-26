@@ -4,6 +4,10 @@ check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan w
 
 phase0-check:
 	node tools/contracts-check/verify-contracts.mjs
+	node tools/contracts-check/gen-invariants-doc.mjs --check
+	node tools/contracts-check/gen-error-codes-rs.mjs --check
+	node tools/vectors/verify-vectors.mjs
+	node tools/bench-compare/compare.mjs
 	node tools/tokens-gen/generate.mjs --check
 	node tools/tokens-gen/test-tokens-gen.mjs
 	node tools/arch-check/verify-phase0-rules.mjs

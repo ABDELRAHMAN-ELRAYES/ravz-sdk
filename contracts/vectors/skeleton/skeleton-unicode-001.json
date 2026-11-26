@@ -2,6 +2,7 @@
   "id": "skeleton-unicode-001",
   "contract_version": 1,
   "area": "skeleton",
+  "provenance": "spec",
   "description": "Combining marks, ZWJ emoji, flags, Arabic BiDi text, and non-BMP characters round-trip identically across UTF-8 and UTF-16 hosts.",
   "covers": [],
   "requires": ["batch", "utf16"],

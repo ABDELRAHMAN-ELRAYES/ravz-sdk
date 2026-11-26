@@ -1,7 +1,7 @@
 # ADR-D07: URL Scheme Allowlist & Host-Owned Media Metadata
 
 - **Status:** Accepted
-- **Date:** 2026-03-01
+- **Date:** 2026-11-01
 - **Owners:** Ravz Core Engine Team
 - **Scope:** Phase 01 — `crates/ravz-doc/src/richtext/url.rs`, `crates/ravz-doc/src/model/block.rs`
 

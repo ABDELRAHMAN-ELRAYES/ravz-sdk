@@ -2,6 +2,7 @@
   "id": "skeleton-large-001",
   "contract_version": 1,
   "area": "skeleton",
+  "provenance": "hand-derived",
   "description": "Large multi-kilobyte text payload crosses the boundary intact without truncation or corruption.",
   "covers": [],
   "requires": ["batch", "large"],

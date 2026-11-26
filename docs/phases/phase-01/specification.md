@@ -4,8 +4,10 @@
 
 ## 1. Domain Model & Entity Lifecycle (`crates/ravz-doc/src/model/`)
 
-- **`DocumentId(u128)` & `BlockId(u128)`:** Non-zero 128-bit identifiers serialized as 32-character lowercase hexadecimal strings (`00000000000000000000000000000001`). `0` is strictly reserved (`ID-ZERO-RESERVED`).
+- **`DocumentId(u128)`, `BlockId(u128)` & `TxId(u128)`:** Non-zero 128-bit identifiers serialized as 32-character lowercase hexadecimal strings (`00000000000000000000000000000001`). `0` is strictly reserved (`ID-ZERO-RESERVED`).
+- **Version Vocabulary (`ContractVersion(u32)` & `DocumentSchemaVersion(u32)`):** Strongly typed wire contract and document envelope schema versions (`CURRENT = 1`).
 - **`ParentId`:** `ParentId::Root` (`null` in JSON) or `ParentId::Block(BlockId)`.
+- **Forward-Compatible Preservation (`extras` & `requiredExtensions`):** Unknown top-level and per-block JSON fields survive `decode_document` -> `encode_document` canonically inside `extras` (bounded by `Limits::max_extension_bytes`). Under `UnknownBlockPolicy::PreserveInert`, unregistered non-`core.*` blocks can be loaded, moved, deleted, and restored via undo, while direct text edits or type conversions fail with `SCH-OPAQUE-BLOCK-EDIT`.
 - **Deleted-ID Non-Reuse (`ID-DUPLICATE-BLOCK`):** Retired `BlockId`s are recorded in `Document::deleted_block_ids` (persisted as `deletedBlockIds`) and rejected if ever re-inserted. Only transaction rollback or explicit history undo inside the kernel may unretire an ID during atomic restoration.
 - **Single Containment Authority:** `Block.parent_id` and `Block.position` are canonical; `ChildrenIndex` is strictly derived and reconstructed deterministically via `Document::rebuild_indexes()`.
 - **Nesting Ceiling (`MAX_NESTING_DEPTH = 32`):** Root blocks have depth `1`. Ancestor chains exceeding `32` fail with `STR-MAX-DEPTH`; loops fail with `STR-CYCLE-DETECTED`.
@@ -75,7 +77,8 @@ Custom block definitions can be registered at runtime via `BlockRegistry::regist
 | `HardBreak` | `"\n"` | `1` byte | `1` code unit |
 | `InlineNode { .. }` | `"\u{FFFC}"` | `3` bytes (atomic; mid-bytes invalid) | `1` code unit |
 
-- **UTF-8 ↔ UTF-16 (`TXT-002`, `TXT-003`):** `RichText::utf8_to_utf16` and `RichText::utf16_to_utf8` translate offsets across segments with zero heap allocations, rejecting mid-code-point UTF-8 offsets (`TXT-INVALID-UTF8-BOUNDARY`) and split UTF-16 surrogate pairs (`TXT-INVALID-UTF16-OFFSET`).
+- **Explicit Unicode Coordinate Newtypes (`base/unicode_units.rs`):** `Utf8Offset(u32)`, `ScalarOffset(u32)`, and `Utf16Offset(u32)` enforce 32-bit/64-bit width parity (`UNICODE_DATA_VERSION = "15.1.0"`) with checked conversions (`utf8_to_utf16`, `utf16_to_utf8`, `utf8_to_scalar`, `scalar_to_utf8`, `scalar_to_utf16`, `utf16_to_scalar`), rejecting mid-code-point UTF-8 offsets (`TXT-INVALID-UTF8-BOUNDARY`) and split UTF-16 surrogate pairs (`TXT-INVALID-UTF16-OFFSET`).
+- **NUL-Byte Policy (`TXT-NUL-BYTE`):** Embedded NUL (`U+0000` / `\0`) is unconditionally rejected on text insertion, segment validation, and JSON deserialization.
 - **Extended Grapheme Clusters (`TXT-004`):** UAX #29-aligned pure-`std` scanner handles CRLF, Hangul Jamo, Emoji ZWJ sequences (`👨‍👩‍👧‍👦`), Fitzpatrick skin-tone modifiers, variation selectors (`❤️`), paired Regional Indicator flags (`🇪🇬🇸🇦` -> 2 clusters), and Arabic tashkeel/Quranic combining marks (`\u{064B}`..`\u{065F}`).
 
 ---
@@ -86,7 +89,8 @@ Custom block definitions can be registered at runtime via `BlockRegistry::regist
 
 - Every multi-operation `TransactionPlan` executes through `TransactionExecutor::execute(doc, registry, id_gen, next_revision, plan)`.
 - Mutations record pre-state entries in a localized rollback journal. If any operation fails validation, the journal rolls back every prior mutation in reverse order, leaving the `Document` and its SHA-256 fingerprint **bit-for-bit identical** to pre-transaction state.
-- Successful execution returns `TransactionResult` containing `ChangeSet`, `PositionMap`, and lossless reverse-ordered `InverseOperation`s.
+- Successful execution returns `TransactionOutcome` containing `ChangeSet` (with sorted disjoint block delta sets plus per-block applied-order `TextEditDescriptor { offset, deleted_len, inserted_len }` and `MarkChangeDescriptor { start, end }`), `PositionMap`, and lossless `ExecutedOp` pairs.
+- Mid-transaction fault injection (`TransactionExecutor::execute_with_fault_injection`) catches panics via `catch_unwind`, replays `RollbackJournal`, and returns `TX-ATOMIC-ROLLBACK` with zero partial state.
 
 ### Diagram 2 — Document Creation & Snapshot Capture Sequence
 
@@ -215,6 +219,8 @@ Authoritative machine-readable registry: [`contracts/errors/codes.json`](../../.
 | `SCH-INVALID-PROPERTY` | Schema | Missing, unknown, or out-of-range block property |
 | `SCH-TEXT-CAPABILITY` | Schema | Text on `TextCapability::None` or marks/nodes on `PlainText` |
 | `SCH-CONVERSION-DISALLOWED` | Schema | Disallowed `change_block_type` transition |
+| `SCH-OPAQUE-BLOCK-EDIT` | Schema | Direct text edit or type conversion on an unregistered `PreserveInert` block |
+| `SCH-INVALID-SCHEMA` | Schema | Custom registration uses `core.*`, lacks `<vendor>.<name>`, or has dangling child/conversion types |
 | `TXT-INVALID-UTF8-BOUNDARY` | Rich Text | Byte offset out of bounds or mid-UTF-8 scalar / mid-`InlineNode` |
 | `TXT-INVALID-UTF16-OFFSET` | Rich Text | UTF-16 offset out of bounds or mid-surrogate pair |
 | `TXT-RANGE-OUT-OF-BOUNDS` | Rich Text | `start > end` or `end > len_utf8()` |
@@ -222,6 +228,11 @@ Authoritative machine-readable registry: [`contracts/errors/codes.json`](../../.
 | `TXT-UNSAFE-URL` | Rich Text | Empty, control-char, or disallowed URL scheme (`javascript:`, `vbscript:`, `data:`) |
 | `TXT-INVALID-INLINE-NODE` | Rich Text | Empty `InlineNode` kind |
 | `TXT-PLAIN-TEXT-VIOLATION` | Rich Text | Marks or inline nodes in plain-text validation |
-| `SER-LIMIT-EXCEEDED` | Serialization | Exceeded `max_payload_bytes`, `max_blocks`, `max_json_depth`, or `max_block_text_bytes` |
-| `SER-UNSUPPORTED-VERSION` | Serialization | `schemaVersion == 0`, future version, or missing migration step |
+| `TXT-INVALID-MARK` | Rich Text | Invalid color hex/token payload on `TextColor` or `Highlight` mark |
+| `TXT-NUL-BYTE` | Rich Text | Embedded NUL (`U+0000`) byte inside text run or inline node kind |
+| `SER-LIMIT-EXCEEDED` | Serialization | Exceeded `Limits` / `CodecLimits` (`max_document_bytes`, `max_blocks`, `max_json_depth`, `max_block_text_bytes`, `max_extension_bytes`) |
+| `SER-UNSUPPORTED-VERSION` | Serialization | Missing migration step or future `schemaVersion` |
 | `SER-MALFORMED-JSON` | Serialization | UTF-8 BOM, syntax, escape, unpaired surrogate, duplicate key, trailing garbage, or fingerprint mismatch |
+| `SER-CANCELLED` | Serialization | Cooperative `CancellationHook` triggered during decode, migration, or `check_integrity` |
+| `SER-UNSUPPORTED-EXTENSION` | Serialization | Envelope `requiredExtensions` entry not satisfied by `BlockRegistry` |
+| `MIG-PRECONDITION-FAILED` | Serialization | Migration step rejected envelope precondition or failed to advance `schemaVersion` |

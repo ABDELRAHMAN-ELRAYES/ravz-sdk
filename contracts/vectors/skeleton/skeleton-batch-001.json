@@ -2,6 +2,7 @@
   "id": "skeleton-batch-001",
   "contract_version": 1,
   "area": "skeleton",
+  "provenance": "oracle",
   "description": "Batch of insert, bold, and split operations returns deterministic blocks and block-level patches.",
   "covers": [],
   "requires": ["batch"],
