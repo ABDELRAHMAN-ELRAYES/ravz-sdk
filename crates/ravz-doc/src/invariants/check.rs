@@ -1,11 +1,20 @@
 use std::collections::HashSet;
 
+use crate::base::{CancellationHook, Diagnostic, DiagnosticSeverity, Limits};
 use crate::model::document::{Document, MAX_NESTING_DEPTH};
 use crate::model::error::DocumentError;
 use crate::model::ids::{BlockId, ParentId};
 use crate::model::index::ChildrenIndex;
 use crate::ordering::PositionKey;
 use crate::schema::BlockRegistry;
+
+/// Full multi-violation report returned by [`check_integrity`].
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct IntegrityReport {
+    pub valid: bool,
+    pub diagnostics: Vec<Diagnostic>,
+    pub truncated: bool,
+}
 
 /// Targeted `O(touched)` invariant verification for localized transactions (`TX-002`).
 ///
@@ -219,7 +228,279 @@ pub fn validate_document(doc: &Document, registry: &BlockRegistry) -> Result<(),
     Ok(())
 }
 
+/// Performs an iterative, bounded, multi-violation integrity check across the entire [`Document`].
+///
+/// Unlike [`validate_document`], which returns on the first failure, `check_integrity` collects up
+/// to `limits.max_diagnostics` violations across identity, ordering, schema, rich-text, nesting,
+/// resource ceilings, and derived `ChildrenIndex` parity (`STR-INDEX-PARITY`), polling `cancel`
+/// cooperatively every 64 blocks.
+pub fn check_integrity(
+    doc: &Document,
+    registry: &BlockRegistry,
+    limits: &Limits,
+    cancel: Option<&dyn CancellationHook>,
+) -> Result<IntegrityReport, DocumentError> {
+    limits.validate()?;
+    if let Some(hook) = cancel {
+        if hook.is_cancelled() {
+            return Err(DocumentError::Cancelled {
+                phase: "check_integrity",
+            });
+        }
+    }
+
+    let mut diagnostics: Vec<Diagnostic> = Vec::new();
+    let mut truncated = false;
+    let push_diag = |diags: &mut Vec<Diagnostic>,
+                     trunc: &mut bool,
+                     code: &'static str,
+                     block_id: Option<BlockId>,
+                     detail: String| {
+        if diags.len() < limits.max_diagnostics {
+            diags.push(Diagnostic {
+                code,
+                severity: DiagnosticSeverity::Error,
+                block_id,
+                detail,
+            });
+        } else {
+            *trunc = true;
+        }
+    };
+
+    if doc.id.as_u128() == 0 {
+        push_diag(
+            &mut diagnostics,
+            &mut truncated,
+            "ID-ZERO-RESERVED",
+            None,
+            "DocumentId cannot be 0".to_owned(),
+        );
+    }
+
+    if doc.blocks.len() > limits.max_blocks {
+        push_diag(
+            &mut diagnostics,
+            &mut truncated,
+            "SER-LIMIT-EXCEEDED",
+            None,
+            format!(
+                "active block count {} exceeds max_blocks {}",
+                doc.blocks.len(),
+                limits.max_blocks
+            ),
+        );
+    }
+
+    let mut sorted_ids: Vec<BlockId> = doc.blocks.keys().copied().collect();
+    sorted_ids.sort();
+    let mut had_graph_defect = false;
+
+    for (idx, id) in sorted_ids.into_iter().enumerate() {
+        if idx % 64 == 0 {
+            if let Some(hook) = cancel {
+                if hook.is_cancelled() {
+                    return Err(DocumentError::Cancelled {
+                        phase: "check_integrity",
+                    });
+                }
+            }
+        }
+
+        if id.as_u128() == 0 {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "ID-ZERO-RESERVED",
+                None,
+                "BlockId(0) present in canonical blocks map".to_owned(),
+            );
+        }
+        if doc.deleted_block_ids.contains(&id) {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "ID-DUPLICATE-BLOCK",
+                Some(id),
+                format!("active block {id} is also recorded in deleted_block_ids"),
+            );
+        }
+
+        let Some(block) = doc.blocks.get(&id) else {
+            continue;
+        };
+
+        if block.id != id {
+            had_graph_defect = true;
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "STR-INDEX-PARITY",
+                Some(id),
+                format!("map key {id} != block.id {}", block.id),
+            );
+        }
+
+        if let Err(err) = PositionKey::validate_str(block.position.as_str()) {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                err.code(),
+                Some(id),
+                err.to_string(),
+            );
+        }
+
+        if block.content.len_utf8() > limits.max_block_text_bytes {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "SER-LIMIT-EXCEEDED",
+                Some(id),
+                format!(
+                    "block text bytes {} exceeds max_block_text_bytes {}",
+                    block.content.len_utf8(),
+                    limits.max_block_text_bytes
+                ),
+            );
+        }
+        if block.content.segments().len() > limits.max_runs_per_block {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "SER-LIMIT-EXCEEDED",
+                Some(id),
+                format!(
+                    "block run count {} exceeds max_runs_per_block {}",
+                    block.content.segments().len(),
+                    limits.max_runs_per_block
+                ),
+            );
+        }
+        if block.properties.len() > limits.max_props_per_block {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                "SER-LIMIT-EXCEEDED",
+                Some(id),
+                format!(
+                    "block property count {} exceeds max_props_per_block {}",
+                    block.properties.len(),
+                    limits.max_props_per_block
+                ),
+            );
+        }
+
+        if let Err(err) = registry.validate_block(block) {
+            push_diag(
+                &mut diagnostics,
+                &mut truncated,
+                err.code(),
+                Some(id),
+                err.to_string(),
+            );
+        }
+
+        if let ParentId::Block(parent_id) = block.parent_id {
+            if parent_id == id {
+                had_graph_defect = true;
+                push_diag(
+                    &mut diagnostics,
+                    &mut truncated,
+                    "STR-CYCLE-DETECTED",
+                    Some(id),
+                    format!("self-parenting cycle on block {id}"),
+                );
+                continue;
+            }
+            match doc.blocks.get(&parent_id) {
+                None => {
+                    had_graph_defect = true;
+                    push_diag(
+                        &mut diagnostics,
+                        &mut truncated,
+                        "STR-MISSING-PARENT",
+                        Some(id),
+                        format!("block {id} references missing parent {parent_id}"),
+                    );
+                    continue;
+                }
+                Some(parent_block) => {
+                    if let Err(err) = registry.validate_parent_child(
+                        parent_id.as_u128(),
+                        &parent_block.block_type,
+                        &block.block_type,
+                    ) {
+                        push_diag(
+                            &mut diagnostics,
+                            &mut truncated,
+                            err.code(),
+                            Some(id),
+                            err.to_string(),
+                        );
+                    }
+                }
+            }
+        }
+
+        match verify_ancestry_with_max_depth(doc, id, limits.max_depth) {
+            Ok(()) => {}
+            Err(err) => {
+                if matches!(
+                    err,
+                    DocumentError::CycleDetected { .. } | DocumentError::MissingParent { .. }
+                ) {
+                    had_graph_defect = true;
+                }
+                push_diag(
+                    &mut diagnostics,
+                    &mut truncated,
+                    err.code(),
+                    Some(id),
+                    err.to_string(),
+                );
+            }
+        }
+    }
+
+    let expected_index = ChildrenIndex::rebuild_from(&doc.blocks);
+    if doc.children_index != expected_index {
+        had_graph_defect = true;
+        push_diag(
+            &mut diagnostics,
+            &mut truncated,
+            "STR-INDEX-PARITY",
+            None,
+            "children_by_parent differs from canonical rebuilt index".to_owned(),
+        );
+    }
+
+    if !had_graph_defect && doc.traverse_preorder().len() != doc.blocks.len() {
+        push_diag(
+            &mut diagnostics,
+            &mut truncated,
+            "STR-INDEX-PARITY",
+            None,
+            "preorder traversal count does not match active block count".to_owned(),
+        );
+    }
+
+    Ok(IntegrityReport {
+        valid: diagnostics.is_empty(),
+        diagnostics,
+        truncated,
+    })
+}
+
 fn verify_ancestry(doc: &Document, start_id: BlockId) -> Result<(), DocumentError> {
+    verify_ancestry_with_max_depth(doc, start_id, MAX_NESTING_DEPTH)
+}
+
+fn verify_ancestry_with_max_depth(
+    doc: &Document,
+    start_id: BlockId,
+    max_depth: usize,
+) -> Result<(), DocumentError> {
     let total = doc.blocks.len();
     let mut depth = 1usize;
     let mut steps = 0usize;
@@ -280,10 +561,10 @@ fn verify_ancestry(doc: &Document, start_id: BlockId) -> Result<(), DocumentErro
         cursor = parent.parent_id;
     }
 
-    if depth > MAX_NESTING_DEPTH {
+    if depth > max_depth {
         return Err(DocumentError::MaxDepthExceeded {
             block_id: start_id.as_u128(),
-            max_depth: MAX_NESTING_DEPTH,
+            max_depth,
         });
     }
 
@@ -294,6 +575,16 @@ impl Document {
     /// Validates all structural, identity, ordering, schema, and rich-text invariants.
     pub fn validate(&self, registry: &BlockRegistry) -> Result<(), DocumentError> {
         validate_document(self, registry)
+    }
+
+    /// Runs full multi-violation integrity checking with explicit [`Limits`] and optional [`CancellationHook`].
+    pub fn check_integrity(
+        &self,
+        registry: &BlockRegistry,
+        limits: &Limits,
+        cancel: Option<&dyn CancellationHook>,
+    ) -> Result<IntegrityReport, DocumentError> {
+        check_integrity(self, registry, limits, cancel)
     }
 
     /// Validates invariants for only `touched_blocks` and `touched_parents` (`O(touched)`).

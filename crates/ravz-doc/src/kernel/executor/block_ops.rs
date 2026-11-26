@@ -295,6 +295,12 @@ pub(super) fn apply_block_op(
             }
 
             cs_builder.record_updated(*block_id);
+            cs_builder.record_text_edit(
+                *block_id,
+                *offset,
+                orig.content.len_utf8().saturating_sub(*offset),
+                0,
+            );
             cs_builder.record_inserted(created_id);
             cs_builder.record_parent(orig.parent_id);
             pos_map.push(PositionStep::BlockSplit {
@@ -354,6 +360,12 @@ pub(super) fn apply_block_op(
 
             doc.merge_blocks(*target_id, *source_id, registry)?;
             cs_builder.record_updated(*target_id);
+            cs_builder.record_text_edit(
+                *target_id,
+                target_prev_len,
+                0,
+                source_before.content.len_utf8(),
+            );
             cs_builder.record_deleted(*source_id);
             cs_builder.record_parent(target_before.parent_id);
             if !reparented_children.is_empty() {

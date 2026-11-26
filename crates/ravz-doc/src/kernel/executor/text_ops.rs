@@ -32,6 +32,7 @@ pub(super) fn apply_text_op(
             content.insert_text(*offset, text, marks.clone())?;
             doc.replace_block_content(*block_id, content, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_text_edit(*block_id, *offset, 0, text.len());
             pos_map.push(PositionStep::TextInsert {
                 block_id: *block_id,
                 offset: *offset,
@@ -65,6 +66,7 @@ pub(super) fn apply_text_op(
             left.append(&right);
             doc.replace_block_content(*block_id, left, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_text_edit(*block_id, *offset, 0, slice_len);
             pos_map.push(PositionStep::TextInsert {
                 block_id: *block_id,
                 offset: *offset,
@@ -96,6 +98,7 @@ pub(super) fn apply_text_op(
             let removed_slice = content.delete_range(*start, *end)?;
             doc.replace_block_content(*block_id, content, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_text_edit(*block_id, *start, end.saturating_sub(*start), 0);
             pos_map.push(PositionStep::TextDelete {
                 block_id: *block_id,
                 start: *start,
@@ -134,6 +137,7 @@ pub(super) fn apply_text_op(
             cs_builder.record_updated(*block_id);
 
             let rep_len = replacement.len_utf8();
+            cs_builder.record_text_edit(*block_id, *start, end.saturating_sub(*start), rep_len);
             if *end > *start {
                 pos_map.push(PositionStep::TextDelete {
                     block_id: *block_id,
@@ -178,6 +182,7 @@ pub(super) fn apply_text_op(
             content.apply_mark(*start, *end, mark.clone())?;
             doc.replace_block_content(*block_id, content, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_mark_change(*block_id, *start, *end);
             executed_ops.push(ExecutedOp {
                 forward: op.clone(),
                 inverse: Operation::ReplaceRichRange {
@@ -207,6 +212,7 @@ pub(super) fn apply_text_op(
             content.remove_mark(*start, *end, *mark_kind)?;
             doc.replace_block_content(*block_id, content, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_mark_change(*block_id, *start, *end);
             executed_ops.push(ExecutedOp {
                 forward: op.clone(),
                 inverse: Operation::ReplaceRichRange {
@@ -235,6 +241,7 @@ pub(super) fn apply_text_op(
             content.insert_segment(*offset, segment.clone())?;
             doc.replace_block_content(*block_id, content, registry)?;
             cs_builder.record_updated(*block_id);
+            cs_builder.record_text_edit(*block_id, *offset, 0, seg_len);
             pos_map.push(PositionStep::TextInsert {
                 block_id: *block_id,
                 offset: *offset,

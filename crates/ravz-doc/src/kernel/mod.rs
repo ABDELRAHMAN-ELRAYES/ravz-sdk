@@ -12,7 +12,10 @@ pub use crate::ops::operation::{
     CoalesceHint, DeletedSubtree, ExecutedOp, Operation, TransactionPlan, MAX_OPS_PER_TX,
 };
 pub use crate::richtext::{Mark, MarkKind, MarkSet, RichText};
-pub use changeset::{ChangeSet, ChangeSetBuilder, TransactionKind, TransactionOrigin};
+pub use changeset::{
+    ChangeSet, ChangeSetBuilder, MarkChangeDescriptor, TextEditDescriptor, TransactionKind,
+    TransactionOrigin,
+};
 pub use error::TransactionError;
 pub use executor::{TransactionExecutor, TransactionOutcome};
 pub use journal::RollbackJournal;
