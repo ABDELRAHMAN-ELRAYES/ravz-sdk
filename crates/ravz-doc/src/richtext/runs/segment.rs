@@ -126,16 +126,24 @@ impl InlineSegment {
         }
     }
 
-    /// Validates segment invariants (`MarkSet` URLs and `InlineNode` kind).
+    /// Validates segment invariants (`TXT-NUL-BYTE`, `MarkSet` URLs, and `InlineNode` kind).
     pub fn validate(&self) -> Result<(), RichTextError> {
         match self {
-            Self::Text { marks, .. } => marks.validate(),
+            Self::Text { text, marks } => {
+                if let Some(nul_pos) = text.bytes().position(|b| b == 0) {
+                    return Err(RichTextError::NulByte { offset: nul_pos });
+                }
+                marks.validate()
+            }
             Self::HardBreak => Ok(()),
             Self::InlineNode { kind, marks, .. } => {
                 if kind.trim().is_empty() {
                     return Err(RichTextError::InvalidInlineNode {
                         reason: "inline node kind must not be empty",
                     });
+                }
+                if let Some(nul_pos) = kind.bytes().position(|b| b == 0) {
+                    return Err(RichTextError::NulByte { offset: nul_pos });
                 }
                 marks.validate()
             }

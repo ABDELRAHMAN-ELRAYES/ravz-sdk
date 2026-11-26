@@ -63,6 +63,10 @@ pub enum DocumentError {
     },
     /// `SCH-CONVERSION-DISALLOWED`: Block type conversion is not permitted by registry rules.
     ConversionDisallowed { from_type: String, to_type: String },
+    /// `SCH-OPAQUE-BLOCK-EDIT`: Direct text edit or conversion of an unregistered preserved block is forbidden.
+    OpaqueBlockEdit { block_id: u128, type_id: String },
+    /// `SCH-INVALID-SCHEMA`: Registry schema definition failed self-validation.
+    InvalidSchema { reason: String },
 
     /// `TXT-*`: Rich-text or Unicode/URL validation failure.
     RichText(RichTextError),
@@ -76,6 +80,12 @@ pub enum DocumentError {
     UnsupportedSchemaVersion { version: u32 },
     /// `SER-MALFORMED-JSON`: Syntax or structural error while parsing JSON payload.
     MalformedJson { offset: usize, reason: String },
+    /// `SER-CANCELLED`: Long-running load, migration, or integrity check was cooperatively cancelled.
+    Cancelled { phase: &'static str },
+    /// `SER-UNSUPPORTED-EXTENSION`: Envelope `requiredExtensions` lists an extension absent from `BlockRegistry`.
+    UnsupportedExtension { extension: String },
+    /// `MIG-PRECONDITION-FAILED`: Migration step rejected input envelope or produced invalid version.
+    MigrationFailed { from_version: u32, reason: String },
 }
 
 impl DocumentError {
@@ -99,10 +109,15 @@ impl DocumentError {
             Self::InvalidProperty { .. } => "SCH-INVALID-PROPERTY",
             Self::TextCapabilityViolation { .. } => "SCH-TEXT-CAPABILITY",
             Self::ConversionDisallowed { .. } => "SCH-CONVERSION-DISALLOWED",
+            Self::OpaqueBlockEdit { .. } => "SCH-OPAQUE-BLOCK-EDIT",
+            Self::InvalidSchema { .. } => "SCH-INVALID-SCHEMA",
             Self::RichText(err) => err.code(),
             Self::SerializationLimitExceeded { .. } => "SER-LIMIT-EXCEEDED",
             Self::UnsupportedSchemaVersion { .. } => "SER-UNSUPPORTED-VERSION",
             Self::MalformedJson { .. } => "SER-MALFORMED-JSON",
+            Self::Cancelled { .. } => "SER-CANCELLED",
+            Self::UnsupportedExtension { .. } => "SER-UNSUPPORTED-EXTENSION",
+            Self::MigrationFailed { .. } => "MIG-PRECONDITION-FAILED",
         }
     }
 }
@@ -234,6 +249,16 @@ impl fmt::Display for DocumentError {
                 from_type,
                 to_type
             ),
+            Self::OpaqueBlockEdit { block_id, type_id } => write!(
+                f,
+                "[{}] cannot directly edit or convert opaque preserved block {:032x} ({:?})",
+                self.code(),
+                block_id,
+                type_id
+            ),
+            Self::InvalidSchema { reason } => {
+                write!(f, "[{}] invalid schema definition: {}", self.code(), reason)
+            }
             Self::RichText(err) => fmt::Display::fmt(err, f),
             Self::SerializationLimitExceeded { limit_name, limit } => write!(
                 f,
@@ -253,6 +278,25 @@ impl fmt::Display for DocumentError {
                 "[{}] malformed JSON at byte {}: {}",
                 self.code(),
                 offset,
+                reason
+            ),
+            Self::Cancelled { phase } => {
+                write!(f, "[{}] operation cancelled during {}", self.code(), phase)
+            }
+            Self::UnsupportedExtension { extension } => write!(
+                f,
+                "[{}] required extension {:?} is not registered",
+                self.code(),
+                extension
+            ),
+            Self::MigrationFailed {
+                from_version,
+                reason,
+            } => write!(
+                f,
+                "[{}] migration from schemaVersion {} failed: {}",
+                self.code(),
+                from_version,
                 reason
             ),
         }

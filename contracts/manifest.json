@@ -26,6 +26,16 @@
       "name": "tokens-gen",
       "entry": "tools/tokens-gen/generate.mjs",
       "version": "1.0.0"
+    },
+    {
+      "name": "invariants-doc-gen",
+      "entry": "tools/contracts-check/gen-invariants-doc.mjs",
+      "version": "1.0.0"
+    },
+    {
+      "name": "error-codes-rs-gen",
+      "entry": "tools/contracts-check/gen-error-codes-rs.mjs",
+      "version": "1.0.0"
     }
   ]
 }

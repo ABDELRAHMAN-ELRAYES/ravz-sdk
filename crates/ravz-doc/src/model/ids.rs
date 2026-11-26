@@ -101,10 +101,59 @@ impl ParentId {
     }
 }
 
-/// Port trait for minting non-zero [`BlockId`] and [`DocumentId`] values without external RNG crates.
+/// Unique, stable, non-zero 128-bit transaction identifier (`ID-001`: `0` is reserved).
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct TxId(u128);
+
+impl TxId {
+    /// Smallest valid [`TxId`] (`1`).
+    pub const MIN: Self = Self(1);
+
+    /// Constructs a validated [`TxId`], rejecting `0` with `ID-ZERO-RESERVED`.
+    pub const fn new(raw: u128) -> Result<Self, DocumentError> {
+        if raw == 0 {
+            Err(DocumentError::ZeroReservedId { kind: "TxId" })
+        } else {
+            Ok(Self(raw))
+        }
+    }
+
+    #[must_use]
+    pub const fn as_u128(self) -> u128 {
+        self.0
+    }
+
+    /// Canonical 32-character lowercase hexadecimal wire string.
+    #[must_use]
+    pub fn to_wire_string(self) -> String {
+        format!("{:032x}", self.0)
+    }
+
+    /// Parses a wire string (1..=32 hex digits, rejecting `0` with `ID-ZERO-RESERVED`).
+    pub fn from_wire_str(s: &str) -> Result<Self, DocumentError> {
+        let raw = parse_hex_u128(s)?;
+        Self::new(raw)
+    }
+}
+
+impl fmt::Display for TxId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:032x}", self.0)
+    }
+}
+
+/// Port trait for minting non-zero [`BlockId`], [`DocumentId`], and [`TxId`] values without external RNG crates.
 pub trait IdGenerator {
     fn next_block_id(&mut self) -> BlockId;
     fn next_document_id(&mut self) -> DocumentId;
+
+    /// Mints a non-zero [`TxId`]. Default implementation delegates to [`Self::next_block_id`].
+    fn next_tx_id(&mut self) -> TxId {
+        match TxId::new(self.next_block_id().as_u128()) {
+            Ok(id) => id,
+            Err(_) => TxId::MIN,
+        }
+    }
 }
 
 /// Pure-`std` SplitMix64-backed 128-bit [`IdGenerator`] seeded by caller-supplied entropy.
@@ -147,6 +196,13 @@ impl IdGenerator for SeededIdGenerator {
         match DocumentId::new(self.next_non_zero_u128()) {
             Ok(id) => id,
             Err(_) => DocumentId::MIN,
+        }
+    }
+
+    fn next_tx_id(&mut self) -> TxId {
+        match TxId::new(self.next_non_zero_u128()) {
+            Ok(id) => id,
+            Err(_) => TxId::MIN,
         }
     }
 }
