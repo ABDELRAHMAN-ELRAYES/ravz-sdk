@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (
-      (specifier.startsWith('../../integration/') || specifier.startsWith('../../')) &&
+      (specifier.startsWith('./') || specifier.startsWith('../')) &&
       !/\.(mjs|cjs|js|ts|tsx|json|node)$/.test(specifier) &&
       context.parentURL?.startsWith('file://')
     ) {
