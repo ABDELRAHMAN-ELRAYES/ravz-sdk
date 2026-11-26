@@ -44,6 +44,15 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
                     cs.composition_changed = true;
                 }
                 self.notify(&cs);
+
+                // Section 14.3: Evaluate InputRuleSet as its own separate history group so immediate
+                // Backspace/Undo reverts only the autoformat conversion.
+                if let Some(rule_plan) = self.input_rules.match_after_text_insert(&self.state) {
+                    if let Ok(rule_cs) = self.commit_plan(rule_plan) {
+                        self.notify(&rule_cs);
+                        return Ok(rule_cs);
+                    }
+                }
                 Ok(cs)
             }
             InputIntent::DeleteBackward { unit } => {
@@ -274,6 +283,7 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
                 self.state.composition = None;
                 cs.composition_changed = true;
                 self.notify(&cs);
+                let _ = self.flush_queued_remote_txs()?;
                 Ok(cs)
             }
             InputIntent::CancelComposition => {
@@ -287,6 +297,7 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
                     ..ChangeSet::default()
                 };
                 self.notify(&cs);
+                let _ = self.flush_queued_remote_txs()?;
                 Ok(cs)
             }
             InputIntent::PastePlainText { text } => {

@@ -2,10 +2,13 @@
 
 mod document_ops;
 mod intent_dispatch;
+pub mod seams;
 mod subscribers;
 mod transaction_commit;
 
+use crate::commands::capabilities::CapabilitiesCache;
 use crate::history::Clock;
+use crate::input::rules::InputRuleSet;
 use crate::plugins::{DecorationSet, Extension, ExtensionManifest, ExtensionRegistry};
 use ravz_doc::kernel::{ChangeSet, Selection, TextPosition};
 use ravz_doc::{BlockRegistry, Document, IdGenerator, TextCapability};
@@ -14,10 +17,16 @@ use crate::commands::policies::sync_stored_marks_for_selection;
 use crate::commands::{Command, CommandRegistry};
 use crate::error::EditorError;
 use crate::input::composition::CompositionConflictPolicy;
+use crate::selection::anchors::AnchorTable;
 use crate::selection::{marks_at_position, validate_selection};
+use crate::state::ports::{
+    CommitSink, GoalColumn, LayoutQuery, NoopTelemetry, TelemetryEvent, TelemetryPort,
+};
+use crate::state::snapshot::RecentChangeLog;
 use crate::state::{EditorConfig, EditorMode, EditorState};
 
-pub use subscribers::{ChangeSubscriber, SubscriberTopics};
+pub use seams::{PendingCommit, RemoteBatchError, RevertReport};
+pub use subscribers::{ChangeSubscriber, DeferredCommandQueue, SubscriberTopics};
 
 /// Headless pure-Rust `std` Editor Engine facade (`Stage 2`).
 pub struct EditorEngine<G: IdGenerator, C: Clock> {
@@ -26,6 +35,17 @@ pub struct EditorEngine<G: IdGenerator, C: Clock> {
     pub(super) clock: C,
     command_registry: CommandRegistry,
     pub(super) subscribers: Vec<Box<dyn ChangeSubscriber>>,
+    pub(super) anchors: AnchorTable,
+    pub(super) change_log: RecentChangeLog,
+    pub(super) capabilities_cache: CapabilitiesCache,
+    pub(super) telemetry: Box<dyn TelemetryPort>,
+    pub(super) commit_sink: Option<Box<dyn CommitSink>>,
+    pub(super) layout_query: Option<Box<dyn LayoutQuery>>,
+    pub(super) goal_column: Option<GoalColumn>,
+    pub(super) queued_remote_txs: Vec<ravz_doc::kernel::TransactionPlan>,
+    pub(super) pending_commits: Vec<PendingCommit>,
+    pub(super) next_tx_id: u64,
+    pub(super) input_rules: InputRuleSet,
 }
 
 impl<G: IdGenerator + std::fmt::Debug, C: Clock + std::fmt::Debug> std::fmt::Debug
@@ -116,12 +136,28 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
                 }
             }
         }
+        let max_anchors = state.config.max_anchors;
+        let max_change_log = state.config.max_change_log;
+        let enable_rules = state.config.enable_input_rules;
         Self {
             state,
             id_gen,
             clock,
             command_registry: CommandRegistry::with_builtins(),
             subscribers: Vec::new(),
+            anchors: AnchorTable::with_limit(max_anchors),
+            change_log: RecentChangeLog::new(max_change_log),
+            capabilities_cache: CapabilitiesCache::new(),
+            telemetry: Box::new(NoopTelemetry),
+            commit_sink: None,
+            layout_query: None,
+            goal_column: None,
+            queued_remote_txs: Vec::new(),
+            pending_commits: Vec::new(),
+            next_tx_id: 1,
+            input_rules: InputRuleSet {
+                enabled: enable_rules,
+            },
         }
     }
 
@@ -141,7 +177,32 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
     }
 
     pub fn set_mode(&mut self, mode: EditorMode) {
+        if self.state.mode == mode {
+            return;
+        }
+        let mut comp_cancelled = false;
+        if mode != EditorMode::Editable {
+            if let Some(comp) = self.state.composition.take() {
+                if comp.active {
+                    comp_cancelled = true;
+                    self.telemetry.emit(&TelemetryEvent::CompositionCancelled {
+                        block_id: comp.block_id.as_u128(),
+                        reason: "MODE-CHANGED-NON-EDITABLE",
+                    });
+                }
+            }
+        }
         self.state.mode = mode;
+        self.state.revision = self.state.revision.saturating_add(1);
+        let cs = ChangeSet {
+            revision: self.state.revision,
+            kind: ravz_doc::kernel::TransactionKind::StateOnly,
+            origin: ravz_doc::kernel::TransactionOrigin::Api,
+            composition_changed: comp_cancelled,
+            ..ChangeSet::default()
+        };
+        self.change_log.record(cs.clone(), true, false);
+        self.notify(&cs);
     }
 
     pub fn decorations_mut(&mut self) -> &mut DecorationSet {
@@ -168,6 +229,7 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
     /// subscribers without modifying `Document` or `HistoryStack`.
     pub fn set_selection(&mut self, selection: Selection) -> Result<ChangeSet, EditorError> {
         validate_selection(&selection, &self.state.doc, &self.state.registry)?;
+        self.goal_column = None;
         let selection_changed = self.state.selection != selection;
         let next_marks = sync_stored_marks_for_selection(&selection, &self.state.doc);
         let marks_changed = self.state.stored_marks != next_marks;
@@ -183,6 +245,7 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
             ..ChangeSet::default()
         };
         if cs.selection_changed || cs.active_marks_changed {
+            self.change_log.record(cs.clone(), false, false);
             self.notify(&cs);
         }
         Ok(cs)
