@@ -1,4 +1,4 @@
-name: CI Core (Pillar 1 — Block Document Engine)
+name: CI Core (Block Document Engine)
 
 on:
   push:
@@ -21,6 +21,12 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Run full verification gate
         run: make check
