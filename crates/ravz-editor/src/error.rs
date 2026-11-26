@@ -55,6 +55,56 @@ pub enum EditorError {
     CompositionInvalidOffset {
         offset: usize,
     },
+    /// `CMP-QUEUE-OVERFLOW`: Queued remote transactions during active composition exceeded limit.
+    CompositionQueueOverflow {
+        limit: usize,
+    },
+
+    /// `SEL-NON-CONTIGUOUS-BLOCKS`: Block selection IDs do not share one parent or are non-contiguous siblings.
+    NonContiguousBlockSelection,
+
+    /// `CMD-LAYOUT-UNAVAILABLE`: Line or visual navigation requested without an attached `LayoutQuery` port.
+    LayoutUnavailable {
+        command: &'static str,
+    },
+
+    /// `MAP-INCONSISTENT-STEPMAP`: Supplied `PositionStep` references blocks or ranges not touched by `ChangeSet`.
+    InconsistentStepMap {
+        detail: &'static str,
+    },
+
+    /// `CLP-MALFORMED-SLICE`: Clipboard slice JSON failed syntax, version, or schema validation.
+    ClipboardMalformedSlice {
+        reason: String,
+    },
+    /// `CLP-LIMIT-EXCEEDED`: Clipboard payload exceeded byte, depth, or block ceiling.
+    ClipboardLimitExceeded {
+        limit_name: &'static str,
+        limit: usize,
+    },
+
+    /// `PLG-DUPLICATE-KEYBINDING`: Keymap contains duplicate chord bindings.
+    DuplicateKeybinding {
+        chord: String,
+    },
+
+    /// `EDT-LIMIT-EXCEEDED`: Editor resource bound (anchors, deferred queue, pending log) exceeded.
+    LimitExceeded {
+        limit_name: &'static str,
+        limit: usize,
+    },
+    /// `EDT-RESYNC-REQUIRED`: Requested `changes_since` revision is older than the retained change log.
+    ResyncRequired {
+        requested_revision: u64,
+        oldest_retained_revision: u64,
+        current_revision: u64,
+    },
+    /// `EDT-REMOTE-REJECTED`: A remote transaction in `apply_remote` failed atomic execution.
+    RemoteRejected {
+        index: usize,
+        code: &'static str,
+        detail: String,
+    },
 
     /// Pass-through errors preserving underlying domain codes (`TX-*`, `HIS-*`, `EXT-*`, `ID-*`, `STR-*`, `ORD-*`, `SCH-*`, `TXT-*`).
     Transaction(TransactionError),
@@ -79,6 +129,16 @@ impl EditorError {
             Self::CompositionNotActive => "CMP-NOT-ACTIVE",
             Self::CompositionActiveConflict { .. } => "CMP-ACTIVE-CONFLICT",
             Self::CompositionInvalidOffset { .. } => "CMP-INVALID-OFFSET",
+            Self::CompositionQueueOverflow { .. } => "CMP-QUEUE-OVERFLOW",
+            Self::NonContiguousBlockSelection => "SEL-NON-CONTIGUOUS-BLOCKS",
+            Self::LayoutUnavailable { .. } => "CMD-LAYOUT-UNAVAILABLE",
+            Self::InconsistentStepMap { .. } => "MAP-INCONSISTENT-STEPMAP",
+            Self::ClipboardMalformedSlice { .. } => "CLP-MALFORMED-SLICE",
+            Self::ClipboardLimitExceeded { .. } => "CLP-LIMIT-EXCEEDED",
+            Self::DuplicateKeybinding { .. } => "PLG-DUPLICATE-KEYBINDING",
+            Self::LimitExceeded { .. } => "EDT-LIMIT-EXCEEDED",
+            Self::ResyncRequired { .. } => "EDT-RESYNC-REQUIRED",
+            Self::RemoteRejected { .. } => "EDT-REMOTE-REJECTED",
             Self::Transaction(e) => e.code(),
             Self::History(e) => e.code(),
             Self::Extension(e) => e.code(),
@@ -179,6 +239,84 @@ impl fmt::Display for EditorError {
             ),
             Self::CompositionInvalidOffset { offset } => {
                 write!(f, "[{}] invalid composition offset {}", self.code(), offset)
+            }
+            Self::CompositionQueueOverflow { limit } => {
+                write!(
+                    f,
+                    "[{}] queued remote transactions exceeded limit {}",
+                    self.code(),
+                    limit
+                )
+            }
+            Self::NonContiguousBlockSelection => {
+                write!(
+                    f,
+                    "[{}] block selection must be contiguous siblings under one parent",
+                    self.code()
+                )
+            }
+            Self::LayoutUnavailable { command } => {
+                write!(
+                    f,
+                    "[{}] {} requires an attached LayoutQuery port",
+                    self.code(),
+                    command
+                )
+            }
+            Self::InconsistentStepMap { detail } => {
+                write!(f, "[{}] inconsistent step map: {}", self.code(), detail)
+            }
+            Self::ClipboardMalformedSlice { reason } => {
+                write!(f, "[{}] malformed clipboard slice: {}", self.code(), reason)
+            }
+            Self::ClipboardLimitExceeded { limit_name, limit } => {
+                write!(
+                    f,
+                    "[{}] clipboard limit {} exceeded ({})",
+                    self.code(),
+                    limit_name,
+                    limit
+                )
+            }
+            Self::DuplicateKeybinding { chord } => {
+                write!(f, "[{}] duplicate keybinding {:?}", self.code(), chord)
+            }
+            Self::LimitExceeded { limit_name, limit } => {
+                write!(
+                    f,
+                    "[{}] editor limit {} exceeded ({})",
+                    self.code(),
+                    limit_name,
+                    limit
+                )
+            }
+            Self::ResyncRequired {
+                requested_revision,
+                oldest_retained_revision,
+                current_revision,
+            } => {
+                write!(
+                    f,
+                    "[{}] revision {} older than retained log ({}..={})",
+                    self.code(),
+                    requested_revision,
+                    oldest_retained_revision,
+                    current_revision
+                )
+            }
+            Self::RemoteRejected {
+                index,
+                code,
+                detail,
+            } => {
+                write!(
+                    f,
+                    "[{}] remote transaction #{} failed ({}): {}",
+                    self.code(),
+                    index,
+                    code,
+                    detail
+                )
             }
             Self::Transaction(e) => fmt::Display::fmt(e, f),
             Self::History(e) => fmt::Display::fmt(e, f),

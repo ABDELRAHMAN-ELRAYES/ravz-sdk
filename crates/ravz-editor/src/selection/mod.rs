@@ -1,3 +1,10 @@
+pub mod anchors;
+
+pub use anchors::{
+    normalize_selection_grapheme, summarize_selection, validate_contiguous_block_selection,
+    verify_supplied_step_map, AnchorId, AnchorRecord, AnchorTable, SelectionSummary, SnapDirection,
+    MAX_ANCHORS,
+};
 pub use ravz_doc::kernel::{Selection, SelectionDirection, TextPosition};
 use ravz_doc::richtext::{InlineSegment, MarkKind, MarkSet};
 use ravz_doc::{BlockId, BlockRegistry, Document, TextCapability};
