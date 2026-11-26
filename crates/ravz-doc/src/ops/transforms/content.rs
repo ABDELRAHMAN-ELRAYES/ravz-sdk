@@ -26,12 +26,19 @@ impl Document {
             })?
             .clone();
 
-        let cur_def =
-            registry
-                .get(&current.block_type)
-                .ok_or_else(|| DocumentError::UnknownBlockType {
+        let Some(cur_def) = registry.get(&current.block_type) else {
+            if registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+                && !current.block_type.as_str().starts_with("core.")
+            {
+                return Err(DocumentError::OpaqueBlockEdit {
+                    block_id: block_id.as_u128(),
                     type_id: current.block_type.as_str().to_owned(),
-                })?;
+                });
+            }
+            return Err(DocumentError::UnknownBlockType {
+                type_id: current.block_type.as_str().to_owned(),
+            });
+        };
         let new_def = registry
             .get(&new_type)
             .ok_or_else(|| DocumentError::UnknownBlockType {
@@ -214,6 +221,15 @@ impl Document {
             .ok_or(DocumentError::BlockNotFound {
                 raw_id: block_id.as_u128(),
             })?;
+        if registry.get(&current.block_type).is_none()
+            && registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+            && !current.block_type.as_str().starts_with("core.")
+        {
+            return Err(DocumentError::OpaqueBlockEdit {
+                block_id: block_id.as_u128(),
+                type_id: current.block_type.as_str().to_owned(),
+            });
+        }
         content.normalize();
         let mut candidate = current.clone();
         candidate.content = content;

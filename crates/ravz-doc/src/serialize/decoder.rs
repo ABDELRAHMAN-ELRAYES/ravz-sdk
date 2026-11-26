@@ -1,5 +1,6 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::base::{CancellationHook, Limits, Meter};
 use crate::richtext::{InlineAttrValue, InlineAttrs, InlineSegment, Mark, MarkSet, RichText};
 
 use crate::migrate::MigrationPipeline;
@@ -32,7 +33,36 @@ pub fn decode_document_with_options(
     limits: &CodecLimits,
     migrations: &MigrationPipeline,
 ) -> Result<Document, DocumentError> {
-    let raw_val = parse_json_bounded(json, limits)?;
+    let full_limits = Limits {
+        max_document_bytes: limits.max_payload_bytes,
+        max_blocks: limits.max_blocks,
+        max_json_depth: limits.max_json_depth,
+        max_block_text_bytes: limits.max_block_text_bytes,
+        ..Limits::default()
+    };
+    decode_document_with_limits_and_cancel(json, registry, &full_limits, migrations, None)
+}
+
+/// Deserializes, migrates, meters unknown-extension bytes, and validates a [`Document`] with
+/// explicit [`Limits`] and an optional cooperative [`CancellationHook`].
+pub fn decode_document_with_limits_and_cancel(
+    json: &str,
+    registry: &BlockRegistry,
+    limits: &Limits,
+    migrations: &MigrationPipeline,
+    cancel: Option<&dyn CancellationHook>,
+) -> Result<Document, DocumentError> {
+    if let Some(hook) = cancel {
+        if hook.is_cancelled() {
+            return Err(DocumentError::Cancelled { phase: "decode" });
+        }
+    }
+
+    let codec_limits = limits.to_codec_limits();
+    let mut meter = Meter::new(*limits);
+    meter.charge_bytes(json.len())?;
+
+    let raw_val = parse_json_bounded(json, &codec_limits)?;
     let raw_obj = raw_val
         .as_object()
         .ok_or_else(|| malformed(0, "document envelope must be a JSON object"))?;
@@ -47,20 +77,57 @@ pub fn decode_document_with_options(
     let upgraded_val = if raw_version == CURRENT_DOCUMENT_SCHEMA_VERSION {
         raw_val
     } else {
-        migrations.upgrade_to_current(raw_version, raw_val)?
+        migrations.upgrade_to_current_with_cancel(raw_version, raw_val, cancel)?
     };
 
     let obj = upgraded_val
         .as_object()
         .ok_or_else(|| malformed(0, "migrated envelope must be a JSON object"))?;
 
-    for key in obj.keys() {
+    let mut envelope_extras = PropertyMap::new();
+    if let Some(ext_val) = obj.get("extras") {
+        let parsed_ext = decode_property_map(ext_val)?;
+        meter.charge_extension_bytes(approx_property_map_bytes(&parsed_ext))?;
+        envelope_extras = parsed_ext;
+    }
+    for (key, val) in obj {
         if !matches!(
             key.as_str(),
-            "schemaVersion" | "documentId" | "metadata" | "deletedBlockIds" | "blocks"
+            "schemaVersion"
+                | "documentId"
+                | "metadata"
+                | "deletedBlockIds"
+                | "requiredExtensions"
+                | "blocks"
+                | "extras"
         ) {
-            return Err(malformed(0, format!("unexpected envelope field {key:?}")));
+            let prop_v = decode_property_value(val)?;
+            meter.charge_extension_bytes(key.len() + approx_property_value_bytes(&prop_v))?;
+            envelope_extras.insert(key.clone(), prop_v);
         }
+    }
+
+    let mut required_extensions = Vec::new();
+    if let Some(req_val) = obj.get("requiredExtensions") {
+        let req_arr = req_val
+            .as_array()
+            .ok_or_else(|| malformed(0, "'requiredExtensions' must be an array"))?;
+        for item in req_arr {
+            let ext_name = item
+                .as_str()
+                .ok_or_else(|| malformed(0, "'requiredExtensions' entry must be a string"))?;
+            if ext_name.trim().is_empty() {
+                return Err(malformed(0, "'requiredExtensions' entry must not be empty"));
+            }
+            if !registry.supports_extension(ext_name) {
+                return Err(DocumentError::UnsupportedExtension {
+                    extension: ext_name.to_owned(),
+                });
+            }
+            required_extensions.push(ext_name.to_owned());
+        }
+        required_extensions.sort();
+        required_extensions.dedup();
     }
 
     let doc_id_str = obj
@@ -79,10 +146,10 @@ pub fn decode_document_with_options(
         let del_arr = del_val
             .as_array()
             .ok_or_else(|| malformed(0, "'deletedBlockIds' must be an array"))?;
-        if del_arr.len() > limits.max_blocks {
+        if del_arr.len() > codec_limits.max_blocks {
             return Err(DocumentError::SerializationLimitExceeded {
                 limit_name: "max_blocks",
-                limit: limits.max_blocks,
+                limit: codec_limits.max_blocks,
             });
         }
         for item in del_arr {
@@ -99,20 +166,26 @@ pub fn decode_document_with_options(
         .and_then(JsonValue::as_array)
         .ok_or_else(|| malformed(0, "missing or non-array 'blocks'"))?;
 
-    if blocks_arr.len() > limits.max_blocks {
-        return Err(DocumentError::SerializationLimitExceeded {
-            limit_name: "max_blocks",
-            limit: limits.max_blocks,
-        });
-    }
+    meter.charge_blocks(blocks_arr.len())?;
 
     let mut blocks: HashMap<BlockId, Block> = HashMap::with_capacity(blocks_arr.len());
-    for item in blocks_arr {
-        let block = decode_block(item, limits)?;
+    let mut block_extras: BTreeMap<BlockId, PropertyMap> = BTreeMap::new();
+    for (idx, item) in blocks_arr.iter().enumerate() {
+        if idx % 64 == 0 {
+            if let Some(hook) = cancel {
+                if hook.is_cancelled() {
+                    return Err(DocumentError::Cancelled { phase: "decode" });
+                }
+            }
+        }
+        let (block, b_extras) = decode_block(item, &codec_limits, &mut meter)?;
         if deleted_block_ids.contains(&block.id) || blocks.contains_key(&block.id) {
             return Err(DocumentError::DuplicateBlockId {
                 raw_id: block.id.as_u128(),
             });
+        }
+        if !b_extras.is_empty() {
+            block_extras.insert(block.id, b_extras);
         }
         blocks.insert(block.id, block);
     }
@@ -127,23 +200,38 @@ pub fn decode_document_with_options(
         blocks,
         children_index,
         deleted_block_ids,
+        required_extensions,
+        envelope_extras,
+        block_extras,
     };
 
     doc.validate(registry)?;
     Ok(doc)
 }
 
-fn decode_block(val: &JsonValue, limits: &CodecLimits) -> Result<Block, DocumentError> {
+fn decode_block(
+    val: &JsonValue,
+    limits: &CodecLimits,
+    meter: &mut Meter,
+) -> Result<(Block, PropertyMap), DocumentError> {
     let obj = val
         .as_object()
         .ok_or_else(|| malformed(0, "block entry must be a JSON object"))?;
 
-    for key in obj.keys() {
+    let mut blk_extras = PropertyMap::new();
+    if let Some(ext_val) = obj.get("extras") {
+        let parsed_ext = decode_property_map(ext_val)?;
+        meter.charge_extension_bytes(approx_property_map_bytes(&parsed_ext))?;
+        blk_extras = parsed_ext;
+    }
+    for (key, v) in obj {
         if !matches!(
             key.as_str(),
-            "id" | "type" | "parentId" | "position" | "properties" | "content"
+            "id" | "type" | "parentId" | "position" | "properties" | "content" | "extras"
         ) {
-            return Err(malformed(0, format!("unexpected block field {key:?}")));
+            let prop_v = decode_property_value(v)?;
+            meter.charge_extension_bytes(key.len() + approx_property_value_bytes(&prop_v))?;
+            blk_extras.insert(key.clone(), prop_v);
         }
     }
 
@@ -181,14 +269,17 @@ fn decode_block(val: &JsonValue, limits: &CodecLimits) -> Result<Block, Document
         Some(c_val) => decode_rich_text(c_val, limits)?,
     };
 
-    Ok(Block {
-        id,
-        block_type,
-        parent_id,
-        position,
-        content,
-        properties,
-    })
+    Ok((
+        Block {
+            id,
+            block_type,
+            parent_id,
+            position,
+            content,
+            properties,
+        },
+        blk_extras,
+    ))
 }
 
 fn decode_rich_text(val: &JsonValue, limits: &CodecLimits) -> Result<RichText, DocumentError> {
@@ -375,5 +466,23 @@ fn decode_property_value(val: &JsonValue) -> Result<PropertyValue, DocumentError
             }
             Ok(PropertyValue::Map(out))
         }
+    }
+}
+
+fn approx_property_map_bytes(map: &PropertyMap) -> usize {
+    map.iter()
+        .map(|(k, v)| k.len() + approx_property_value_bytes(v))
+        .sum()
+}
+
+fn approx_property_value_bytes(val: &PropertyValue) -> usize {
+    match val {
+        PropertyValue::Null | PropertyValue::Bool(_) => 4,
+        PropertyValue::Int(_) | PropertyValue::Float(_) => 8,
+        PropertyValue::String(s) => s.len(),
+        PropertyValue::List(items) => {
+            items.iter().map(approx_property_value_bytes).sum::<usize>() + 8
+        }
+        PropertyValue::Map(m) => approx_property_map_bytes(m) + 8,
     }
 }

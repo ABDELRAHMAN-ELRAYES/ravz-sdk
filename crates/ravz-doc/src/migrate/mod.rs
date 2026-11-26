@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
+use crate::base::CancellationHook;
 use crate::model::document::CURRENT_DOCUMENT_SCHEMA_VERSION;
 use crate::model::error::DocumentError;
 use crate::serialize::JsonValue;
@@ -34,22 +35,61 @@ impl MigrationPipeline {
 
     /// Upgrades `envelope` from `version` to [`CURRENT_DOCUMENT_SCHEMA_VERSION`].
     ///
-    /// Returns `SER-UNSUPPORTED-VERSION` if `version == 0`, if `version > CURRENT_DOCUMENT_SCHEMA_VERSION`,
-    /// or if a required intermediate migration step is not registered.
+    /// Returns `SER-UNSUPPORTED-VERSION` if `version > CURRENT_DOCUMENT_SCHEMA_VERSION`, or if a
+    /// required migration step (including `0 -> 1` when `version == 0`) is not registered.
     pub fn upgrade_to_current(
+        &self,
+        version: u32,
+        envelope: JsonValue,
+    ) -> Result<JsonValue, DocumentError> {
+        self.upgrade_to_current_with_cancel(version, envelope, None)
+    }
+
+    /// Upgrades `envelope` from `version` to [`CURRENT_DOCUMENT_SCHEMA_VERSION`], polling `cancel`
+    /// before each step and verifying step output `schemaVersion` progression.
+    pub fn upgrade_to_current_with_cancel(
         &self,
         mut version: u32,
         mut envelope: JsonValue,
+        cancel: Option<&dyn CancellationHook>,
     ) -> Result<JsonValue, DocumentError> {
-        if version == 0 || version > CURRENT_DOCUMENT_SCHEMA_VERSION {
+        if version > CURRENT_DOCUMENT_SCHEMA_VERSION {
             return Err(DocumentError::UnsupportedSchemaVersion { version });
         }
+        if version == 0 && !self.steps.contains_key(&0) {
+            return Err(DocumentError::UnsupportedSchemaVersion { version: 0 });
+        }
         while version < CURRENT_DOCUMENT_SCHEMA_VERSION {
+            if let Some(hook) = cancel {
+                if hook.is_cancelled() {
+                    return Err(DocumentError::Cancelled { phase: "migration" });
+                }
+            }
             let step = self
                 .steps
                 .get(&version)
                 .ok_or(DocumentError::UnsupportedSchemaVersion { version })?;
-            envelope = step.migrate(envelope)?;
+            let next_env = step.migrate(envelope)?;
+            let next_ver = next_env
+                .as_object()
+                .and_then(|o| o.get("schemaVersion"))
+                .and_then(JsonValue::as_i64)
+                .and_then(|v| u32::try_from(v).ok())
+                .ok_or_else(|| DocumentError::MigrationFailed {
+                    from_version: version,
+                    reason: "migrated envelope missing valid integer 'schemaVersion'".to_owned(),
+                })?;
+            if next_ver != version + 1 {
+                return Err(DocumentError::MigrationFailed {
+                    from_version: version,
+                    reason: format!(
+                        "expected migrated schemaVersion {}, got {}",
+                        version + 1,
+                        next_ver
+                    ),
+                });
+            }
+            envelope = next_env;
             version += 1;
         }
         Ok(envelope)

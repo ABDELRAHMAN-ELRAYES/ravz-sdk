@@ -45,6 +45,24 @@ impl Document {
         }
     }
 
+    /// Raw journal rollback primitive: snapshots preserved `block_extras` for `id`.
+    #[must_use]
+    pub fn snapshot_block_extras(&self, id: BlockId) -> Option<PropertyMap> {
+        self.block_extras.get(&id).cloned()
+    }
+
+    /// Raw journal rollback primitive: restores preserved `block_extras` for `id`.
+    pub fn restore_block_extras_raw(&mut self, id: BlockId, extras: Option<PropertyMap>) {
+        match extras {
+            Some(map) if !map.is_empty() => {
+                self.block_extras.insert(id, map);
+            }
+            _ => {
+                self.block_extras.remove(&id);
+            }
+        }
+    }
+
     /// Inserts an already-positioned [`Block`] (used for journal rollback and inverse undo/redo).
     ///
     /// When `unretire_if_deleted` is `true`, removes `block.id` from `deleted_block_ids` if present;
@@ -225,6 +243,15 @@ impl Document {
         let current = self.blocks.get(&id).ok_or(DocumentError::BlockNotFound {
             raw_id: id.as_u128(),
         })?;
+        if registry.get(&current.block_type).is_none()
+            && registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+            && !current.block_type.as_str().starts_with("core.")
+        {
+            return Err(DocumentError::OpaqueBlockEdit {
+                block_id: id.as_u128(),
+                type_id: current.block_type.as_str().to_owned(),
+            });
+        }
         content.normalize();
         let mut candidate = current.clone();
         candidate.content = content;

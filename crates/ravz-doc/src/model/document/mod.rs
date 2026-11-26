@@ -5,7 +5,7 @@ mod raw_mutation;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use crate::model::block::{Block, BlockTypeId, PropertyValue};
+use crate::model::block::{Block, BlockTypeId, PropertyMap, PropertyValue};
 use crate::model::error::DocumentError;
 use crate::model::ids::{BlockId, DocumentId, IdGenerator, ParentId};
 use crate::model::index::ChildrenIndex;
@@ -35,6 +35,9 @@ pub struct Document {
     pub(crate) blocks: HashMap<BlockId, Block>,
     pub(crate) children_index: ChildrenIndex,
     pub(crate) deleted_block_ids: HashSet<BlockId>,
+    pub(crate) required_extensions: Vec<String>,
+    pub(crate) envelope_extras: PropertyMap,
+    pub(crate) block_extras: BTreeMap<BlockId, PropertyMap>,
 }
 
 impl PartialEq for Document {
@@ -44,6 +47,9 @@ impl PartialEq for Document {
             && self.metadata == other.metadata
             && self.blocks == other.blocks
             && self.children_index == other.children_index
+            && self.required_extensions == other.required_extensions
+            && self.envelope_extras == other.envelope_extras
+            && self.block_extras == other.block_extras
     }
 }
 
@@ -60,6 +66,9 @@ impl Document {
             blocks: HashMap::new(),
             children_index: ChildrenIndex::new(),
             deleted_block_ids: HashSet::new(),
+            required_extensions: Vec::new(),
+            envelope_extras: PropertyMap::new(),
+            block_extras: BTreeMap::new(),
         }
     }
 
@@ -119,6 +128,45 @@ impl Document {
     #[must_use]
     pub fn was_block_deleted(&self, id: BlockId) -> bool {
         self.deleted_block_ids.contains(&id)
+    }
+
+    /// Returns sorted list of extension namespaces required to interpret this document.
+    #[must_use]
+    pub fn required_extensions(&self) -> &[String] {
+        &self.required_extensions
+    }
+
+    /// Sets `requiredExtensions`, normalizing into sorted deduplicated canonical order.
+    pub fn set_required_extensions(&mut self, mut extensions: Vec<String>) {
+        extensions.sort();
+        extensions.dedup();
+        self.required_extensions = extensions;
+    }
+
+    /// Preserved unknown top-level envelope fields from newer minor/extension writers.
+    #[must_use]
+    pub fn envelope_extras(&self) -> &PropertyMap {
+        &self.envelope_extras
+    }
+
+    /// Replaces preserved unknown top-level envelope fields.
+    pub fn set_envelope_extras(&mut self, extras: PropertyMap) {
+        self.envelope_extras = extras;
+    }
+
+    /// Preserved unknown fields attached to `id`, if any.
+    #[must_use]
+    pub fn block_extras(&self, id: BlockId) -> Option<&PropertyMap> {
+        self.block_extras.get(&id)
+    }
+
+    /// Sets or clears preserved unknown fields attached to `id`.
+    pub fn set_block_extras(&mut self, id: BlockId, extras: PropertyMap) {
+        if extras.is_empty() {
+            self.block_extras.remove(&id);
+        } else {
+            self.block_extras.insert(id, extras);
+        }
     }
 
     /// Rebuilds the derived `children_by_parent` index deterministically from canonical `blocks` (`STR-003`).

@@ -25,6 +25,24 @@ impl PositionKey {
         Self("V".to_owned())
     }
 
+    /// Alias for [`Self::initial`] (`first` key in an empty sibling list).
+    #[must_use]
+    pub fn first() -> Self {
+        Self::initial()
+    }
+
+    /// Generates a key strictly before `right`, or `None` if rebalancing is required.
+    #[must_use]
+    pub fn before(right: &Self) -> Option<Self> {
+        Self::between(None, Some(right))
+    }
+
+    /// Generates a key strictly after `left`, or `None` if rebalancing is required.
+    #[must_use]
+    pub fn after(left: &Self) -> Option<Self> {
+        Self::between(Some(left), None)
+    }
+
     /// Validates and constructs a [`PositionKey`] (`ORD-001`):
     /// non-empty, `<= MAX_POSITION_KEY_LEN`, and strictly base-62 ASCII bytes.
     pub fn new(raw: impl Into<String>) -> Result<Self, DocumentError> {
