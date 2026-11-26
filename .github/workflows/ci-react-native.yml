@@ -1,0 +1,35 @@
+name: React Native SDK & FFI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ffi-asan-and-rn-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Zero-dep & Architecture Verification
+        run: |
+          ./tools/arch-check/verify-zero-deps.sh
+          ./tools/arch-check/verify-architecture.sh
+      - name: Rust Format, Clippy & FFI Tests
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Build Host FFI & Run C++17 ASan / Leak Suite
+        run: |
+          ./tools/build/build-host.sh
+          ./target/host-tests/ffi_jsi_asan_test
+      - name: Execute Cross-Language JSI/FFI Conformance & React Native Store/Adapter/Extension Suites
+        run: |
+          node --import ./tests/conformance/support/register-ts-resolve.mjs tests/conformance/react-native/run-jsi-conformance.mjs
+          node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/react-native/react_native_sdk.test.mjs tests/conformance/react-native/extensions_and_public_api.test.mjs

@@ -1,0 +1,40 @@
+{
+  "name": "@ravz/react-native",
+  "version": "0.1.0",
+  "description": "Ravz SDK pure-Rust block editor rendering engine and React Native New Architecture SDK",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "cpp",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/src",
+    "ios",
+    "prebuilt",
+    "RavzSdk.podspec",
+    "react-native.config.js"
+  ],
+  "ravzCompatibility": {
+    "ffiAbiVersion": 1,
+    "extensionAbiVersion": 1,
+    "publicApiVersion": 1,
+    "documentSchemaVersion": 1
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "react": ">=18.2.0",
+    "react-native": ">=0.74.0"
+  }
+}
