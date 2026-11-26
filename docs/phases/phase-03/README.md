@@ -1,6 +1,14 @@
-# Phase 03 — Pillar 3: C-ABI FFI, Rendering Engine & React Native SDK
+# Phase 03 — C-ABI FFI, Rendering Engine & React Native SDK
 
-## 1. Pillar 3 Architecture Overview
+> **Status:** Implemented (`bindings/ffi`, `packages/react-native`)
+
+## Context
+
+**What this phase is:** Phase 03 is the **C-ABI FFI Bridge and React Native SDK** layer (`bindings/ffi` + `packages/react-native`) that connects the pure-Rust core engines (Phases 01–02) to host mobile applications.
+
+**What it does:** It wraps the Rust editor behind a panic-safe `extern "C"` ABI with opaque handles and compact `O(touched)` delta wire updates, binds it synchronously into React Native's New Architecture via a C++17 JSI `HostObject`, and provides a zero-dependency React Native UI layer with `useSyncExternalStore` per-block subscriptions, UTF-16/IME/RTL/Emoji input handling, 12 memoized block renderers, per-block error boundaries, themes, and editing overlays.
+
+## 1. Phase 03 Architecture Overview
 
 Phase 03 exposes `ravz-sdk`'s pure-Rust `std` Block Document Engine and Headless Editor Engine through:
 

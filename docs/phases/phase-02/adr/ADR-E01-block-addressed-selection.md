@@ -9,7 +9,7 @@ Global tree-flattened integer offsets shift on every preceding edit, break under
 
 ## Decision
 
-Represent every text coordinate as `TextPosition { block_id: BlockId, offset: usize }` (canonical UTF-8 byte offset inside that block), translated to/from UTF-16 code units at platform boundaries via Pillar 1's converters.
+Represent every text coordinate as `TextPosition { block_id: BlockId, offset: usize }` (canonical UTF-8 byte offset inside that block), translated to/from UTF-16 code units at platform boundaries via Phase 01's converters.
 
 ## Consequences
 
