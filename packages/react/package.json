@@ -1,0 +1,31 @@
+{
+  "name": "@ravz/react",
+  "version": "0.1.0",
+  "description": "Ravz SDK pure-Rust WebAssembly block-based rich-text document editor SDK for React Web",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "wasm"
+  ],
+  "ravzCompatibility": {
+    "ffiAbiVersion": 1,
+    "extensionAbiVersion": 1,
+    "publicApiVersion": 1,
+    "documentSchemaVersion": 1
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0"
+  }
+}
