@@ -1,0 +1,70 @@
+name: React Native SDK Cross-Compile & Release Packaging
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK r26d & Cross-Compile ABIs
+        run: |
+          sdkmanager "ndk;26.3.11579264"
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/26.3.11579264"
+          ./tools/build/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prebuilt-android
+          path: packages/react-native/prebuilt/android
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - name: Build Stripped iOS Static Slices & XCFramework
+        run: ./tools/build/build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prebuilt-ios
+          path: packages/react-native/prebuilt/ios
+
+  pack-and-verify-consumer:
+    needs: [build-android, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: prebuilt-android
+          path: packages/react-native/prebuilt/android
+      - uses: actions/download-artifact@v4
+        with:
+          name: prebuilt-ios
+          path: packages/react-native/prebuilt/ios
+      - name: Verify Package, Assemble Tarball & Execute Isolated Consumer Gate (REL-001..003)
+        run: |
+          ./tools/arch-check/verify-zero-deps.sh
+          ./tools/release/verify-release-package.sh
+          ./tools/build/build-host.sh
+          ./tools/release/pack-react-native.sh
+          ./tools/size-report/verify-bundle-size.sh
+          ./tools/release/verify-standalone-consumer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ravz-react-native-release-pkg
+          path: target/release-pkg

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "documentId": "00000000000000000000000000000001",
+  "metadata": {
+    "locale": "ar-EG",
+    "title": "Ravz SDK — وثيقة متعددة اللغات"
+  },
+  "deletedBlockIds": [],
+  "blocks": [
+    {
+      "id": "00000000000000000000000000000001",
+      "type": "core.heading",
+      "parentId": null,
+      "position": "F",
+      "properties": { "level": 1 },
+      "content": [
+        {
+          "kind": "text",
+          "text": "Engineering Notes — ملاحظات هندسية 👨‍👩‍👧‍👦",
+          "marks": [{ "type": "bold" }]
+        }
+      ]
+    },
+    {
+      "id": "00000000000000000000000000000002",
+      "type": "core.callout",
+      "parentId": null,
+      "position": "V",
+      "properties": { "icon": "🦀", "tone": "info" },
+      "content": [
+        {
+          "kind": "text",
+          "text": "Every platform shares identical pure-Rust std document semantics.",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "id": "00000000000000000000000000000003",
+      "type": "core.todo_item",
+      "parentId": null,
+      "position": "W",
+      "properties": { "checked": true },
+      "content": [
+        {
+          "kind": "text",
+          "text": "Verify UTF-8 ↔ UTF-16 parity",
+          "marks": []
+        }
+      ]
+    },
+    {
+      "id": "00000000000000000000000000000004",
+      "type": "core.divider",
+      "parentId": null,
+      "position": "X",
+      "properties": {},
+      "content": []
+    },
+    {
+      "id": "00000000000000000000000000000005",
+      "type": "core.image",
+      "parentId": null,
+      "position": "Y",
+      "properties": {
+        "alt": "Architecture diagram",
+        "asset_id": "asset_arch_v1",
+        "height": 720,
+        "uri": "https://ravz.dev/assets/arch.png",
+        "width": 1280
+      },
+      "content": []
+    }
+  ]
+}
