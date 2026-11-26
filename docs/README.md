@@ -55,10 +55,11 @@ flowchart LR
 - [Generated Invariant & Error Catalog](invariants.md) — Auto-generated from `contracts/errors/codes.json`.
 
 ### Phase 02 — Headless Editor Engine (**Implemented**)
-- [Phase 02 Architecture Overview](phases/phase-02/README.md) — Localized journaled transactions, `PositionMap`, `ChangeSet`, grouped `HistoryStack`, IME `CompositionState`, and `EditorEngine`.
-- [Phase 02 Normative Specification](phases/phase-02/specification.md) — `Selection`, `Command`s, Section 6.4 editing policies, `InputIntent`, `DocumentSlice`, `Extension`s, and `TX-*`..`EXT-*` error catalog.
-- [Phase 02 Operations, Limits & Testing](phases/phase-02/operations-and-testing.md) — Transaction/history/paste limits, `FullCloneTxOracle`, `MarkerPositionOracle`, conformance inventory, and Part 2 latency baselines.
-- [Phase 02 ADRs (`ADR-E01`..`E12`)](phases/phase-02/adr/README.md) — Editor engine design decisions and revisit criteria.
+- [Phase 02 Architecture Overview](phases/phase-02/README.md) — Localized journaled transactions, `EditorSnapshot`, `RecentChangeLog`, `PositionMap`, `AnchorTable`, `CapabilitiesCache`, `HistoryStack` rebasing, IME `CompositionState`, and `EditorEngine` seams (5 inline Mermaid diagrams).
+- [Phase 02 Normative Specification](phases/phase-02/specification.md) — `Selection`, `Command`s, key behavior policies, `InputIntent`, `InputRuleSet`, `Keymap`, `DocumentSlice` codec, and `TX-*`..`EDT-*` error catalog (5 inline Mermaid diagrams).
+- [Phase 02 Operations, Limits & Testing](phases/phase-02/operations-and-testing.md) — Refusal/rollback runbook, provisional resource limits, `FullCloneTxOracle`, `MarkerPositionOracle`, hostile clipboard corpus, and verified release latency baselines (1 inline Mermaid diagram).
+- [Phase 02 Verification Report](phases/phase-02/verification-report.md) — Sub-phase 2.0 audit, hardening summary, and exact verification command results.
+- [Phase 02 ADRs (`ADR-E01`..`E13`)](phases/phase-02/adr/README.md) — Editor engine design decisions, unproven assumptions, and revisit criteria.
 
 ### Phase 03 — C-ABI FFI & React Native SDK (**Implemented**)
 - [Phase 03 Architecture Overview](phases/phase-03/README.md) — Hand-written `extern "C"` C-ABI, C++ JSI `HostObject`, granular `EditorStore`, IME/UTF-16 adapter, and frequency-separated overlays.

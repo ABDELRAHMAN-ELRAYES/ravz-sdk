@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/editor/commit-entry.schema.json",
+  "title": "Ravz Editor CommitEntry & ChangeSummary Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "revision",
+    "txId",
+    "origin",
+    "forwardOps",
+    "inverseOps",
+    "changeSet",
+    "selectionBefore",
+    "selectionAfter",
+    "timestampMs"
+  ],
+  "properties": {
+    "revision": { "type": "integer", "minimum": 0 },
+    "txId": { "type": "integer", "minimum": 1 },
+    "origin": {
+      "type": "string",
+      "enum": ["command", "input", "slashCommand", "dragDrop", "clipboard", "history", "api", "selection", "remote"]
+    },
+    "forwardOps": { "type": "array" },
+    "inverseOps": { "type": "array" },
+    "changeSet": { "type": "object" },
+    "selectionBefore": { "type": "object" },
+    "selectionAfter": { "type": "object" },
+    "timestampMs": { "type": "integer", "minimum": 0 }
+  }
+}
