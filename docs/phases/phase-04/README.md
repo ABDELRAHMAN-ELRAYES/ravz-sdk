@@ -1,5 +1,13 @@
 # Phase 04 — Cross-FFI Extension System, Customization & Public SDK API Stabilization
 
+> **Status:** Implemented (`crates/ravz-editor/src/plugins`, `bindings/ffi`, `packages/react-native/src/{render,ui,theme,adapter,public}`)
+
+## Context
+
+**What this phase is:** Phase 04 is the **Extensibility & Public SDK Surface Stabilization** phase that turns Ravz from a fixed 12-block editor into an open, developer-extensible SDK with a locked public contract (`API-001`, `API-002`).
+
+**What it does:** It lets host applications register custom block schemas, custom inline nodes, custom commands, keymap overrides, custom renderers, and validated themes across the FFI boundary via a declarative manifest—sealing registries after initialization, preserving unknown custom blocks inertly instead of dropping data, and isolating custom renderer crashes inside per-block error boundaries.
+
 ## 1. Architecture Overview
 
 Phase 04 elevates `ravz-sdk` from a fixed 12-block editor into a clean, extensible, embeddable SDK while locking down its public TypeScript surface (`API-001`, `API-002`):

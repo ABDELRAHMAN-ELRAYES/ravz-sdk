@@ -1,5 +1,13 @@
 # Phase 05 — Performance Hardening, Stress Testing, Conformance Gates & SDK Release
 
+> **Status:** Implemented (`bindings/ffi/src/wire.rs`, `tests/perf/stress/`, `tools/release/`)
+
+## Context
+
+**What this phase is:** Phase 05 is the **Performance Hardening, Stress Verification & Release Packaging** phase that prepares `ravz-sdk` for real-world production distribution.
+
+**What it does:** It optimizes large-document FFI deltas (`O(touched)` `parentPatches` shrinking 50k-block split deltas from `~1.75 MiB` to `1,550 bytes`), verifies scale and memory stability through 50k-block and 100k-dispatch stress/soak suites, and packages `@ravz/react-native` with prebuilt stripped native binaries, checksums, SBOM, and an isolated standalone consumer verification gate.
+
 ## 1. Architecture Overview
 
 Phase 05 hardens `ravz-sdk` from a feature-complete Rust Core + React Native SDK into a benchmarked, stress-tested, independently distributable `@ravz/react-native` package:

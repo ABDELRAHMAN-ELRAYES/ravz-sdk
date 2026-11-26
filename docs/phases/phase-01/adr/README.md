@@ -12,3 +12,4 @@
 | [ADR-D08](ADR-D08-stable-error-code-taxonomy.md) | Explicit Domain Error Enums with Stable String Error Codes | Accepted | Expand prefixes in Part 2 (`TX-*`, `CMD-*`, `SEL-*`) |
 | [ADR-D09](ADR-D09-prevalidated-atomic-model-transforms.md) | Pre-Validated All-or-Nothing Document Transformations | Accepted | Composed under journaled multi-op transactions in Part 2 |
 | [ADR-D10](ADR-D10-naive-tree-oracle-and-prng-shrinking.md) | Independent Naive Nested-Tree Oracle & Pure-`std` PRNG Shrinker | Accepted | Extended with transaction & position-map oracles in Part 2 |
+| [ADR-D11](ADR-D11-fingerprints-snapshots-recovery-and-persistence-port.md) | Pure-`std` SHA-256 Fingerprints, `DocumentSnapshot`, `LoadMode::Recovering`, and `DocumentStorage` Port | Accepted | When incremental Merkle hashing or async storage adapters are added |

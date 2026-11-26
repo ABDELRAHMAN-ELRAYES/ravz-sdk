@@ -1,4 +1,4 @@
-# Phase 02 — Normative Specification (Pillar 2)
+# Phase 02 — Normative Specification
 
 ## 1. Block-Addressed Selection (`SEL-001`, `SEL-002`)
 
@@ -38,7 +38,7 @@
 - **`ExtensionRegistry` & `DecorationSet` (`EXT-001`, `EXT-002`):** Normalization hooks capped at `MAX_NORMALIZE_PASSES = 4` (`EXT-NORMALIZE-LOOP` rolls back atomically). Transient decorations map through `PositionMap` on every commit.
 - **`DocumentSlice` & `EditorMode`:** Enforces `MAX_PASTE_BLOCKS = 5,000` and `MAX_SLICE_DEPTH = 16`, validates schemas & URLs, and mints fresh IDs. `EditorMode::ReadOnly` rejects mutations with `CMD-READ-ONLY`.
 
-## 5. Pillar 2 Error Code Catalog (`contracts/errors/codes.json`)
+## 5. Phase 02 Error Code Catalog (`contracts/errors/codes.json`)
 
 | Error Code | Domain | Trigger Condition |
 | --- | --- | --- |

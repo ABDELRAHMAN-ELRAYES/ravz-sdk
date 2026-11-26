@@ -9,14 +9,25 @@ Welcome to the authoritative engineering documentation for **`ravz-sdk`**—a st
 
 ## Six-Part Implementation Roadmap
 
-| Part | Pillar / Deliverable | Documentation | Status |
+| Phase | Deliverable | Documentation | Status |
 | --- | --- | --- | --- |
-| **Part 1** | **Pillar 1 — Block Document Engine** (`crates/ravz-doc/src/richtext`, `crates/ravz-doc`, `crates/ravz-conformance`, `contracts/schemas/v1/document`, conformance vectors, benchmarks) | [`docs/phases/phase-01/`](phases/phase-01/README.md) | **Implemented** |
-| **Part 2** | **Pillar 2 — Headless Editor Engine** (`crates/ravz-doc/src/kernel`, `crates/ravz-editor/src/history`, `crates/ravz-editor/src/plugins`, `crates/ravz-editor`, `contracts/schemas/v1/editor`, conformance vectors, tx latency benchmarks) | [`docs/phases/phase-02/`](phases/phase-02/README.md) | **Implemented** |
-| **Part 3** | **Pillar 3 — C-ABI FFI & React Native SDK** (`bindings/ffi`, `packages/react-native`, New Architecture C++ JSI, IME/UTF-16 adapter, themes, overlays) | [`docs/phases/phase-03/`](phases/phase-03/README.md) | **Implemented** |
+| **Phase 01** | **Block Document Engine** (`crates/ravz-doc/src/richtext`, `crates/ravz-doc`, `crates/ravz-conformance`, `contracts/schemas/v1/document`, conformance vectors, benchmarks) | [`docs/phases/phase-01/`](phases/phase-01/README.md) | **Implemented** |
+| **Phase 02** | **Headless Editor Engine** (`crates/ravz-doc/src/kernel`, `crates/ravz-editor/src/history`, `crates/ravz-editor/src/plugins`, `crates/ravz-editor`, `contracts/schemas/v1/editor`, conformance vectors, tx latency benchmarks) | [`docs/phases/phase-02/`](phases/phase-02/README.md) | **Implemented** |
+| **Phase 03** | **C-ABI FFI & React Native SDK** (`bindings/ffi`, `packages/react-native`, New Architecture C++ JSI, IME/UTF-16 adapter, themes, overlays) | [`docs/phases/phase-03/`](phases/phase-03/README.md) | **Implemented** |
 | **Part 4** | **Cross-FFI Extensibility & Public SDK API Stabilization** (custom blocks, inline nodes, commands, shortcuts, custom renderers) | [`docs/phases/phase-04/`](phases/phase-04/README.md) | **Implemented** |
 | **Part 5** | **Performance Profiling, Stress Gates & Release Packaging** (device profiling, 10k–50k soak tests, prebuilt native binaries) | [`docs/phases/phase-05/`](phases/phase-05/README.md) | **Implemented** |
 | **Part 6** | **Native Android, Native iOS & Flutter Platforms** (`bindings/{kotlin,swift,dart}`, `native/{android,ios,flutter}`) | `docs/phases/phase-06/` | Planned |
+
+### Phase Dependencies Graph
+
+```mermaid
+flowchart LR
+    P1["Phase 01: Block Document Engine (Implemented)"] --> P2["Phase 02: Headless Editor Engine (Implemented)"]
+    P2 --> P3["Phase 03: C-ABI FFI and React Native SDK (Implemented)"]
+    P3 --> P4["Phase 04: Cross-FFI Extensibility and Public API (Implemented)"]
+    P4 --> P5["Phase 05: Perf, Stress and Release Packaging (Implemented)"]
+    P4 -. "planned" .-> P6["Phase 06: Native Android, iOS and Flutter (Planned)"]
+```
 
 ## Documentation Map
 
@@ -35,19 +46,21 @@ Welcome to the authoritative engineering documentation for **`ravz-sdk`**—a st
 - [Phase 00 Operations & Human Protocols](phases/phase-00/operations-and-testing.md) — `make phase0-check` and mobile hardware checklists.
 - [Phase 00 Verification Report](phases/phase-00/verification-report.md) — Host inventory, exact gate proofs, and name-reservation action items.
 
-### Phase 01 — Pillar 1: Block Document Engine (**Implemented**)
-- [Phase 01 Architecture Overview](phases/phase-01/README.md) — Normalized store, derived index, base-62 fractional ordering, rich-text coordinates, and codec data flows.
-- [Phase 01 Normative Specification](phases/phase-01/specification.md) — Wire schemas, 12 built-in block contracts, ordering math, UTF-8 ↔ UTF-16 ↔ grapheme rules, and `ID-*`..`SER-*` error catalog.
-- [Phase 01 Operations, Limits & Testing](phases/phase-01/operations-and-testing.md) — Resource ceilings, naive tree oracle, PRNG property runner, conformance inventory, and benchmark baselines.
-- [Phase 01 ADRs (`ADR-D01`..`D10`)](phases/phase-01/adr/README.md) — Document engine design decisions and revisit criteria.
+### Phase 01 : Block Document Engine (**Implemented**)
+- [Phase 01 Architecture Overview](phases/phase-01/README.md) — Normalized store, derived index, `DocumentSnapshot`, base-62 fractional ordering, rich-text coordinates, codec, and `DocumentStorage` port (5 inline Mermaid diagrams).
+- [Phase 01 Normative Specification](phases/phase-01/specification.md) — Wire schemas, 12 built-in block contracts, ordering math, UTF-8 ↔ UTF-16 ↔ grapheme rules, transactions, SHA-256 fingerprints, `LoadMode::Recovering`, and `ID-*`..`SER-*` error catalog (5 inline Mermaid diagrams).
+- [Phase 01 Operations, Limits & Testing](phases/phase-01/operations-and-testing.md) — Recovery runbook, resource ceilings, hostile-input corpus, naive tree oracle, PRNG property runner, conformance inventory, and verified release benchmarks (1 inline Mermaid diagram).
+- [Phase 01 Verification Report](phases/phase-01/verification-report.md) — Hardening audit and command verification results.
+- [Phase 01 ADRs (`ADR-D01`..`D11`)](phases/phase-01/adr/README.md) — Document engine design decisions and revisit criteria.
+- [Generated Invariant & Error Catalog](invariants.md) — Auto-generated from `contracts/errors/codes.json`.
 
-### Phase 02 — Pillar 2: Headless Editor Engine (**Implemented**)
+### Phase 02 — Headless Editor Engine (**Implemented**)
 - [Phase 02 Architecture Overview](phases/phase-02/README.md) — Localized journaled transactions, `PositionMap`, `ChangeSet`, grouped `HistoryStack`, IME `CompositionState`, and `EditorEngine`.
 - [Phase 02 Normative Specification](phases/phase-02/specification.md) — `Selection`, `Command`s, Section 6.4 editing policies, `InputIntent`, `DocumentSlice`, `Extension`s, and `TX-*`..`EXT-*` error catalog.
 - [Phase 02 Operations, Limits & Testing](phases/phase-02/operations-and-testing.md) — Transaction/history/paste limits, `FullCloneTxOracle`, `MarkerPositionOracle`, conformance inventory, and Part 2 latency baselines.
 - [Phase 02 ADRs (`ADR-E01`..`E12`)](phases/phase-02/adr/README.md) — Editor engine design decisions and revisit criteria.
 
-### Phase 03 — Pillar 3: C-ABI FFI & React Native SDK (**Implemented**)
+### Phase 03 — C-ABI FFI & React Native SDK (**Implemented**)
 - [Phase 03 Architecture Overview](phases/phase-03/README.md) — Hand-written `extern "C"` C-ABI, C++ JSI `HostObject`, granular `EditorStore`, IME/UTF-16 adapter, and frequency-separated overlays.
 - [Phase 03 Normative Specification](phases/phase-03/specification.md) — C-ABI ownership, JSI API, input/IME/RTL/Emoji rules, 12 block specs, accessibility roles, theme tokens, and `FFI-*`..`A11Y-*` catalog.
 - [Phase 03 Operations, Limits & Testing](phases/phase-03/operations-and-testing.md) — Honest Linux host vs Android/iOS hardware test matrix, ASan leak verification, `0`-rerender proof, and profiling guide.
@@ -66,6 +79,6 @@ Welcome to the authoritative engineering documentation for **`ravz-sdk`**—a st
 - [Phase 05 ADRs (`ADR-P01`..`P07`)](phases/phase-05/adr/README.md) — Performance, LTO/stripping, packaging, and delta-encoding design decisions.
 
 ### Reference & Planning Artifacts
-- [Product & Technical Architecture Idea](idea/sdk.md)
-- [Target Repository Structure (`v3`)](file-structure/v3-ravz-file-structure.md)
-- [Engineering Guides (`Stage 0`..`Stage 6`)](stages/)
+- [Product & Technical Architecture Idea](architecture/idea-sdk.md)
+- [Repository Structure](file-structure/ravz-sdk-file-structure.md)
+- [SDK Reference Guide](guides/sdk-reference.md)
