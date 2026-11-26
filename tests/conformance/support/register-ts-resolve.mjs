@@ -19,6 +19,14 @@ registerHooks({
       if (fs.existsSync(tsxCandidate)) {
         return nextResolve(`${specifier}.tsx`, context);
       }
+      const indexTsCandidate = path.resolve(parentDir, specifier, 'index.ts');
+      if (fs.existsSync(indexTsCandidate)) {
+        return nextResolve(`${specifier}/index.ts`, context);
+      }
+      const indexTsxCandidate = path.resolve(parentDir, specifier, 'index.tsx');
+      if (fs.existsSync(indexTsxCandidate)) {
+        return nextResolve(`${specifier}/index.tsx`, context);
+      }
     }
     return nextResolve(specifier, context);
   },
