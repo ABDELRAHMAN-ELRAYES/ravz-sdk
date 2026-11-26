@@ -1,0 +1,9 @@
+# Placeholder owner handles — replace with real team/maintainer GitHub handles before public release.
+/contracts/       @<PLACEHOLDER-CONTRACTS-OWNER>
+/tools/           @<PLACEHOLDER-TOOLING-OWNER>
+/spikes/          @<PLACEHOLDER-SPIKES-OWNER>
+/docs/            @<PLACEHOLDER-DOCS-OWNER>
+/.github/         @<PLACEHOLDER-CI-OWNER>
+/crates/          @<PLACEHOLDER-CORE-OWNER>
+/bindings/        @<PLACEHOLDER-FFI-OWNER>
+/packages/        @<PLACEHOLDER-SDK-OWNER>

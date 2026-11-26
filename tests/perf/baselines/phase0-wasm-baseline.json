@@ -1,0 +1,64 @@
+{
+  "recordedAt": "2026-11-26T14:17:14.964Z",
+  "environment": {
+    "platform": "linux-x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "nodeVersion": "v26.13.1",
+    "rustcVersion": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Arch Linux rust 1:1.100.0-1)",
+    "gitCommit": "8b9dd21",
+    "buildProfile": "release (opt-level=3, lto=true, codegen-units=1, pure-std wasm32-unknown-unknown)"
+  },
+  "sizeBytes": {
+    "raw": 1034608,
+    "gzip": 331573,
+    "brotli": 234990,
+    "hostImports": 0
+  },
+  "coldStartMs": {
+    "compile": 1.576,
+    "init": 4.625,
+    "firstEditorCreate": 4.819
+  },
+  "workloads": {
+    "W1_singleChar_100blocks": {
+      "samples": 200,
+      "min_ms": 0.019,
+      "p50_ms": 0.023,
+      "p95_ms": 0.034,
+      "p99_ms": 0.06,
+      "max_ms": 0.54
+    },
+    "W3_snapshot_1000blocks": {
+      "samples": 30,
+      "min_ms": 0.004,
+      "p50_ms": 0.01,
+      "p95_ms": 0.014,
+      "p99_ms": 0.026,
+      "max_ms": 0.039
+    },
+    "W4_singleCharPatch_1000blocks": {
+      "samples": 200,
+      "min_ms": 0.018,
+      "p50_ms": 0.024,
+      "p95_ms": 0.051,
+      "p99_ms": 0.092,
+      "max_ms": 2.262
+    },
+    "W5_512KiB_insertAndExport": {
+      "samples": 10,
+      "min_ms": 5.659,
+      "p50_ms": 6.64,
+      "p95_ms": 7.095,
+      "p99_ms": 7.095,
+      "max_ms": 10.251
+    }
+  },
+  "wasmLinearMemoryBytes": {
+    "before200Cycles": 8585216,
+    "after200Cycles": 8585216
+  },
+  "skeletonParity": {
+    "rustNativePassed": 4,
+    "wasmPassed": 4
+  }
+}

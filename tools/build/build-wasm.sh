@@ -24,9 +24,9 @@ RUSTFLAGS="${RUSTFLAGS:-} ${EXTRA_RUSTFLAGS} ${LINKER_FLAG} --remap-path-prefix=
   cargo build --target wasm32-unknown-unknown -p ravz-ffi --release
 
 WASM_SRC="$ROOT_DIR/target/wasm32-unknown-unknown/release/ravz_ffi.wasm"
-mkdir -p "$ROOT_DIR/target/wasm" "$ROOT_DIR/platforms/react-web/wasm"
+mkdir -p "$ROOT_DIR/target/wasm" "$ROOT_DIR/packages/react/wasm"
 cp "$WASM_SRC" "$ROOT_DIR/target/wasm/ravz_ffi.wasm"
-cp "$WASM_SRC" "$ROOT_DIR/platforms/react-web/wasm/ravz_ffi.wasm"
+cp "$WASM_SRC" "$ROOT_DIR/packages/react/wasm/ravz_ffi.wasm"
 
 WASM_BYTES="$(wc -c < "$ROOT_DIR/target/wasm/ravz_ffi.wasm" | tr -d '[:space:]')"
 echo "[build-wasm] OK — built target/wasm/ravz_ffi.wasm (${WASM_BYTES} bytes)"

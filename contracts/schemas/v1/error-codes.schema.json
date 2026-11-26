@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/error-codes.schema.json",
+  "title": "Ravz Error and Invariant Code Registry v1",
+  "description": "Registry of stable SDK-wide runtime error codes (UPPER_SNAKE_CASE) and domain invariant codes (AREA-NNN / DOMAIN-NAME).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "errors"],
+  "properties": {
+    "contractVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Contract version of the error registry."
+    },
+    "errors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Unique stable error and invariant code entries.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "domain", "phase"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]+$",
+            "description": "Stable public error or invariant code; never reused or renamed."
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Owning domain area."
+          },
+          "phase": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Phase that introduced this code."
+          },
+          "class": {
+            "type": "string",
+            "enum": ["syntax", "semantic", "unsupported", "limit", "security", "internal"],
+            "description": "Error behavior class."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Short human-readable meaning (non-normative; code is API)."
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Contract version introducing the code."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "deprecated"],
+            "description": "Lifecycle status of the code."
+          },
+          "replaced_by": {
+            "type": "string",
+            "description": "Replacement code when status is deprecated."
+          }
+        }
+      }
+    }
+  }
+}

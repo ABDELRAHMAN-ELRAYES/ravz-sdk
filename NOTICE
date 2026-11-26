@@ -1,0 +1,14 @@
+Ravz SDK
+Copyright 2026 Ravz SDK Contributors
+
+Third-Party Attributions
+========================
+
+1. Rust Core (`crates/*`, `bindings/ffi`):
+   - Depends exclusively on the Rust standard library (`std`).
+   - Zero external runtime crates are linked into core binaries.
+
+2. Candidate Icon Source (ADR S04 — Planned for Phase 7 UI Kit):
+   - Lucide Icons (ISC License, https://lucide.dev/license) — selected candidate
+     for internal SVG icon generation; attribution notice to be retained when
+     individual SVGs are vendored in Phase 7.

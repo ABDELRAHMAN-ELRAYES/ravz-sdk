@@ -1,0 +1,31 @@
+{
+  "contractVersion": 1,
+  "schemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "contracts": [
+    {
+      "name": "error-codes",
+      "path": "contracts/errors/codes.json",
+      "schema": "contracts/schemas/v1/error-codes.schema.json",
+      "version": 1
+    },
+    {
+      "name": "design-tokens",
+      "path": "contracts/tokens/tokens.json",
+      "schema": "contracts/schemas/v1/tokens.schema.json",
+      "version": 1
+    },
+    {
+      "name": "skeleton-vectors",
+      "path": "contracts/vectors/skeleton",
+      "schema": "contracts/schemas/v1/vector.schema.json",
+      "version": 1
+    }
+  ],
+  "generators": [
+    {
+      "name": "tokens-gen",
+      "entry": "tools/tokens-gen/generate.mjs",
+      "version": "1.0.0"
+    }
+  ]
+}

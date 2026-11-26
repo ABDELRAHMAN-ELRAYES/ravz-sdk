@@ -1,0 +1,17 @@
+{
+  "id": "skeleton-error-001",
+  "contract_version": 1,
+  "area": "skeleton",
+  "description": "Invalid UTF-16 offset returns the registered INVALID_ARGUMENT error code across every binding.",
+  "covers": ["INVALID_ARGUMENT"],
+  "requires": ["batch"],
+  "tags": ["boundary", "error"],
+  "input": {
+    "unit": "utf16",
+    "initialBlocks": [{ "id": "b1", "text": "Hi", "bold": [] }],
+    "ops": [
+      { "op": "insert_text", "blockId": "b1", "offset": 99, "text": "!" }
+    ]
+  },
+  "expected_error": "INVALID_ARGUMENT"
+}

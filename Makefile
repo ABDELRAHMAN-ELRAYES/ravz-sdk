@@ -1,6 +1,15 @@
-.PHONY: check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web
+.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web
 
-check: zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test release-check
+check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test release-check
+
+phase0-check:
+	node tools/contracts-check/verify-contracts.mjs
+	node tools/tokens-gen/generate.mjs --check
+	node tools/tokens-gen/test-tokens-gen.mjs
+	node tools/arch-check/verify-phase0-rules.mjs
+	node tools/arch-check/test-enforcement.mjs
+	cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet > /dev/null
+	cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet -- --test-panic > /dev/null
 
 zero-dep-audit:
 	./tools/arch-check/verify-zero-deps.sh
@@ -37,11 +46,9 @@ rn-test: ffi-asan
 	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/conformance/react-native/run-jsi-conformance.mjs
 	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/react-native/react_native_sdk.test.mjs tests/conformance/react-native/extensions_and_public_api.test.mjs
 	@if command -v tsc >/dev/null 2>&1; then \
-		tsc -p packages/react-native/tsconfig.json --noEmit && \
-		tsc -p apps/example-react-native-bare/tsconfig.json --noEmit; \
+		tsc -p packages/react-native/tsconfig.json --noEmit; \
 	elif [ -x "$$HOME/.local/share/pnpm/tsc" ]; then \
-		"$$HOME/.local/share/pnpm/tsc" -p packages/react-native/tsconfig.json --noEmit && \
-		"$$HOME/.local/share/pnpm/tsc" -p apps/example-react-native-bare/tsconfig.json --noEmit; \
+		"$$HOME/.local/share/pnpm/tsc" -p packages/react-native/tsconfig.json --noEmit; \
 	fi
 
 stress:

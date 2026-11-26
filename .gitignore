@@ -14,3 +14,10 @@
 /apps/example-react-native/ios
 /apps/example-react-native/dist
 /apps/example-react-native/dist-web
+
+/spikes/*/target/
+
+# Build outputs
+/packages/react-native/android/app/build
+/packages/react-native/ios/build
+/packages/react-native/node_modules
