@@ -1,7 +1,10 @@
 //! High-level platform-neutral editor [`Command`]s and [`CommandRegistry`].
 
+pub mod capabilities;
 mod planner;
 pub mod policies;
+
+pub use capabilities::{compute_capabilities_uncached, Capabilities, CapabilitiesCache};
 
 use std::collections::BTreeSet;
 

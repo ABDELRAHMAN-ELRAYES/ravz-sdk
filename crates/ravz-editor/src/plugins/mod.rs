@@ -6,7 +6,9 @@ pub mod declarative;
 pub mod decorations;
 pub mod error;
 pub mod extension;
+pub mod keymap;
 pub mod registry;
+pub mod search;
 
 pub use constraints::{
     DeclarativeInlineValidator, DeclarativePropertyValidator, PropertyConstraint,
@@ -21,4 +23,6 @@ pub use declarative::{
 pub use decorations::{Decoration, DecorationId, DecorationSet, DecorationTarget};
 pub use error::ExtensionError;
 pub use extension::{Extension, MAX_NORMALIZE_PASSES};
+pub use keymap::{KeyChord, KeyPlatform, KeyStroke, Keymap};
 pub use registry::ExtensionRegistry;
+pub use search::{SearchMatch, SearchPlugin, SEARCH_ACTIVE_KIND, SEARCH_MATCH_KIND};
