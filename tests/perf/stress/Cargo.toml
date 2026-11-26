@@ -1,0 +1,32 @@
+[package]
+name = "ravz-stress-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[dev-dependencies]
+ravz-doc = { path = "../../../crates/ravz-doc" }
+ravz-editor = { path = "../../../crates/ravz-editor" }
+ravz-ffi = { path = "../../../bindings/ffi" }
+ravz-conformance = { path = "../../../crates/ravz-conformance" }
+
+[[test]]
+name = "core_stress"
+path = "core_stress.rs"
+
+[[test]]
+name = "unicode_bidi_stress"
+path = "unicode_bidi_stress.rs"
+
+[[test]]
+name = "ffi_soak"
+path = "ffi_soak.rs"
