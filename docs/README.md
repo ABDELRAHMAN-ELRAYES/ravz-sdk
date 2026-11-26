@@ -22,7 +22,18 @@ Welcome to the authoritative engineering documentation for **`ravz-sdk`**—a st
 
 ### System-Wide Architecture & Decisions
 - [System Architecture](architecture/overview.md) — Four-layer model, three core pillars, ownership matrix, dependency laws, and security boundaries.
-- [System ADRs (`SYS-ADR-001`..`005`)](adr/README.md) — Foundational cross-pillar architectural decisions.
+- [Ownership Matrix](architecture/ownership.md) — Single authoritative owner for every SDK concept.
+- [Platform Support Matrix](architecture/platform-matrix.md) — Verified vs unverified status across Rust, Web, RN, iOS, Android, and Flutter.
+- [Risk Register](risk-register.md) — Seeded architectural/platform risks and Phase 6/7 prompt corrections.
+- [Glossary](glossary.md) — Standard SDK terminology and version vocabulary.
+- [System & Phase 0 ADRs (`SYS-ADR-001`..`005`, `S01`..`S10`)](adr/README.md) — Foundational cross-pillar and Phase 0 decisions.
+
+### Phase 00 — Foundations, Contracts, Enforcement & Platform Spikes (**Implemented — Overlay**)
+- [Phase 00 Overview](phases/phase-00/README.md) — Audit overlay note and reading order.
+- [Phase 00 Specification](phases/phase-00/specification.md) — Meta-schemas, error registry rules, runner protocol, toy model, measurement method.
+- [Phase 00 Spike Results & Provisional Budgets](phases/phase-00/spike-results.md) — Hypothesis verdicts (`H-R`..`H-B`), `S-1`..`S-8` outcomes, and provisional budgets.
+- [Phase 00 Operations & Human Protocols](phases/phase-00/operations-and-testing.md) — `make phase0-check` and mobile hardware checklists.
+- [Phase 00 Verification Report](phases/phase-00/verification-report.md) — Host inventory, exact gate proofs, and name-reservation action items.
 
 ### Phase 01 — Pillar 1: Block Document Engine (**Implemented**)
 - [Phase 01 Architecture Overview](phases/phase-01/README.md) — Normalized store, derived index, base-62 fractional ordering, rich-text coordinates, and codec data flows.
