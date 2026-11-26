@@ -1,0 +1,41 @@
+{
+  "description": "Hostile-input security corpus for ravz-doc parser, decoder, and URL/ID validators (Phase 1 §14.3).",
+  "cases": [
+    {
+      "id": "hostile-bom-001",
+      "kind": "json_parse",
+      "payload": "\uFEFF{\"schemaVersion\":1}",
+      "expectErrorCode": "SER-MALFORMED-JSON"
+    },
+    {
+      "id": "hostile-dup-keys-001",
+      "kind": "json_parse",
+      "payload": "{\"a\":1,\"a\":2}",
+      "expectErrorCode": "SER-MALFORMED-JSON"
+    },
+    {
+      "id": "hostile-lone-surrogate-001",
+      "kind": "json_parse",
+      "payload": "{\"s\":\"\\uD800\"}",
+      "expectErrorCode": "SER-MALFORMED-JSON"
+    },
+    {
+      "id": "hostile-trailing-garbage-001",
+      "kind": "json_parse",
+      "payload": "{\"a\":1} trailing",
+      "expectErrorCode": "SER-MALFORMED-JSON"
+    },
+    {
+      "id": "hostile-zero-block-id-001",
+      "kind": "decode_strict",
+      "payload": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000000\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"a0\",\"properties\":{},\"content\":[]}]}",
+      "expectErrorCode": "ID-ZERO-RESERVED"
+    },
+    {
+      "id": "hostile-unsafe-url-001",
+      "kind": "decode_strict",
+      "payload": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000002\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"a0\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"click\",\"marks\":[{\"type\":\"link\",\"href\":\"javascript:alert(1)\"}]}]}]}",
+      "expectErrorCode": "TXT-UNSAFE-URL"
+    }
+  ]
+}
