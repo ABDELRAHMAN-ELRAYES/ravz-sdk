@@ -82,6 +82,24 @@
       "phase": 1
     },
     {
+      "code": "SCH-OPAQUE-BLOCK-EDIT",
+      "domain": "schema",
+      "phase": 1,
+      "class": "semantic",
+      "summary": "Direct text edit or type conversion of an unregistered opaque preserved block is forbidden",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "SCH-INVALID-SCHEMA",
+      "domain": "schema",
+      "phase": 1,
+      "class": "semantic",
+      "summary": "BlockRegistry schema definition failed self-validation (dangling child type, reserved namespace, or invalid default properties)",
+      "since": 1,
+      "status": "active"
+    },
+    {
       "code": "TXT-INVALID-UTF8-BOUNDARY",
       "domain": "rich-text",
       "phase": 1
@@ -117,6 +135,24 @@
       "phase": 1
     },
     {
+      "code": "TXT-INVALID-MARK",
+      "domain": "rich-text",
+      "phase": 1,
+      "class": "syntax",
+      "summary": "Mark payload (such as color token or hex string) failed validation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "TXT-NUL-BYTE",
+      "domain": "rich-text",
+      "phase": 1,
+      "class": "syntax",
+      "summary": "NUL byte (U+0000) is forbidden inside rich-text or plain-text block runs",
+      "since": 1,
+      "status": "active"
+    },
+    {
       "code": "SER-LIMIT-EXCEEDED",
       "domain": "serialization",
       "phase": 1
@@ -130,6 +166,33 @@
       "code": "SER-MALFORMED-JSON",
       "domain": "serialization",
       "phase": 1
+    },
+    {
+      "code": "SER-CANCELLED",
+      "domain": "serialization",
+      "phase": 1,
+      "class": "limit",
+      "summary": "Long-running load, migration, or integrity check was cooperatively cancelled",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "SER-UNSUPPORTED-EXTENSION",
+      "domain": "serialization",
+      "phase": 1,
+      "class": "unsupported",
+      "summary": "Document envelope requiredExtensions lists an extension not satisfied by the active BlockRegistry",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "MIG-PRECONDITION-FAILED",
+      "domain": "serialization",
+      "phase": 1,
+      "class": "semantic",
+      "summary": "Document migration step rejected envelope precondition or produced invalid target version",
+      "since": 1,
+      "status": "active"
     },
     {
       "code": "TX-ATOMIC-ROLLBACK",
@@ -230,6 +293,96 @@
       "code": "EXT-REGISTRATION-FAILED",
       "domain": "extensions",
       "phase": 2
+    },
+    {
+      "code": "SEL-NON-CONTIGUOUS-BLOCKS",
+      "domain": "selection",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Block selection identifiers must exist, share one parent, and be contiguous siblings",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "CMD-LAYOUT-UNAVAILABLE",
+      "domain": "commands",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Line or visual caret motion requested without an attached LayoutQuery port",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "MAP-INCONSISTENT-STEPMAP",
+      "domain": "mapping",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Supplied step map references blocks or ranges inconsistent with the committed ChangeSet",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "CMP-QUEUE-OVERFLOW",
+      "domain": "composition",
+      "phase": 2,
+      "class": "limit",
+      "summary": "Queued foreign transactions during active IME composition exceeded configured ceiling",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "CLP-MALFORMED-SLICE",
+      "domain": "clipboard",
+      "phase": 2,
+      "class": "syntax",
+      "summary": "Clipboard slice payload failed JSON syntax, version, or schema validation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "CLP-LIMIT-EXCEEDED",
+      "domain": "clipboard",
+      "phase": 2,
+      "class": "limit",
+      "summary": "Clipboard slice payload exceeded size, nesting depth, or block count ceiling",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "PLG-DUPLICATE-KEYBINDING",
+      "domain": "plugins",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Keymap registration contains duplicate chord bindings",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EDT-LIMIT-EXCEEDED",
+      "domain": "editor",
+      "phase": 2,
+      "class": "limit",
+      "summary": "Editor resource ceiling exceeded (tracked anchors, pending commits, or deferred subscriber queue)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EDT-RESYNC-REQUIRED",
+      "domain": "editor",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Requested changes_since revision predates the bounded recent-change ring buffer",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EDT-REMOTE-REJECTED",
+      "domain": "editor",
+      "phase": 2,
+      "class": "semantic",
+      "summary": "Remote transaction in apply_remote batch failed atomic application",
+      "since": 1,
+      "status": "active"
     },
     {
       "code": "EXT-REG-RESERVED-PREFIX",

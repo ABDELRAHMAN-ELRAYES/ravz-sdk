@@ -1,7 +1,7 @@
 # ADR-D10: Independent Naive Nested-Tree Oracle & Pure-`std` PRNG Shrinker
 
 - **Status:** Accepted
-- **Date:** 2026-03-01
+- **Date:** 2026-11-01
 - **Owners:** Ravz Core Engine Team
 - **Scope:** Phase 01 — `crates/ravz-conformance/src/{oracles.rs, prng.rs, conformance.rs}`
 

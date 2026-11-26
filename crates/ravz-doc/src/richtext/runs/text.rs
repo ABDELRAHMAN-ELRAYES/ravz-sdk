@@ -39,6 +39,13 @@ impl RichText {
         }
     }
 
+    /// Constructs a validated unstyled [`RichText`], rejecting NUL bytes (`TXT-NUL-BYTE`).
+    pub fn try_plain(text: impl Into<String>) -> Result<Self, RichTextError> {
+        let rt = Self::plain(text);
+        rt.validate()?;
+        Ok(rt)
+    }
+
     /// Constructs a validated, canonically normalized [`RichText`] from arbitrary segments.
     pub fn from_segments(segments: Vec<InlineSegment>) -> Result<Self, RichTextError> {
         let mut rt = Self { segments };

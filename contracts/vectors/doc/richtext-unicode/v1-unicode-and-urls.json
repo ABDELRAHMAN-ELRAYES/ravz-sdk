@@ -1,5 +1,6 @@
 {
   "conformanceFormatVersion": 1,
+  "provenance": "spec",
   "suite": "rich-text-unicode",
   "vectors": [
     {

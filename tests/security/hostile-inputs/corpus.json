@@ -36,6 +36,12 @@
       "kind": "decode_strict",
       "payload": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000002\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"a0\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"click\",\"marks\":[{\"type\":\"link\",\"href\":\"javascript:alert(1)\"}]}]}]}",
       "expectErrorCode": "TXT-UNSAFE-URL"
+    },
+    {
+      "id": "hostile-nul-byte-001",
+      "kind": "decode_strict",
+      "payload": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000003\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"a0\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"nul\\u0000inside\",\"marks\":[]}]}]}",
+      "expectErrorCode": "TXT-NUL-BYTE"
     }
   ]
 }

@@ -73,6 +73,9 @@ impl RichText {
         text: &str,
         mut marks: MarkSet,
     ) -> Result<(), RichTextError> {
+        if let Some(nul_pos) = text.bytes().position(|b| b == 0) {
+            return Err(RichTextError::NulByte { offset: nul_pos });
+        }
         marks.validate()?;
         self.ensure_valid_boundary(byte_offset)?;
         if text.is_empty() {

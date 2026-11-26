@@ -1,7 +1,7 @@
 # ADR-D09: Pre-Validated All-or-Nothing Document Transformations
 
 - **Status:** Accepted
-- **Date:** 2026-03-01
+- **Date:** 2026-11-01
 - **Owners:** Ravz Core Engine Team
 - **Scope:** Phase 01 — `crates/ravz-doc/src/model/document/`, `crates/ravz-doc/src/kernel/`
 

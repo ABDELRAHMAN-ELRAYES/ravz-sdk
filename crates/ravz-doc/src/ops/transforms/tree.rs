@@ -129,6 +129,7 @@ impl Document {
                     self.children_index
                         .remove_parent_bucket(ParentId::Block(id));
                     if let Some(b) = self.blocks.remove(&id) {
+                        self.block_extras.remove(&id);
                         self.deleted_block_ids.insert(id);
                         removed.push(b);
                     }
@@ -148,14 +149,13 @@ impl Document {
                             block_id: block_id.as_u128(),
                             missing_parent_id: gp_id.as_u128(),
                         })?;
-                    let gp_def = registry.get(&gp_block.block_type).ok_or_else(|| {
-                        DocumentError::UnknownBlockType {
-                            type_id: gp_block.block_type.as_str().to_owned(),
-                        }
-                    })?;
                     for &child_id in &direct_children {
                         if let Some(child_block) = self.blocks.get(&child_id) {
-                            gp_def.validate_child_type(gp_id.as_u128(), &child_block.block_type)?;
+                            registry.validate_parent_child(
+                                gp_id.as_u128(),
+                                &gp_block.block_type,
+                                &child_block.block_type,
+                            )?;
                         }
                     }
                 }
@@ -177,6 +177,7 @@ impl Document {
                     .remove_parent_bucket(ParentId::Block(block_id));
                 let mut removed = Vec::with_capacity(1);
                 if let Some(b) = self.blocks.remove(&block_id) {
+                    self.block_extras.remove(&block_id);
                     self.deleted_block_ids.insert(block_id);
                     removed.push(b);
                 }

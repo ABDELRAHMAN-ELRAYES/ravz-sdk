@@ -158,6 +158,87 @@ impl BlockRegistry {
         self.sealed = true;
     }
 
+    /// Registers a custom [`BlockDefinition`] enforcing `<namespace>.<name>` naming,
+    /// rejecting reserved `core.*` names, duplicate IDs, and sealed registries.
+    pub fn register_custom(&mut self, definition: BlockDefinition) -> Result<(), DocumentError> {
+        if self.sealed {
+            return Err(DocumentError::InvalidSchema {
+                reason: "cannot register custom block into a sealed BlockRegistry".to_owned(),
+            });
+        }
+        let raw = definition.type_id.as_str();
+        validate_custom_namespace_id(raw)?;
+        if self.definitions.contains_key(&definition.type_id) {
+            return Err(DocumentError::InvalidSchema {
+                reason: format!("duplicate block type registration {raw:?}"),
+            });
+        }
+        let defaults = definition.validator.default_properties();
+        definition.validator.validate(&defaults)?;
+        self.definitions
+            .insert(definition.type_id.clone(), definition);
+        Ok(())
+    }
+
+    /// Self-validates all registered definitions in [`BlockRegistry`] (`SCH-INVALID-SCHEMA`):
+    /// checks default properties against their own validators and verifies no `OnlyTypes` or
+    /// `convertible_to` rule references an unregistered block type.
+    pub fn validate_schema(&self) -> Result<(), DocumentError> {
+        for (type_id, def) in &self.definitions {
+            let defaults = def.validator.default_properties();
+            def.validator
+                .validate(&defaults)
+                .map_err(|err| DocumentError::InvalidSchema {
+                    reason: format!(
+                        "default properties for {:?} failed validator: {}",
+                        type_id.as_str(),
+                        err
+                    ),
+                })?;
+
+            if let ChildConstraint::OnlyTypes(allowed) = &def.child_constraint {
+                for child_type in allowed {
+                    if !self.definitions.contains_key(child_type) {
+                        return Err(DocumentError::InvalidSchema {
+                            reason: format!(
+                                "block {:?} child_constraint references unregistered type {:?}",
+                                type_id.as_str(),
+                                child_type.as_str()
+                            ),
+                        });
+                    }
+                }
+            }
+
+            for target in &def.convertible_to {
+                if !self.definitions.contains_key(target) {
+                    return Err(DocumentError::InvalidSchema {
+                        reason: format!(
+                            "block {:?} convertible_to references unregistered type {:?}",
+                            type_id.as_str(),
+                            target.as_str()
+                        ),
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Checks whether `namespace` (e.g. `"vendor.callout"` or `"vendor"`) is satisfied by any
+    /// registered block definition or inline validator.
+    #[must_use]
+    pub fn supports_extension(&self, ext: &str) -> bool {
+        let prefix = format!("{ext}.");
+        self.definitions
+            .keys()
+            .any(|k| k.as_str() == ext || k.as_str().starts_with(&prefix))
+            || self
+                .inline_validators
+                .keys()
+                .any(|k| k == ext || k.starts_with(&prefix))
+    }
+
     /// Registers a custom or built-in [`BlockDefinition`]. Replaces any prior definition with the same ID.
     pub fn register(&mut self, definition: BlockDefinition) {
         self.definitions
@@ -288,4 +369,25 @@ impl BlockRegistry {
 
         def.validator.validate(&block.properties)
     }
+}
+
+fn validate_custom_namespace_id(raw: &str) -> Result<(), DocumentError> {
+    if raw.starts_with("core.") {
+        return Err(DocumentError::InvalidSchema {
+            reason: format!("custom schema identifier {raw:?} cannot use reserved 'core.' prefix"),
+        });
+    }
+    let Some((ns, name)) = raw.split_once('.') else {
+        return Err(DocumentError::InvalidSchema {
+            reason: format!(
+                "custom schema identifier {raw:?} must be namespaced as '<vendor>.<name>'"
+            ),
+        });
+    };
+    if ns.is_empty() || name.is_empty() {
+        return Err(DocumentError::InvalidSchema {
+            reason: format!("custom schema identifier {raw:?} has empty namespace or name"),
+        });
+    }
+    Ok(())
 }

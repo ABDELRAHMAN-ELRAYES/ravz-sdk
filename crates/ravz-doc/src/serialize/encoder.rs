@@ -53,6 +53,21 @@ pub fn encode_document_with_limits(
     }
     out.push(']');
 
+    // 4b. requiredExtensions (canonical sorted/deduped, omitted when empty)
+    if !doc.required_extensions.is_empty() {
+        let mut reqs = doc.required_extensions.clone();
+        reqs.sort();
+        reqs.dedup();
+        out.push_str(",\"requiredExtensions\":[");
+        for (idx, ext) in reqs.iter().enumerate() {
+            if idx > 0 {
+                out.push(',');
+            }
+            write_json_string(&mut out, ext);
+        }
+        out.push(']');
+    }
+
     // 5. blocks (canonical pre-order document traversal)
     out.push_str(",\"blocks\":[");
     let ordered_ids = doc.traverse_preorder();
@@ -69,7 +84,7 @@ pub fn encode_document_with_limits(
         if idx > 0 {
             out.push(',');
         }
-        write_block(&mut out, block, limits)?;
+        write_block(&mut out, block, doc.block_extras.get(id), limits)?;
         if out.len() > limits.max_payload_bytes {
             return Err(DocumentError::SerializationLimitExceeded {
                 limit_name: "max_payload_bytes",
@@ -77,7 +92,14 @@ pub fn encode_document_with_limits(
             });
         }
     }
-    out.push_str("]}");
+    out.push(']');
+
+    // 6. extras (preserved unknown top-level envelope fields, omitted when empty)
+    if !doc.envelope_extras.is_empty() {
+        out.push_str(",\"extras\":");
+        write_property_map(&mut out, &doc.envelope_extras, 1, limits)?;
+    }
+    out.push('}');
 
     if out.len() > limits.max_payload_bytes {
         return Err(DocumentError::SerializationLimitExceeded {
@@ -88,7 +110,12 @@ pub fn encode_document_with_limits(
     Ok(out)
 }
 
-fn write_block(out: &mut String, block: &Block, limits: &CodecLimits) -> Result<(), DocumentError> {
+fn write_block(
+    out: &mut String,
+    block: &Block,
+    extras: Option<&PropertyMap>,
+    limits: &CodecLimits,
+) -> Result<(), DocumentError> {
     out.push_str("{\"id\":");
     write_json_string(out, &block.id.to_wire_string());
     out.push_str(",\"type\":");
@@ -104,6 +131,12 @@ fn write_block(out: &mut String, block: &Block, limits: &CodecLimits) -> Result<
     write_property_map(out, &block.properties, 2, limits)?;
     out.push_str(",\"content\":");
     write_rich_text(out, &block.content);
+    if let Some(ext) = extras {
+        if !ext.is_empty() {
+            out.push_str(",\"extras\":");
+            write_property_map(out, ext, 2, limits)?;
+        }
+    }
     out.push('}');
     Ok(())
 }

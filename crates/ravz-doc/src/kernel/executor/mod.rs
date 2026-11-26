@@ -182,6 +182,83 @@ impl TransactionExecutor {
             touched_blocks,
         })
     }
+
+    /// Executes `plan` with a deterministic fault-injection hook invoked after each step.
+    ///
+    /// If `fault_hook(step_idx, op)` panics (or returns `true` to trigger a simulated fault),
+    /// the unwind is caught, [`RollbackJournal`] restores `doc` bit-for-bit, and
+    /// `Err(TransactionError::AtomicRollback)` is returned.
+    pub fn execute_with_fault_injection<H>(
+        doc: &mut Document,
+        registry: &BlockRegistry,
+        id_gen: &mut dyn IdGenerator,
+        next_revision: u64,
+        plan: &TransactionPlan,
+        mut fault_hook: H,
+    ) -> Result<TransactionOutcome, TransactionError>
+    where
+        H: FnMut(usize, &Operation),
+    {
+        if plan.ops.is_empty() {
+            return Err(TransactionError::EmptyPlan);
+        }
+        if plan.ops.len() > MAX_OPS_PER_TX {
+            return Err(TransactionError::LimitExceeded {
+                limit_name: "MAX_OPS_PER_TX",
+                limit: MAX_OPS_PER_TX,
+            });
+        }
+
+        let mut journal = RollbackJournal::new();
+        let run_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut executed_ops = Vec::with_capacity(plan.ops.len());
+            let mut pos_map = PositionMap::new();
+            let mut cs_builder = ChangeSetBuilder::new();
+
+            for (idx, op) in plan.ops.iter().enumerate() {
+                apply_one(
+                    doc,
+                    registry,
+                    id_gen,
+                    op,
+                    &mut journal,
+                    &mut executed_ops,
+                    &mut pos_map,
+                    &mut cs_builder,
+                )?;
+                fault_hook(idx, op);
+            }
+
+            let touched_blocks = cs_builder.touched_blocks();
+            let touched_parents = cs_builder.touched_parents();
+            doc.validate_targeted(&touched_blocks, &touched_parents, registry)
+                .map_err(TransactionError::Document)?;
+
+            let mut change_set = cs_builder.finish(next_revision, false, false, false, false);
+            change_set.kind = plan.kind;
+            change_set.origin = plan.origin;
+            Ok(TransactionOutcome {
+                executed_ops,
+                position_map: pos_map,
+                change_set,
+                touched_blocks,
+            })
+        }));
+
+        match run_res {
+            Ok(Ok(outcome)) => Ok(outcome),
+            Ok(Err(err)) => {
+                journal.rollback(doc);
+                Err(err)
+            }
+            Err(_) => {
+                journal.rollback(doc);
+                Err(TransactionError::AtomicRollback {
+                    reason: "mid-transaction panic caught and rolled back atomically".to_owned(),
+                })
+            }
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

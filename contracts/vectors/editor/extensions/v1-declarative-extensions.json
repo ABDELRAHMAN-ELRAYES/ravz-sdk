@@ -1,5 +1,6 @@
 {
   "formatVersion": 1,
+  "provenance": "spec",
   "suite": "extensions/v1-declarative-extensions",
   "vectors": [
     {

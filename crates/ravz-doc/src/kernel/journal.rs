@@ -9,6 +9,7 @@ use crate::{Block, BlockId, Document, ParentId, PropertyMap};
 #[derive(Default, Debug)]
 pub struct RollbackJournal {
     blocks: HashMap<BlockId, Option<Block>>,
+    block_extras: HashMap<BlockId, Option<PropertyMap>>,
     parents: HashMap<ParentId, Option<Vec<BlockId>>>,
     deleted_flags: HashMap<BlockId, bool>,
     metadata: Option<PropertyMap>,
@@ -32,12 +33,16 @@ impl RollbackJournal {
         self.blocks
             .entry(id)
             .or_insert_with(|| doc.block(id).cloned());
+        self.block_extras
+            .entry(id)
+            .or_insert_with(|| doc.snapshot_block_extras(id));
         self.record_deleted_flag(doc, id);
     }
 
     /// Records that `id` was absent (and not retired) prior to the current operation.
     pub fn record_newly_inserted(&mut self, id: BlockId) {
         self.blocks.entry(id).or_insert(None);
+        self.block_extras.entry(id).or_insert(None);
         self.deleted_flags.entry(id).or_insert(false);
     }
 
@@ -78,6 +83,9 @@ impl RollbackJournal {
     pub fn rollback(self, doc: &mut Document) {
         for (id, prev_block) in self.blocks {
             doc.restore_block_raw(id, prev_block);
+        }
+        for (id, prev_extras) in self.block_extras {
+            doc.restore_block_extras_raw(id, prev_extras);
         }
         for (parent, prev_children) in self.parents {
             doc.restore_parent_children_raw(parent, prev_children);

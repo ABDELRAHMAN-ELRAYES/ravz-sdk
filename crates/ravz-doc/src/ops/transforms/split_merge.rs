@@ -23,12 +23,19 @@ impl Document {
             .ok_or(DocumentError::BlockNotFound {
                 raw_id: block_id.as_u128(),
             })?;
-        let orig_def =
-            registry
-                .get(&orig.block_type)
-                .ok_or_else(|| DocumentError::UnknownBlockType {
+        let Some(orig_def) = registry.get(&orig.block_type) else {
+            if registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+                && !orig.block_type.as_str().starts_with("core.")
+            {
+                return Err(DocumentError::OpaqueBlockEdit {
+                    block_id: block_id.as_u128(),
                     type_id: orig.block_type.as_str().to_owned(),
-                })?;
+                });
+            }
+            return Err(DocumentError::UnknownBlockType {
+                type_id: orig.block_type.as_str().to_owned(),
+            });
+        };
 
         if orig_def.text_capability == TextCapability::None {
             return Err(DocumentError::TextCapabilityViolation {
@@ -167,18 +174,32 @@ impl Document {
             });
         }
 
-        let target_def =
-            registry
-                .get(&target.block_type)
-                .ok_or_else(|| DocumentError::UnknownBlockType {
+        let Some(target_def) = registry.get(&target.block_type) else {
+            if registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+                && !target.block_type.as_str().starts_with("core.")
+            {
+                return Err(DocumentError::OpaqueBlockEdit {
+                    block_id: target_id.as_u128(),
                     type_id: target.block_type.as_str().to_owned(),
-                })?;
-        let source_def =
-            registry
-                .get(&source.block_type)
-                .ok_or_else(|| DocumentError::UnknownBlockType {
+                });
+            }
+            return Err(DocumentError::UnknownBlockType {
+                type_id: target.block_type.as_str().to_owned(),
+            });
+        };
+        let Some(source_def) = registry.get(&source.block_type) else {
+            if registry.unknown_block_policy() == crate::schema::UnknownBlockPolicy::PreserveInert
+                && !source.block_type.as_str().starts_with("core.")
+            {
+                return Err(DocumentError::OpaqueBlockEdit {
+                    block_id: source_id.as_u128(),
                     type_id: source.block_type.as_str().to_owned(),
-                })?;
+                });
+            }
+            return Err(DocumentError::UnknownBlockType {
+                type_id: source.block_type.as_str().to_owned(),
+            });
+        };
 
         if target_def.text_capability == TextCapability::None
             || source_def.text_capability == TextCapability::None
@@ -243,6 +264,7 @@ impl Document {
         self.children_index
             .remove_parent_bucket(ParentId::Block(source_id));
         self.blocks.remove(&source_id);
+        self.block_extras.remove(&source_id);
         self.deleted_block_ids.insert(source_id);
         Ok(())
     }

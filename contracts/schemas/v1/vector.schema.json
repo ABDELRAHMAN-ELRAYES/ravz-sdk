@@ -54,6 +54,11 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 },
       "description": "Free classification labels (e.g. unicode, boundary, large)."
+    },
+    "provenance": {
+      "type": "string",
+      "enum": ["oracle", "hand-derived", "spec"],
+      "description": "Independent ground-truth provenance; implementation-output is forbidden."
     }
   }
 }

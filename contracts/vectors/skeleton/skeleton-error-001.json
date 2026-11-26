@@ -2,6 +2,7 @@
   "id": "skeleton-error-001",
   "contract_version": 1,
   "area": "skeleton",
+  "provenance": "spec",
   "description": "Invalid UTF-16 offset returns the registered INVALID_ARGUMENT error code across every binding.",
   "covers": ["INVALID_ARGUMENT"],
   "requires": ["batch"],

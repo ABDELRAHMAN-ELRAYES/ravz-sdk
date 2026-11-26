@@ -88,6 +88,7 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
             active_marks_changed,
             history_changed: had_history,
             composition_changed: comp_changed,
+            ..ChangeSet::default()
         };
         self.notify(&cs);
         Ok(cs)

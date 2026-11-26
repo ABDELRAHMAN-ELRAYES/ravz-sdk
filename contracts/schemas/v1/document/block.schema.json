@@ -43,6 +43,11 @@
     },
     "content": {
       "$ref": "richtext.schema.json"
+    },
+    "extras": {
+      "type": "object",
+      "description": "Preserved unknown per-block fields from newer minor/extension writers.",
+      "additionalProperties": true
     }
   }
 }

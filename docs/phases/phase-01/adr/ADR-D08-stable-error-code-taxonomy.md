@@ -1,7 +1,7 @@
 # ADR-D08: Explicit Domain Error Enums with Stable String Error Codes
 
 - **Status:** Accepted
-- **Date:** 2026-03-01
+- **Date:** 2026-11-01
 - **Owners:** Ravz Core Engine Team
 - **Scope:** Phase 01 — `crates/ravz-doc/src/model/error.rs`, `crates/ravz-doc/src/richtext/error.rs`, `contracts/errors/codes.json`, `docs/invariants.md`
 

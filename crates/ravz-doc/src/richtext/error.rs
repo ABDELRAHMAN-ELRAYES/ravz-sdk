@@ -26,6 +26,8 @@ pub enum RichTextError {
     PlainTextViolation { reason: &'static str },
     /// `TXT-INVALID-MARK`: Mark payload (such as color token or hex string) failed validation.
     InvalidMark { reason: &'static str },
+    /// `TXT-NUL-BYTE`: NUL byte (`U+0000`) is forbidden inside text runs.
+    NulByte { offset: usize },
 }
 
 impl RichTextError {
@@ -41,6 +43,7 @@ impl RichTextError {
             Self::InvalidInlineNode { .. } => "TXT-INVALID-INLINE-NODE",
             Self::PlainTextViolation { .. } => "TXT-PLAIN-TEXT-VIOLATION",
             Self::InvalidMark { .. } => "TXT-INVALID-MARK",
+            Self::NulByte { .. } => "TXT-NUL-BYTE",
         }
     }
 }
@@ -100,6 +103,14 @@ impl fmt::Display for RichTextError {
             }
             Self::InvalidMark { reason } => {
                 write!(f, "[{}] invalid mark: {}", self.code(), reason)
+            }
+            Self::NulByte { offset } => {
+                write!(
+                    f,
+                    "[{}] forbidden NUL byte (U+0000) at byte offset {}",
+                    self.code(),
+                    offset
+                )
             }
         }
     }
