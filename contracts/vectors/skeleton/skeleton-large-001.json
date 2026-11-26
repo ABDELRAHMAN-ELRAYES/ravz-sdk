@@ -1,0 +1,22 @@
+{
+  "id": "skeleton-large-001",
+  "contract_version": 1,
+  "area": "skeleton",
+  "description": "Large multi-kilobyte text payload crosses the boundary intact without truncation or corruption.",
+  "covers": [],
+  "requires": ["batch", "large"],
+  "tags": ["boundary", "large"],
+  "input": {
+    "unit": "utf8",
+    "initialBlocks": [{ "id": "b1", "text": "START:", "bold": [] }],
+    "ops": [
+      { "op": "repeat_insert", "blockId": "b1", "offset": 6, "chunk": "ravz-boundary-check-0123456789|", "repeat": 2048 }
+    ]
+  },
+  "expected": {
+    "blockCount": 1,
+    "byteLen": 63494,
+    "prefix": "START:ravz-boundary-check-0123456789|",
+    "patchedBlockIds": ["b1"]
+  }
+}

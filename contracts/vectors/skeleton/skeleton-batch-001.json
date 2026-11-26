@@ -1,0 +1,25 @@
+{
+  "id": "skeleton-batch-001",
+  "contract_version": 1,
+  "area": "skeleton",
+  "description": "Batch of insert, bold, and split operations returns deterministic blocks and block-level patches.",
+  "covers": [],
+  "requires": ["batch"],
+  "tags": ["boundary", "batch"],
+  "input": {
+    "unit": "utf16",
+    "initialBlocks": [{ "id": "b1", "text": "Hello", "bold": [] }],
+    "ops": [
+      { "op": "insert_text", "blockId": "b1", "offset": 5, "text": " World" },
+      { "op": "set_bold", "blockId": "b1", "start": 0, "end": 5 },
+      { "op": "split_block", "blockId": "b1", "offset": 6, "newBlockId": "b2" }
+    ]
+  },
+  "expected": {
+    "blocks": [
+      { "id": "b1", "text": "Hello ", "bold": [[0, 5]] },
+      { "id": "b2", "text": "World", "bold": [] }
+    ],
+    "patchedBlockIds": ["b1", "b2"]
+  }
+}

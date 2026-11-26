@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/vector.schema.json",
+  "title": "Ravz Conformance Vector v1",
+  "description": "Language-neutral conformance vector format executed identically across Rust, WASM, and native bindings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "contract_version", "area", "description", "covers", "input"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+-[a-z0-9-]+-[0-9]{3}$",
+      "description": "Stable vector identifier (<area>-<topic>-<NNN>); never reused."
+    },
+    "contract_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Contract version the vector targets."
+    },
+    "area": {
+      "type": "string",
+      "enum": ["skeleton", "doc", "editor", "render", "ffi", "extensions"],
+      "description": "Engine area exercised by this vector."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Plain-language single-sentence summary."
+    },
+    "covers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Registered error or invariant codes covered by this vector."
+    },
+    "input": {
+      "type": "object",
+      "description": "Opaque JSON payload passed to the target."
+    },
+    "expected": {
+      "type": "object",
+      "description": "Expected canonical JSON output (mutually exclusive with expected_error)."
+    },
+    "expected_error": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registered error code the target must return (mutually exclusive with expected)."
+    },
+    "requires": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Capabilities the target must declare to execute this vector."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Free classification labels (e.g. unicode, boundary, large)."
+    }
+  }
+}

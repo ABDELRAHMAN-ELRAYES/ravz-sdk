@@ -1,0 +1,22 @@
+{
+  "id": "skeleton-unicode-001",
+  "contract_version": 1,
+  "area": "skeleton",
+  "description": "Combining marks, ZWJ emoji, flags, Arabic BiDi text, and non-BMP characters round-trip identically across UTF-8 and UTF-16 hosts.",
+  "covers": [],
+  "requires": ["batch", "utf16"],
+  "tags": ["unicode", "bidi", "emoji"],
+  "input": {
+    "unit": "utf16",
+    "initialBlocks": [{ "id": "b1", "text": "e\u0301 مرحبا 👨‍👩‍👧‍👦 🇪🇬 𝄞", "bold": [] }],
+    "ops": [
+      { "op": "insert_text", "blockId": "b1", "offset": 2, "text": "!" }
+    ]
+  },
+  "expected": {
+    "blocks": [
+      { "id": "b1", "text": "e\u0301! مرحبا 👨‍👩‍👧‍👦 🇪🇬 𝄞", "bold": [] }
+    ],
+    "patchedBlockIds": ["b1"]
+  }
+}

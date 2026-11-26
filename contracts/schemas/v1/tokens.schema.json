@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/tokens.schema.json",
+  "title": "Ravz Design Tokens Source v1",
+  "description": "Platform-neutral design tokens with primitives, semantic aliases, and theme modes (light, dark, high-contrast).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "prefix", "modes", "primitives", "semantics"],
+  "properties": {
+    "contractVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Contract version for token schema."
+    },
+    "prefix": {
+      "type": "string",
+      "const": "ravz",
+      "description": "CSS custom property namespace prefix (--ravz-*)."
+    },
+    "modes": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["light", "dark", "high-contrast"] },
+      "minItems": 3,
+      "description": "Supported visual theme modes."
+    },
+    "primitives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "typography", "spacing", "radius", "shadow"],
+      "description": "Raw primitive values grouped by category.",
+      "properties": {
+        "color": { "type": "object", "description": "Hex/rgba color primitives." },
+        "typography": { "type": "object", "description": "Font family and px size primitives." },
+        "spacing": { "type": "object", "description": "Numeric px spacing primitives." },
+        "radius": { "type": "object", "description": "Numeric px corner-radius primitives." },
+        "shadow": { "type": "object", "description": "Elevation shadow primitives." }
+      }
+    },
+    "semantics": {
+      "type": "object",
+      "description": "Semantic tokens referencing primitives or other semantics via {path} alias syntax, with per-mode values."
+    }
+  }
+}

@@ -285,6 +285,51 @@
       "code": "FFI-ABI-MISMATCH",
       "domain": "ffi",
       "phase": 5
+    },
+    {
+      "code": "INTERNAL_PANIC",
+      "domain": "boundary",
+      "phase": 0,
+      "class": "internal",
+      "summary": "Rust panic caught at FFI/WASM boundary; host must recreate instance",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "INVALID_ARGUMENT",
+      "domain": "boundary",
+      "phase": 0,
+      "class": "syntax",
+      "summary": "Invalid argument or malformed operation payload supplied across boundary",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "DISPOSED",
+      "domain": "boundary",
+      "phase": 0,
+      "class": "semantic",
+      "summary": "Operation invoked on an already-disposed engine handle",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIMIT_EXCEEDED",
+      "domain": "boundary",
+      "phase": 0,
+      "class": "limit",
+      "summary": "Input payload, depth, or batch count exceeded configured ceiling",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "UNSUPPORTED_VERSION",
+      "domain": "boundary",
+      "phase": 0,
+      "class": "unsupported",
+      "summary": "Unsupported contract, schema, or protocol version",
+      "since": 1,
+      "status": "active"
     }
   ]
 }
