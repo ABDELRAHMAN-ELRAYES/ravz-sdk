@@ -218,6 +218,29 @@ impl HistoryStack {
         self.evict_excess();
     }
 
+    pub(crate) fn take_entries_for_rebase(&mut self) -> (Vec<HistoryEntry>, Vec<HistoryEntry>) {
+        let u: Vec<HistoryEntry> = self.undo.drain(..).collect();
+        let r = std::mem::take(&mut self.redo);
+        self.total_bytes = 0;
+        (u, r)
+    }
+
+    pub(crate) fn restore_rebased_entries(
+        &mut self,
+        undo_entries: Vec<HistoryEntry>,
+        redo_entries: Vec<HistoryEntry>,
+    ) {
+        self.undo = undo_entries.into();
+        self.redo = redo_entries;
+        self.total_bytes = self
+            .undo
+            .iter()
+            .chain(self.redo.iter())
+            .map(|e| e.approx_bytes)
+            .sum();
+        self.evict_excess();
+    }
+
     fn evict_excess(&mut self) {
         if self.config.max_depth == 0 {
             self.clear();

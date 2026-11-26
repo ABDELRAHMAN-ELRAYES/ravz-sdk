@@ -246,25 +246,52 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
 
         let selection_changed = self.state.selection != new_sel;
         self.state.selection = new_sel;
+        self.goal_column = None;
+        let dec_before = self.state.decorations.clone();
         self.state
             .decorations
+            .map_through(&outcome.position_map, &self.state.doc);
+        let decorations_changed = self.state.decorations != dec_before;
+        self.anchors
             .map_through(&outcome.position_map, &self.state.doc);
 
         let next_marks = sync_stored_marks_for_selection(&self.state.selection, &self.state.doc);
         let active_marks_changed = self.state.stored_marks != next_marks;
         self.state.stored_marks = next_marks;
 
+        let fwd_ops: Vec<ravz_doc::kernel::Operation> = outcome
+            .executed_ops
+            .iter()
+            .map(|e| e.forward.clone())
+            .collect();
+        let inv_ops: Vec<ravz_doc::kernel::Operation> = outcome
+            .executed_ops
+            .iter()
+            .rev()
+            .map(|e| e.inverse.clone())
+            .collect();
+
         let mut history_changed = false;
         if plan.add_to_history {
             let now_ms = self.clock.now_millis();
+            let before_groups = self.state.history.undo_len();
             self.state.history.record_commit(
                 now_ms,
                 outcome.executed_ops,
-                sel_before,
+                sel_before.clone(),
                 self.state.selection.clone(),
                 plan.coalesce_hint,
                 plan.force_new_history_group,
             );
+            let after_groups = self.state.history.undo_len();
+            if before_groups >= self.state.history.config().max_depth
+                && after_groups <= before_groups
+            {
+                self.telemetry
+                    .emit(&crate::state::ports::TelemetryEvent::HistoryTrimmed {
+                        dropped_groups: 1,
+                    });
+            }
             history_changed = true;
         }
 
@@ -272,10 +299,20 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
         cs.selection_changed = selection_changed;
         cs.active_marks_changed = active_marks_changed;
         cs.history_changed = history_changed;
+
+        self.record_commit_side_effects(
+            &cs,
+            false,
+            decorations_changed,
+            fwd_ops,
+            inv_ops,
+            sel_before,
+            true,
+        );
         Ok(cs)
     }
 
-    fn execute_raw_plan_without_history(
+    pub(super) fn execute_raw_plan_without_history(
         &mut self,
         plan: &TransactionPlan,
     ) -> Result<ChangeSet, EditorError> {
@@ -309,8 +346,13 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
         };
         let selection_changed = self.state.selection != new_sel;
         self.state.selection = new_sel;
+        self.goal_column = None;
+        let dec_before = self.state.decorations.clone();
         self.state
             .decorations
+            .map_through(&outcome.position_map, &self.state.doc);
+        let decorations_changed = self.state.decorations != dec_before;
+        self.anchors
             .map_through(&outcome.position_map, &self.state.doc);
 
         let next_marks = sync_stored_marks_for_selection(&self.state.selection, &self.state.doc);
@@ -320,6 +362,8 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
         let mut cs = outcome.change_set;
         cs.selection_changed = selection_changed;
         cs.active_marks_changed = active_marks_changed;
+        self.change_log
+            .record(cs.clone(), false, decorations_changed);
         Ok(cs)
     }
 }

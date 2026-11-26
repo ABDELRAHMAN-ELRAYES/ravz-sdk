@@ -46,7 +46,12 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
         self.state.doc = doc;
         self.state.history.clear();
         self.state.decorations = DecorationSet::new();
+        self.anchors.clear();
+        self.pending_commits.clear();
+        self.queued_remote_txs.clear();
+        self.goal_column = None;
         self.state.revision = self.state.revision.saturating_add(1);
+        self.change_log.force_resync_before(self.state.revision);
 
         let mut next_sel = Selection::None;
         let preorder = self.state.doc.traverse_preorder();
