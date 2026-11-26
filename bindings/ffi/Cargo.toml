@@ -1,0 +1,22 @@
+[package]
+name = "ravz-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "ravz_ffi"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[dependencies]
+ravz-doc = { path = "../../crates/ravz-doc" }
+ravz-editor = { path = "../../crates/ravz-editor" }
