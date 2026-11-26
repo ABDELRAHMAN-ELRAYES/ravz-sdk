@@ -2,10 +2,15 @@
 
 mod decoder;
 mod encoder;
+mod fingerprint;
 mod json_parser;
 
 pub use decoder::{decode_document, decode_document_with_options};
 pub use encoder::{encode_document, encode_document_with_limits};
+pub use fingerprint::{
+    compute_document_fingerprint, sha256_bytes, sha256_hex, verify_document_fingerprint,
+    Fingerprint,
+};
 pub use json_parser::{parse_json_bounded, JsonValue};
 
 /// Resource limits enforced before and during JSON serialization/deserialization (`SER-001`).

@@ -18,6 +18,34 @@ pub enum JsonValue {
     Object(BTreeMap<String, JsonValue>),
 }
 
+impl Drop for JsonValue {
+    fn drop(&mut self) {
+        let mut stack: Vec<JsonValue> = Vec::new();
+        match self {
+            Self::Array(items) => stack.append(items),
+            Self::Object(map) => {
+                let taken = std::mem::take(map);
+                for (_, v) in taken {
+                    stack.push(v);
+                }
+            }
+            _ => return,
+        }
+        while let Some(mut val) = stack.pop() {
+            match &mut val {
+                Self::Array(items) => stack.append(items),
+                Self::Object(map) => {
+                    let taken = std::mem::take(map);
+                    for (_, v) in taken {
+                        stack.push(v);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
 impl JsonValue {
     #[must_use]
     pub fn as_object(&self) -> Option<&BTreeMap<String, JsonValue>> {
@@ -98,6 +126,9 @@ pub fn parse_json_bounded(input: &str, limits: &CodecLimits) -> Result<JsonValue
     }
 
     let bytes = input.as_bytes();
+    if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        return Err(malformed(0, "UTF-8 byte-order mark (BOM) is not permitted"));
+    }
     let mut pos = 0usize;
     let mut stack: Vec<ContainerFrame> = Vec::new();
     let mut root_value: Option<JsonValue> = None;
