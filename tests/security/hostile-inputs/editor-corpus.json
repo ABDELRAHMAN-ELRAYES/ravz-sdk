@@ -1,0 +1,36 @@
+{
+  "corpusVersion": 1,
+  "description": "Phase 2 hostile clipboard slice payloads verifying zero panics and deterministic CLP-* / TXT-* rejection.",
+  "cases": [
+    {
+      "id": "clp-hostile-001-utf8-bom",
+      "payload": "\uFEFF{\"sliceVersion\":1,\"nodes\":[{\"type\":\"core.paragraph\",\"content\":[],\"properties\":{},\"children\":[]}]}",
+      "expectedCode": "CLP-MALFORMED-SLICE"
+    },
+    {
+      "id": "clp-hostile-002-unsupported-version",
+      "payload": "{\"sliceVersion\":99,\"nodes\":[{\"type\":\"core.paragraph\",\"content\":[],\"properties\":{},\"children\":[]}]}",
+      "expectedCode": "CLP-MALFORMED-SLICE"
+    },
+    {
+      "id": "clp-hostile-003-empty-nodes",
+      "payload": "{\"sliceVersion\":1,\"nodes\":[]}",
+      "expectedCode": "CLP-MALFORMED-SLICE"
+    },
+    {
+      "id": "clp-hostile-004-javascript-link",
+      "payload": "{\"sliceVersion\":1,\"nodes\":[{\"type\":\"core.paragraph\",\"content\":[{\"kind\":\"text\",\"text\":\"click\",\"marks\":[{\"type\":\"link\",\"href\":\"javascript:alert(1)\"}]}],\"properties\":{},\"children\":[]}]}",
+      "expectedCode": "TXT-UNSAFE-URL"
+    },
+    {
+      "id": "clp-hostile-005-css-color-injection",
+      "payload": "{\"sliceVersion\":1,\"nodes\":[{\"type\":\"core.paragraph\",\"content\":[{\"kind\":\"text\",\"text\":\"x\",\"marks\":[{\"type\":\"textColor\",\"color\":\"red;background:url(evil)\"}]}],\"properties\":{},\"children\":[]}]}",
+      "expectedCode": "TXT-INVALID-MARK"
+    },
+    {
+      "id": "clp-hostile-006-unknown-core-block",
+      "payload": "{\"sliceVersion\":1,\"nodes\":[{\"type\":\"core.nonexistent\",\"content\":[],\"properties\":{},\"children\":[]}]}",
+      "expectedCode": "SCH-UNKNOWN-BLOCK-TYPE"
+    }
+  ]
+}
