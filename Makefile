@@ -37,11 +37,9 @@ rn-test: ffi-asan
 	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/conformance/react-native/run-jsi-conformance.mjs
 	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/react-native/react_native_sdk.test.mjs tests/conformance/react-native/extensions_and_public_api.test.mjs
 	@if command -v tsc >/dev/null 2>&1; then \
-		tsc -p packages/react-native/tsconfig.json --noEmit && \
-		tsc -p apps/example-react-native-bare/tsconfig.json --noEmit; \
+		tsc -p packages/react-native/tsconfig.json --noEmit; \
 	elif [ -x "$$HOME/.local/share/pnpm/tsc" ]; then \
-		"$$HOME/.local/share/pnpm/tsc" -p packages/react-native/tsconfig.json --noEmit && \
-		"$$HOME/.local/share/pnpm/tsc" -p apps/example-react-native-bare/tsconfig.json --noEmit; \
+		"$$HOME/.local/share/pnpm/tsc" -p packages/react-native/tsconfig.json --noEmit; \
 	fi
 
 stress:

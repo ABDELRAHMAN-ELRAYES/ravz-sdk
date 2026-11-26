@@ -30,8 +30,23 @@ g++ -std=c++17 -O1 -g -Wall -Wextra -Werror \
   -o target/host-tests/ffi_jsi_asan_test
 
 echo "[build-host] Building Node N-API real-FFI integration addon..."
+NODE_INCLUDE_DIR="$(node -e '
+  const fs = require("fs");
+  const path = require("path");
+  const candidates = [
+    path.resolve(path.dirname(process.execPath), "..", "include", "node"),
+    "/usr/include/node",
+    "/usr/local/include/node",
+  ];
+  const hit = candidates.find(d => fs.existsSync(path.join(d, "node_api.h")));
+  if (!hit) {
+    console.error("[build-host] ERROR: could not locate node_api.h in:", candidates.join(", "));
+    process.exit(1);
+  }
+  process.stdout.write(hit);
+')"
 g++ -std=c++17 -O2 -fPIC -shared -Wall -Wextra -Werror \
-  -I/usr/include/node \
+  "-I${NODE_INCLUDE_DIR}" \
   -Ibindings/ffi/include \
   -Ipackages/react-native/cpp \
   tests/conformance/native-host/host-napi/ravz_napi.cpp \
@@ -68,10 +83,10 @@ node -e '
     {
       directory: root,
       file: `${root}/tests/conformance/native-host/host-napi/ravz_napi.cpp`,
-      command: `clang++ ${commonFlags} -I/usr/include/node -c ${root}/tests/conformance/native-host/host-napi/ravz_napi.cpp`,
+      command: `clang++ ${commonFlags} -I${process.argv[2]} -c ${root}/tests/conformance/native-host/host-napi/ravz_napi.cpp`,
     },
   ];
   fs.writeFileSync(`${root}/compile_commands.json`, JSON.stringify(db, null, 2) + "\n");
-' "$ROOT_DIR"
+' "$ROOT_DIR" "$NODE_INCLUDE_DIR"
 
 echo "[build-host] OK — built target/host-tests/ffi_jsi_asan_test, target/host-napi/ravz_napi.node, target/host-stripped/libravz_ffi.so, and compile_commands.json"
