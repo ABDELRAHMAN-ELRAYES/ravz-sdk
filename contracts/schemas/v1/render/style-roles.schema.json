@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/style-roles.schema.json",
+  "title": "Ravz Render Style-Role Vocabulary v1",
+  "description": "Closed block, inline, and decoration style-role vocabulary referencing semantic design tokens with non-style state carriers (REN-006, REN-012, ADR R08).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "seedStatus", "roles"],
+  "properties": {
+    "contractVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Contract version of the style-role vocabulary."
+    },
+    "seedStatus": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Indicates Phase 3 seed status prior to Phase 7 visual theme design."
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Ordered closed list of style role specifications.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "category", "appliesTo", "tokens", "fallbackRole", "nonStyleStateCarrier"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^(block|inline|decoration)\\.[a-zA-Z0-9._-]+$" },
+          "category": { "type": "string", "enum": ["block", "inline", "decoration"] },
+          "appliesTo": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["textColor", "surface", "border", "fontFamily", "fontSize", "lineHeight", "spacing", "radius"],
+            "properties": {
+              "textColor": { "type": "string", "minLength": 1 },
+              "surface": { "type": "string", "minLength": 1 },
+              "border": { "type": ["string", "null"] },
+              "fontFamily": { "type": "string", "minLength": 1 },
+              "fontSize": { "type": "string", "minLength": 1 },
+              "lineHeight": { "type": "string", "minLength": 1 },
+              "spacing": { "type": "string", "minLength": 1 },
+              "radius": { "type": ["string", "null"] }
+            }
+          },
+          "fallbackRole": { "type": ["string", "null"] },
+          "nonStyleStateCarrier": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

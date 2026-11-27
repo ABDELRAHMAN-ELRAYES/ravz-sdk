@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/projection.schema.json",
+  "title": "Ravz Canonical RenderProjection v1",
+  "description": "Platform-neutral observable output extracted from ReferenceRenderer and platform renderers for conformance parity comparison (§14.1, §14.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["epoch", "offsetUnit", "themeMode", "editable", "selection", "composition", "blocks"],
+  "properties": {
+    "epoch": { "type": ["integer", "string"] },
+    "offsetUnit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] },
+    "themeMode": { "type": "string", "enum": ["light", "dark", "high-contrast"] },
+    "editable": { "type": "boolean" },
+    "selection": { "type": "object" },
+    "composition": { "type": ["object", "null"] },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "parentId",
+          "kind",
+          "class",
+          "role",
+          "nestingDepth",
+          "editable",
+          "attrs",
+          "marker",
+          "table",
+          "semantics",
+          "text",
+          "textLen",
+          "styleSpans",
+          "decorationSpans",
+          "widgets",
+          "island",
+          "placeholder"
+        ],
+        "properties": {
+          "id": { "type": ["integer", "string"] },
+          "parentId": { "type": ["integer", "string", "null"] },
+          "kind": { "type": "string" },
+          "class": { "type": "string", "enum": ["text", "container", "leaf", "island", "placeholder"] },
+          "role": { "type": "string" },
+          "nestingDepth": { "type": "integer", "minimum": 1 },
+          "editable": { "type": "boolean" },
+          "attrs": { "type": "object" },
+          "marker": { "type": ["object", "null"] },
+          "table": { "type": ["object", "null"] },
+          "semantics": { "type": "object" },
+          "text": { "type": "string" },
+          "textLen": { "type": "integer", "minimum": 0 },
+          "styleSpans": { "type": "array" },
+          "decorationSpans": { "type": "array" },
+          "widgets": { "type": "array" },
+          "island": { "type": ["object", "null"] },
+          "placeholder": { "type": ["object", "null"] }
+        }
+      }
+    }
+  }
+}

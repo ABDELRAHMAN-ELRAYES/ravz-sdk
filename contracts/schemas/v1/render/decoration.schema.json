@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/decoration.schema.json",
+  "title": "Ravz Render Decoration and Segment Projection v1",
+  "description": "Validated ProjectedDecoration items and sweep-line DecorationSegment partitions (REN-011, REN-022, REN-023, ADR R09).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "role", "priority", "unit", "target", "a11yPolicy"],
+  "properties": {
+    "id": { "type": ["integer", "string"] },
+    "source": { "type": "string", "minLength": 1 },
+    "role": { "type": "string", "pattern": "^decoration\\." },
+    "priority": { "type": "integer" },
+    "unit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "blockId"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["inline", "block", "widget"] },
+        "blockId": { "type": ["integer", "string"] },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "offset": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "boundedData": { "type": ["object", "null"] },
+    "a11yPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["hidden", "described"] },
+        "hint": { "type": "string" }
+      }
+    }
+  }
+}

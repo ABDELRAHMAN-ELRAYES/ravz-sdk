@@ -483,6 +483,303 @@
       "summary": "Unsupported contract, schema, or protocol version",
       "since": 1,
       "status": "active"
+    },
+    {
+      "code": "REN-001",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Full render tree contains exactly one block node per active document block",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-002",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Render block nodes appear in document pre-order and children appear in sibling total order",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-003",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Render node identifiers (BlockId and derived RenderId) are unique and deterministic",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-004",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Patch operation is valid against the target render tree state",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-005",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Applying incremental updates produces canonical tree and projection bytes identical to a fresh build",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-006",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Every render node has complete accessibility semantics and state-bearing roles carry semantic state or policy",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-007",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Render inline runs are canonical (no empty text runs, equal-style neighbors merged, styles sorted)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-008",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Text projection is lossless in scalar content and exact length across text, hard breaks, and inline atoms",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-009",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "unsupported",
+      "summary": "Unknown block kinds, marks, and inline atoms render as deterministic placeholders preserving offsets",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-010",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "syntax",
+      "summary": "Offsets are valid for the declared host OffsetUnit and lie on valid scalar or surrogate boundaries",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-011",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Invalid decorations (missing block, inverted range, mid-atom, over limit) are dropped or end-clamped with diagnostic",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-012",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "security",
+      "summary": "Roles, style references, and attribute keys belong exclusively to closed contract vocabularies",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-013",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Derived list ordinals, marker descriptors, table coordinates, and nesting depths equal naive oracles",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-014",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Render update epochs are strictly continuous; gaps, duplicates, or reordered updates require reset",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-015",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "security",
+      "summary": "Link destinations carry explicit safety classification (safe, unsafe, unknown) and non-safe links are inert",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-016",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "ViewRegistry specification failed schema consistency, duplicate check, transform rule, or island fallback check",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-017",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "SelectionView refers to existing document blocks and valid offsets in the declared host OffsetUnit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-018",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Geometry reports and queries match the active RenderEpoch and carry non-overflowing FixedPx coordinates",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-019",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Render tree node count exceeded max_nodes limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-020",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Render tree nesting depth exceeded max_depth limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-021",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Block inline run count exceeded max_runs_per_block limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-022",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Decoration count (per set or per block) exceeded max_decorations limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-023",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Merged style and decoration segment count on a block exceeded max_segments_per_block limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-024",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Update patch operation count exceeded max_ops_per_update limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-025",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Canonical encoded update payload byte size exceeded max_update_bytes limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-026",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Render attribute or accessible label string byte length exceeded max_attr_bytes limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-027",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Opaque island property snapshot byte size exceeded max_island_prop_bytes limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REN-028",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "limit",
+      "summary": "Collected render diagnostics or materialized selection fragments exceeded configured limit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RESYNC_REQUIRED",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Consumer render epoch mismatches update from_epoch or change stream is non-consecutive; full reset required",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "PATCH_INVALID",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Patch sequence failed node existence, sibling anchor, subtree cycle, or offset validation during apply",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "STALE_GEOMETRY",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Geometry report or query carries a stale or mismatched RenderEpoch",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "GEOMETRY_UNAVAILABLE",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "semantic",
+      "summary": "Geometry measurement is unavailable because the target block is unmeasured or unmaterialized",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "INTERNAL_RENDER_INVARIANT",
+      "domain": "rendering",
+      "phase": 3,
+      "class": "internal",
+      "summary": "Internal rendering engine consistency check failed safely without panicking",
+      "since": 1,
+      "status": "active"
     }
   ]
 }
