@@ -1,0 +1,86 @@
+{
+  "id": "render-dec-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Invalid decorations (missing block, inverted range, past-end) drop or end-clamp safely with REN-011 diagnostics.",
+  "covers": [
+    "REN-011"
+  ],
+  "tags": [
+    "decorations",
+    "clamping",
+    "hostile"
+  ],
+  "input": {
+    "call": "decorations.merge",
+    "offsetUnit": "utf8",
+    "blockId": 1,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello"
+      }
+    ],
+    "decorations": [
+      {
+        "id": 1,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 999,
+          "start": 0,
+          "end": 2
+        }
+      },
+      {
+        "id": 2,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 4,
+          "end": 2
+        }
+      },
+      {
+        "id": 3,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 2,
+          "end": 50
+        }
+      }
+    ]
+  },
+  "expected": {
+    "projectedCount": 1,
+    "diagnosticCodes": [
+      "REN-011",
+      "REN-011",
+      "REN-011"
+    ],
+    "segments": [
+      {
+        "start": 0,
+        "end": 2,
+        "text": "He",
+        "decorationIds": []
+      },
+      {
+        "start": 2,
+        "end": 5,
+        "text": "llo",
+        "decorationIds": [
+          3
+        ]
+      }
+    ]
+  }
+}

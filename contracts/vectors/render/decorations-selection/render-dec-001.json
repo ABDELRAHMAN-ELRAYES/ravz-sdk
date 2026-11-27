@@ -1,0 +1,102 @@
+{
+  "id": "render-dec-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Overlapping inline decorations partition into deterministic sweep-line segments ordered by priority then ascending ID.",
+  "covers": [
+    "REN-011"
+  ],
+  "tags": [
+    "decorations",
+    "sweep-line"
+  ],
+  "input": {
+    "call": "decorations.merge",
+    "offsetUnit": "utf16",
+    "blockId": 1,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello world"
+      }
+    ],
+    "decorations": [
+      {
+        "id": 10,
+        "kind": "search:match",
+        "priority": 5,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 0,
+          "end": 8
+        }
+      },
+      {
+        "id": 2,
+        "kind": "diagnostic:error",
+        "priority": 20,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 3,
+          "end": 11
+        }
+      },
+      {
+        "id": 1,
+        "kind": "search:active",
+        "priority": 20,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 3,
+          "end": 6
+        }
+      }
+    ]
+  },
+  "expected": {
+    "projectedCount": 3,
+    "diagnosticCodes": [],
+    "segments": [
+      {
+        "start": 0,
+        "end": 3,
+        "text": "Hel",
+        "decorationIds": [
+          10
+        ]
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "text": "lo ",
+        "decorationIds": [
+          1,
+          2,
+          10
+        ]
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "text": "wo",
+        "decorationIds": [
+          2,
+          10
+        ]
+      },
+      {
+        "start": 8,
+        "end": 11,
+        "text": "rld",
+        "decorationIds": [
+          2
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "render-apply-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Multi-op patch batch with a trailing invalid text.edit offset rejects atomically with PATCH_INVALID.",
+  "covers": [
+    "REN-004",
+    "PATCH_INVALID"
+  ],
+  "tags": [
+    "patch",
+    "atomicity",
+    "error"
+  ],
+  "rationale": "Valid multi-op batch followed by an invalid out-of-bounds text.edit rolls back the entire batch leaving initial tree untouched (PATCH_INVALID).",
+  "input": {
+    "call": "apply",
+    "offsetUnit": "utf16",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "First"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.paragraph",
+        "text": "Second"
+      }
+    ],
+    "ops": [
+      {
+        "op": "block.remove",
+        "blockId": 2
+      },
+      {
+        "op": "text.edit",
+        "blockId": 1,
+        "offset": 99,
+        "deletedLen": 1,
+        "insertText": "X"
+      }
+    ]
+  },
+  "expected_error": "PATCH_INVALID"
+}

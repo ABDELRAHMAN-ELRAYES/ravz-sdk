@@ -1,0 +1,47 @@
+{
+  "id": "render-table-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Rectangular core.table derives exact row/column counts and header-row metadata with zero diagnostics.",
+  "covers": [
+    "REN-013",
+    "REN-006"
+  ],
+  "tags": [
+    "table",
+    "grid"
+  ],
+  "rationale": "Valid 2-column by 2-row core.table with has_header_row=true derives columnCount=2, rowCount=2, degradedFallback=false.",
+  "input": {
+    "call": "derive.table",
+    "tableBlockId": 1,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.table",
+        "props": {
+          "columns": 2,
+          "has_header_row": true,
+          "rows": [
+            [
+              "Col A",
+              "Col B"
+            ],
+            [
+              "Val 1",
+              "Val 2"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "columnCount": 2,
+    "rowCount": 2,
+    "hasHeaderRow": true,
+    "degradedFallback": false,
+    "diagnosticCodes": []
+  }
+}

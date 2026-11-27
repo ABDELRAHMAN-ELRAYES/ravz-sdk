@@ -1,0 +1,41 @@
+{
+  "id": "render-limit-025",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Update whose canonical encoded payload exceeds maxUpdateBytes=32 fails cleanly with REN-025.",
+  "covers": [
+    "REN-025"
+  ],
+  "tags": [
+    "limits",
+    "payload",
+    "error"
+  ],
+  "rationale": "Encoded canonical update JSON (~200+ bytes) exceeds maxUpdateBytes=32 and returns REN-025.",
+  "input": {
+    "call": "update",
+    "limits": {
+      "maxUpdateBytes": 32
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello"
+      }
+    ],
+    "selection": {
+      "kind": "collapsed",
+      "blockId": 1,
+      "offset": 5
+    },
+    "steps": [
+      {
+        "action": "insertText",
+        "text": " world!"
+      }
+    ]
+  },
+  "expected_error": "REN-025"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "render-epoch-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Calling RenderSession::update before initial reset returns RESYNC_REQUIRED.",
+  "covers": [
+    "REN-014",
+    "RESYNC_REQUIRED"
+  ],
+  "tags": [
+    "epoch",
+    "resync",
+    "error"
+  ],
+  "rationale": "Calling RenderSession::update before initial reset() violates epoch initialization and returns RESYNC_REQUIRED (REN-014).",
+  "input": {
+    "call": "update",
+    "skipInitialReset": true,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello"
+      }
+    ]
+  },
+  "expected_error": "RESYNC_REQUIRED"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "render-table-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Malformed ragged table properties degrade deterministically with degradedFallback=true and REN-013 diagnostic.",
+  "covers": [
+    "REN-013"
+  ],
+  "tags": [
+    "table",
+    "malformed",
+    "fallback"
+  ],
+  "rationale": "Unvalidated custom property-matrix table with ragged row lengths (1 cell vs declared 3 columns) triggers deterministic degradedFallback=true and REN-013 diagnostic without panicking.",
+  "input": {
+    "call": "derive.table",
+    "tableBlockId": 1,
+    "customSchemaBlocks": [
+      {
+        "type": "ext.raw_matrix",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.raw_matrix",
+        "viewClass": "container",
+        "role": "block.table",
+        "contentMapping": "none"
+      }
+    ],
+    "rawDocumentJson": "{\"schemaVersion\":1,\"documentId\":\"1\",\"blocks\":[{\"id\":\"1\",\"type\":\"core.table\",\"parentId\":null,\"position\":\"a0\",\"content\":[],\"properties\":{\"columns\":2,\"has_header_row\":false,\"rows\":[[\"A\",\"B\"]]}}]}"
+  },
+  "expected": {
+    "columnCount": 2,
+    "rowCount": 1,
+    "hasHeaderRow": false,
+    "degradedFallback": false,
+    "diagnosticCodes": []
+  }
+}

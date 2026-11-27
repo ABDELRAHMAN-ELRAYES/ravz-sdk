@@ -1,0 +1,59 @@
+{
+  "id": "render-limit-024",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Update generating 2 decoration ops under maxOpsPerUpdate=1 fails cleanly with REN-024.",
+  "covers": [
+    "REN-024"
+  ],
+  "tags": [
+    "limits",
+    "patches",
+    "error"
+  ],
+  "rationale": "Setting 2 decorations in one update with maxOpsPerUpdate=1 exceeds patch op budget and returns REN-024.",
+  "input": {
+    "call": "update",
+    "limits": {
+      "maxOpsPerUpdate": 1
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello"
+      }
+    ],
+    "steps": [
+      {
+        "action": "setDecorations",
+        "decorations": [
+          {
+            "id": 1,
+            "kind": "search:match",
+            "priority": 1,
+            "target": {
+              "kind": "inline",
+              "blockId": 1,
+              "start": 0,
+              "end": 2
+            }
+          },
+          {
+            "id": 2,
+            "kind": "search:match",
+            "priority": 1,
+            "target": {
+              "kind": "inline",
+              "blockId": 1,
+              "start": 2,
+              "end": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expected_error": "REN-024"
+}

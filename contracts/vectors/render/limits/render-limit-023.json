@@ -1,0 +1,55 @@
+{
+  "id": "render-limit-023",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Merged style and decoration partition exceeding maxSegmentsPerBlock=3 fails cleanly with REN-023.",
+  "covers": [
+    "REN-023"
+  ],
+  "tags": [
+    "limits",
+    "decorations",
+    "error"
+  ],
+  "rationale": "2 non-adjacent decorations inside \"abcdef\" produce 5 segments ([0..1],[1..2],[2..3],[3..4],[4..6]), exceeding maxSegmentsPerBlock=3 (REN-023).",
+  "input": {
+    "call": "decorations.merge",
+    "limits": {
+      "maxSegmentsPerBlock": 3
+    },
+    "blockId": 1,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "abcdef"
+      }
+    ],
+    "decorations": [
+      {
+        "id": 1,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 1,
+          "end": 2
+        }
+      },
+      {
+        "id": 2,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 3,
+          "end": 4
+        }
+      }
+    ]
+  },
+  "expected_error": "REN-023"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "render-units-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Mid-surrogate UTF-16 offset inside non-BMP character U+1D11E is rejected with REN-010.",
+  "covers": [
+    "REN-010"
+  ],
+  "tags": [
+    "unicode",
+    "surrogate",
+    "error"
+  ],
+  "citation": "Unicode 15.1 §3.9 UTF-16 surrogate pair: offset 1 splits U+1D11E (D834 DD1E) and must return REN-010",
+  "input": {
+    "call": "units.convert",
+    "text": "𝄞music",
+    "fromUnit": "utf16",
+    "toUnit": "utf8",
+    "offset": 1
+  },
+  "expected_error": "REN-010"
+}

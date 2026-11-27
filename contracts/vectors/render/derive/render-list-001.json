@@ -1,0 +1,95 @@
+{
+  "id": "render-list-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Contiguous numbered list run computes ordinals 1..3, explicit start override, and interruption reset across paragraphs.",
+  "covers": [
+    "REN-013"
+  ],
+  "tags": [
+    "list",
+    "ordinals"
+  ],
+  "input": {
+    "call": "derive.list",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.numbered_list_item",
+        "text": "First"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.numbered_list_item",
+        "text": "Second"
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.paragraph",
+        "text": "Interruption"
+      },
+      {
+        "id": 4,
+        "after": 3,
+        "kind": "core.numbered_list_item",
+        "text": "Restart at 5",
+        "props": {
+          "start": 5
+        }
+      },
+      {
+        "id": 5,
+        "after": 4,
+        "kind": "core.numbered_list_item",
+        "text": "Sixth"
+      }
+    ]
+  },
+  "expected": {
+    "items": [
+      {
+        "id": 1,
+        "family": "numbered",
+        "style": "decimal",
+        "ordinal": 1,
+        "depth": 1,
+        "asciiMarker": "1.",
+        "posInSet": 1,
+        "setSize": 2
+      },
+      {
+        "id": 2,
+        "family": "numbered",
+        "style": "decimal",
+        "ordinal": 2,
+        "depth": 1,
+        "asciiMarker": "2.",
+        "posInSet": 2,
+        "setSize": 2
+      },
+      {
+        "id": 4,
+        "family": "numbered",
+        "style": "decimal",
+        "ordinal": 5,
+        "depth": 1,
+        "asciiMarker": "5.",
+        "posInSet": 1,
+        "setSize": 2
+      },
+      {
+        "id": 5,
+        "family": "numbered",
+        "style": "decimal",
+        "ordinal": 6,
+        "depth": 1,
+        "asciiMarker": "6.",
+        "posInSet": 2,
+        "setSize": 2
+      }
+    ]
+  }
+}

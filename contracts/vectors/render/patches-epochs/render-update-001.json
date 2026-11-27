@@ -1,0 +1,90 @@
+{
+  "id": "render-update-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Single-character typing emits exactly one text.edit op while selection-only and theme-only turns emit zero content ops.",
+  "covers": [
+    "REN-004",
+    "REN-005",
+    "REN-014"
+  ],
+  "tags": [
+    "session",
+    "incremental",
+    "minimality"
+  ],
+  "input": {
+    "call": "update",
+    "offsetUnit": "utf16",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Alpha"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.paragraph",
+        "text": "Beta"
+      }
+    ],
+    "selection": {
+      "kind": "collapsed",
+      "blockId": 1,
+      "offset": 5
+    },
+    "steps": [
+      {
+        "action": "insertText",
+        "text": "!"
+      },
+      {
+        "action": "setSelection",
+        "selection": {
+          "kind": "collapsed",
+          "blockId": 2,
+          "offset": 0
+        }
+      },
+      {
+        "action": "setTheme",
+        "themeMode": "dark"
+      }
+    ]
+  },
+  "expected": {
+    "updates": [
+      {
+        "fromEpoch": 1,
+        "toEpoch": 2,
+        "mode": "incremental",
+        "contentOps": [
+          {
+            "op": "text.edit",
+            "blockId": 1,
+            "offset": 5,
+            "deletedLen": 0
+          }
+        ]
+      },
+      {
+        "fromEpoch": 2,
+        "toEpoch": 3,
+        "mode": "incremental",
+        "contentOps": [],
+        "decorationOps": []
+      },
+      {
+        "fromEpoch": 3,
+        "toEpoch": 4,
+        "mode": "incremental",
+        "contentOps": [],
+        "signals": {
+          "themeChanged": "dark"
+        }
+      }
+    ]
+  }
+}

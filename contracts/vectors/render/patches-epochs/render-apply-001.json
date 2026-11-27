@@ -1,0 +1,45 @@
+{
+  "id": "render-apply-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Patch sequence attempting to move an ancestor block into its own descendant fails atomically with PATCH_INVALID.",
+  "covers": [
+    "REN-004",
+    "PATCH_INVALID"
+  ],
+  "tags": [
+    "patch",
+    "cycle",
+    "atomicity",
+    "error"
+  ],
+  "rationale": "Moving ancestor block 1 under its own child block 2 creates a tree cycle and must fail atomically with PATCH_INVALID (REN-004).",
+  "input": {
+    "call": "apply",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.toggle",
+        "text": "Parent"
+      },
+      {
+        "id": 2,
+        "parent": 1,
+        "kind": "core.toggle",
+        "text": "Child"
+      }
+    ],
+    "ops": [
+      {
+        "op": "block.move",
+        "blockId": 1,
+        "newParent": 2,
+        "anchor": {
+          "pos": "firstChild"
+        }
+      }
+    ]
+  },
+  "expected_error": "PATCH_INVALID"
+}

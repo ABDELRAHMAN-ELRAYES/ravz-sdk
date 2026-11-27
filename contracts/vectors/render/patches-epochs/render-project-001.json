@@ -1,0 +1,61 @@
+{
+  "id": "render-project-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Partial-mirror ReferenceRenderer materializes windowed subset and pulls unmaterialized blocks on demand matching full projection.",
+  "covers": [
+    "REN-005",
+    "REN-001"
+  ],
+  "tags": [
+    "projection",
+    "partial-mirror",
+    "windowing-readiness"
+  ],
+  "input": {
+    "call": "project",
+    "partialWindow": [
+      1
+    ],
+    "pullBlocks": [
+      3
+    ],
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Block One"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.paragraph",
+        "text": "Block Two (unmaterialized)"
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.heading",
+        "text": "Block Three (pulled)",
+        "props": {
+          "level": 2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "windowBlocks": [
+      {
+        "id": 1,
+        "text": "Block One",
+        "role": "block.paragraph"
+      },
+      {
+        "id": 3,
+        "text": "Block Three (pulled)",
+        "role": "block.heading_2"
+      }
+    ]
+  }
+}

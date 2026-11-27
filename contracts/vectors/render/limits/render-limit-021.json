@@ -1,0 +1,52 @@
+{
+  "id": "render-limit-021",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Block with 3 distinct inline runs under maxRunsPerBlock=2 fails cleanly with REN-021.",
+  "covers": [
+    "REN-021"
+  ],
+  "tags": [
+    "limits",
+    "security",
+    "error"
+  ],
+  "rationale": "3 alternating styled runs against maxRunsPerBlock=2 exceeds inline run ceiling and returns REN-021.",
+  "input": {
+    "call": "build",
+    "limits": {
+      "maxRunsPerBlock": 2
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "segments": [
+          {
+            "kind": "text",
+            "text": "A",
+            "marks": [
+              "bold"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "B",
+            "marks": [
+              "italic"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "C",
+            "marks": [
+              "code"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expected_error": "REN-021"
+}
