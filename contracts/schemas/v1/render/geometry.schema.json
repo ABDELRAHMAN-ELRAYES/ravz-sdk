@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/geometry.schema.json",
+  "title": "Ravz Render Geometry and Measurement Contracts v1",
+  "description": "Float-free Q26.6 FixedPx (1/64 logical px) rectangles, hit-test queries/results, caret/selection queries, scroll requests, and block metrics push reports (REN-018, ADR R04, ADR R11).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["epoch", "kind"],
+  "properties": {
+    "epoch": { "type": ["integer", "string"] },
+    "kind": {
+      "type": "string",
+      "enum": ["blockMetricsReport", "hitTestResult", "logicalRect", "scrollRequest"]
+    },
+    "blockId": { "type": ["integer", "string"] },
+    "contentWidth64": { "type": "integer", "minimum": 1 },
+    "blockHeight64": { "type": "integer", "minimum": 0 },
+    "x64": { "type": "integer" },
+    "y64": { "type": "integer" },
+    "width64": { "type": "integer", "minimum": 0 },
+    "height64": { "type": "integer", "minimum": 0 },
+    "direction": { "type": "string", "enum": ["ltr", "rtl"] },
+    "offset": { "type": "integer", "minimum": 0 },
+    "unit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] },
+    "affinity": { "type": "string", "enum": ["upstream", "downstream"] },
+    "region": { "type": "string", "enum": ["text", "gap", "island"] },
+    "policy": { "type": "string", "enum": ["nearest", "start", "center", "end"] },
+    "margin64": { "type": "integer", "minimum": 0 }
+  }
+}

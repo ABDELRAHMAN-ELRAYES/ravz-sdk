@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/a11y-semantics.schema.json",
+  "title": "Ravz Accessibility Semantics Contract v1",
+  "description": "Platform-neutral accessibility role, state, position, reading-order, and dated platform mapping contract (REN-006, ADR R05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "readingOrder", "verifiedSources", "inlineSemanticsNote", "roles"],
+  "properties": {
+    "contractVersion": { "type": "integer", "const": 1 },
+    "readingOrder": { "type": "string", "const": "document-preorder" },
+    "verifiedSources": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["platform", "specification", "verifiedDate"],
+        "properties": {
+          "platform": { "type": "string", "enum": ["web", "ios", "android", "flutter"] },
+          "specification": { "type": "string", "minLength": 1 },
+          "verifiedDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    },
+    "inlineSemanticsNote": { "type": "string", "minLength": 1 },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "requiredFields", "optionalFields", "allowedStates", "stateCarrier", "informativeMappings"],
+        "properties": {
+          "role": { "type": "string", "minLength": 1 },
+          "requiredFields": { "type": "array", "items": { "type": "string" } },
+          "optionalFields": { "type": "array", "items": { "type": "string" } },
+          "allowedStates": { "type": "array", "items": { "type": "string" } },
+          "stateCarrier": { "type": "string", "minLength": 1 },
+          "informativeMappings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["web", "ios", "android", "flutter"],
+            "properties": {
+              "web": { "type": "string", "minLength": 1 },
+              "ios": { "type": "string", "minLength": 1 },
+              "android": { "type": "string", "minLength": 1 },
+              "flutter": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

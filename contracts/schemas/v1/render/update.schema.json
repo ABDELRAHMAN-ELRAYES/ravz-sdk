@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/update.schema.json",
+  "title": "Ravz Render Epoch Update Envelope v1",
+  "description": "Multi-channel epoch-stepped Update and ResetUpdate envelopes carrying contentOps, decorationOps, selection, and context signals (REN-014, ADR R02).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fromEpoch", "toEpoch", "offsetUnit", "mode", "selection", "signals"],
+  "properties": {
+    "fromEpoch": { "type": ["integer", "string"] },
+    "toEpoch": { "type": ["integer", "string"] },
+    "offsetUnit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] },
+    "mode": { "type": "string", "enum": ["incremental", "reset"] },
+    "reason": {
+      "type": "string",
+      "enum": ["initialReset", "explicitReset", "documentReplaced", "discontinuousChanges", "registryChanged", "economyRule"]
+    },
+    "contentOps": { "type": "array" },
+    "decorationOps": { "type": "array" },
+    "tree": { "type": "object" },
+    "selection": { "type": ["object", "null"] },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["themeChanged", "editorModeChanged", "compositionChanged", "diagnosticsCount"],
+      "properties": {
+        "themeChanged": { "type": ["object", "null"] },
+        "editorModeChanged": { "type": ["string", "null"], "enum": ["editable", "readOnly", null] },
+        "compositionChanged": { "type": "boolean" },
+        "diagnosticsCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
