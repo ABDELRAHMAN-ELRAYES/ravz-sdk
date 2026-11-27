@@ -16,6 +16,7 @@ version = "0.1.0"
 dependencies = [
  "ravz-doc",
  "ravz-editor",
+ "ravz-render",
 ]
 
 [[package]]
@@ -53,6 +54,16 @@ dependencies = [
  "ravz-conformance",
  "ravz-doc",
  "ravz-ffi",
+]
+
+[[package]]
+name = "ravz-render"
+version = "0.1.0"
+dependencies = [
+ "ravz-conformance",
+ "ravz-doc",
+ "ravz-editor",
+ "ravz-render",
 ]
 
 [[package]]

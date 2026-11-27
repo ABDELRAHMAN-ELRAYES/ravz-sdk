@@ -18,13 +18,21 @@ pub enum DecorationTarget {
     Block {
         block_id: BlockId,
     },
+    /// Zero-width inline widget anchor (e.g. remote cursor or diagnostic marker) at `offset`.
+    Widget {
+        block_id: BlockId,
+        offset: usize,
+        bias: Bias,
+    },
 }
 
 impl DecorationTarget {
     #[must_use]
     pub const fn block_id(&self) -> BlockId {
         match self {
-            Self::InlineRange { block_id, .. } | Self::Block { block_id } => *block_id,
+            Self::InlineRange { block_id, .. }
+            | Self::Block { block_id }
+            | Self::Widget { block_id, .. } => *block_id,
         }
     }
 }
@@ -103,6 +111,20 @@ impl DecorationSet {
     pub fn map_through(&mut self, map: &PositionMap, doc: &Document) {
         self.items.retain_mut(|dec| match &mut dec.target {
             DecorationTarget::Block { block_id } => doc.block(*block_id).is_some(),
+            DecorationTarget::Widget {
+                block_id,
+                offset,
+                bias,
+            } => {
+                match map.map_position(TextPosition::new(*block_id, *offset), *bias, doc) {
+                    MappedPosition::Alive(mapped) => {
+                        *block_id = mapped.block_id;
+                        *offset = mapped.offset;
+                        true
+                    }
+                    MappedPosition::Deleted { .. } => false,
+                }
+            }
             DecorationTarget::InlineRange {
                 block_id,
                 start,

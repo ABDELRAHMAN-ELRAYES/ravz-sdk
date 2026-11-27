@@ -162,6 +162,34 @@ fn decoration_set_maps_ranges_across_insert_and_delete() {
         }
     );
 
+    decs.insert(Decoration {
+        id: DecorationId(2),
+        kind: "presence.cursor".to_owned(),
+        target: DecorationTarget::Widget {
+            block_id: b1,
+            offset: 10,
+            bias: Bias::After,
+        },
+        priority: 5,
+        attributes: PropertyMap::new(),
+    });
+    let plan2 = TransactionPlan::new(vec![Operation::InsertText {
+        block_id: b1,
+        offset: 0,
+        text: "AB".to_owned(),
+        marks: MarkSet::new(),
+    }]);
+    let outcome2 = TransactionExecutor::execute(&mut doc, &block_reg, &mut ids, 2, &plan2).unwrap();
+    decs.map_through(&outcome2.position_map, &doc);
+    assert_eq!(
+        decs.for_block(b1)[1].target,
+        DecorationTarget::Widget {
+            block_id: b1,
+            offset: 12,
+            bias: Bias::After,
+        }
+    );
+
     let _ = &mut block_reg;
 }
 
