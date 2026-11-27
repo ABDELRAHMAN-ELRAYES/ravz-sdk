@@ -1,0 +1,730 @@
+{
+  "contractVersion": 1,
+  "seedStatus": "provisional-phase-3-seed",
+  "roles": [
+    {
+      "key": "block.paragraph",
+      "category": "block",
+      "appliesTo": [
+        "core.paragraph"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=paragraph"
+    },
+    {
+      "key": "block.heading.1",
+      "category": "block",
+      "appliesTo": [
+        "core.heading"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "heading1FontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=heading;semantics.level=1"
+    },
+    {
+      "key": "block.heading.2",
+      "category": "block",
+      "appliesTo": [
+        "core.heading"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "heading2FontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=heading;semantics.level=2"
+    },
+    {
+      "key": "block.heading.3",
+      "category": "block",
+      "appliesTo": [
+        "core.heading"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "heading3FontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=heading;semantics.level=3"
+    },
+    {
+      "key": "block.list.bullet",
+      "category": "block",
+      "appliesTo": [
+        "core.bullet_list_item"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "indentStep",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=listItem;marker.family=bullet"
+    },
+    {
+      "key": "block.list.numbered",
+      "category": "block",
+      "appliesTo": [
+        "core.numbered_list_item"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "indentStep",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=listItem;marker.ordinal;semantics.posInSet"
+    },
+    {
+      "key": "block.list.todo",
+      "category": "block",
+      "appliesTo": [
+        "core.todo_item"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "indentStep",
+        "radius": null
+      },
+      "fallbackRole": "block.list.bullet",
+      "nonStyleStateCarrier": "semantics.role=checkboxItem;semantics.state.checked"
+    },
+    {
+      "key": "block.quote",
+      "category": "block",
+      "appliesTo": [
+        "core.quote"
+      ],
+      "tokens": {
+        "textColor": "textMuted",
+        "surface": "surface",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "indentStep",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=blockquote"
+    },
+    {
+      "key": "block.callout",
+      "category": "block",
+      "appliesTo": [
+        "core.callout"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=note;attrs.calloutTone"
+    },
+    {
+      "key": "block.toggle",
+      "category": "block",
+      "appliesTo": [
+        "core.toggle"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "indentStep",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=disclosure;semantics.state.expanded"
+    },
+    {
+      "key": "block.divider",
+      "category": "block",
+      "appliesTo": [
+        "core.divider"
+      ],
+      "tokens": {
+        "textColor": "textMuted",
+        "surface": "surface",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=separator"
+    },
+    {
+      "key": "block.image",
+      "category": "block",
+      "appliesTo": [
+        "core.image"
+      ],
+      "tokens": {
+        "textColor": "textMuted",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=image;semantics.name=attrs.altText"
+    },
+    {
+      "key": "block.file",
+      "category": "block",
+      "appliesTo": [
+        "core.file"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=attachment;semantics.name=attrs.fileName"
+    },
+    {
+      "key": "block.code",
+      "category": "block",
+      "appliesTo": [
+        "core.code"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilyMono",
+        "fontSize": "codeFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=codeBlock;attrs.codeLanguage"
+    },
+    {
+      "key": "block.bookmark",
+      "category": "block",
+      "appliesTo": [
+        "core.bookmark"
+      ],
+      "tokens": {
+        "textColor": "linkText",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=bookmark;attrs.uriSafety"
+    },
+    {
+      "key": "block.table",
+      "category": "block",
+      "appliesTo": [
+        "core.table"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=table;semantics.tableDims"
+    },
+    {
+      "key": "block.table.row",
+      "category": "block",
+      "appliesTo": [
+        "core.table"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=row;table.rowIndex"
+    },
+    {
+      "key": "block.table.cell",
+      "category": "block",
+      "appliesTo": [
+        "core.table"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "block.paragraph",
+      "nonStyleStateCarrier": "semantics.role=cell|columnHeader;table.colIndex"
+    },
+    {
+      "key": "block.island",
+      "category": "block",
+      "appliesTo": [
+        "custom.island"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.unsupported",
+      "nonStyleStateCarrier": "semantics.role=island;island.accessibleLabel"
+    },
+    {
+      "key": "block.unsupported",
+      "category": "block",
+      "appliesTo": [
+        "unknown.block"
+      ],
+      "tokens": {
+        "textColor": "textMuted",
+        "surface": "surfaceMuted",
+        "border": "statusWarning",
+        "fontFamily": "fontFamilyMono",
+        "fontSize": "codeFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": "surfaceRadius"
+      },
+      "fallbackRole": "block.generic",
+      "nonStyleStateCarrier": "semantics.role=unsupported;semantics.state.readOnly=true"
+    },
+    {
+      "key": "block.generic",
+      "category": "block",
+      "appliesTo": [
+        "custom.block"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "blockGap",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "semantics.role=group"
+    },
+    {
+      "key": "inline.bold",
+      "category": "inline",
+      "appliesTo": [
+        "bold"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-no-required-a11y-role"
+    },
+    {
+      "key": "inline.italic",
+      "category": "inline",
+      "appliesTo": [
+        "italic"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-no-required-a11y-role"
+    },
+    {
+      "key": "inline.underline",
+      "category": "inline",
+      "appliesTo": [
+        "underline"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-no-required-a11y-role"
+    },
+    {
+      "key": "inline.strikethrough",
+      "category": "inline",
+      "appliesTo": [
+        "strikethrough"
+      ],
+      "tokens": {
+        "textColor": "textMuted",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-no-required-a11y-role"
+    },
+    {
+      "key": "inline.code",
+      "category": "inline",
+      "appliesTo": [
+        "code"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilyMono",
+        "fontSize": "codeFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": "inlineRadius"
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "inline-semantics=code"
+    },
+    {
+      "key": "inline.link",
+      "category": "inline",
+      "appliesTo": [
+        "link"
+      ],
+      "tokens": {
+        "textColor": "linkText",
+        "surface": "surface",
+        "border": "focusRing",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "inline-semantics=link;link.classification"
+    },
+    {
+      "key": "inline.textColor",
+      "category": "inline",
+      "appliesTo": [
+        "textColor"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-color-token-carried"
+    },
+    {
+      "key": "inline.highlight",
+      "category": "inline",
+      "appliesTo": [
+        "highlight"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "searchMatchBg",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": "inlineRadius"
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "typographic-only-highlight-token-carried"
+    },
+    {
+      "key": "inline.unknown",
+      "category": "inline",
+      "appliesTo": [
+        "unknown.mark"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surface",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "opaque-unknown-mark-preserved"
+    },
+    {
+      "key": "decoration.search.match",
+      "category": "decoration",
+      "appliesTo": [
+        "search.match"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "searchMatchBg",
+        "border": null,
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": "inlineRadius"
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=hidden-by-default-or-hint(search-match)"
+    },
+    {
+      "key": "decoration.search.active",
+      "category": "decoration",
+      "appliesTo": [
+        "search.active"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "searchActiveBg",
+        "border": "focusRing",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": "inlineRadius"
+      },
+      "fallbackRole": "decoration.search.match",
+      "nonStyleStateCarrier": "a11yPolicy=described(active-search-match)"
+    },
+    {
+      "key": "decoration.diagnostic.error",
+      "category": "decoration",
+      "appliesTo": [
+        "diagnostic.error"
+      ],
+      "tokens": {
+        "textColor": "statusError",
+        "surface": "surface",
+        "border": "statusError",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=described(diagnostic-error)"
+    },
+    {
+      "key": "decoration.diagnostic.warning",
+      "category": "decoration",
+      "appliesTo": [
+        "diagnostic.warning"
+      ],
+      "tokens": {
+        "textColor": "statusWarning",
+        "surface": "surface",
+        "border": "statusWarning",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=described(diagnostic-warning)"
+    },
+    {
+      "key": "decoration.diagnostic.info",
+      "category": "decoration",
+      "appliesTo": [
+        "diagnostic.info"
+      ],
+      "tokens": {
+        "textColor": "statusInfo",
+        "surface": "surface",
+        "border": "statusInfo",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=described(diagnostic-info)"
+    },
+    {
+      "key": "decoration.remote.cursor",
+      "category": "decoration",
+      "appliesTo": [
+        "presence.cursor",
+        "remote.cursor"
+      ],
+      "tokens": {
+        "textColor": "remoteAccent",
+        "surface": "remoteAccent",
+        "border": "remoteAccent",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=hidden"
+    },
+    {
+      "key": "decoration.remote.selection",
+      "category": "decoration",
+      "appliesTo": [
+        "presence.selection",
+        "remote.selection"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "selection",
+        "border": "remoteAccent",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": null
+      },
+      "fallbackRole": "decoration.ext",
+      "nonStyleStateCarrier": "a11yPolicy=hidden"
+    },
+    {
+      "key": "decoration.ext",
+      "category": "decoration",
+      "appliesTo": [
+        "custom.decoration"
+      ],
+      "tokens": {
+        "textColor": "textPrimary",
+        "surface": "surfaceMuted",
+        "border": "borderSubtle",
+        "fontFamily": "fontFamilySans",
+        "fontSize": "bodyFontSize",
+        "lineHeight": "bodyLineHeight",
+        "spacing": "inlinePad",
+        "radius": "inlineRadius"
+      },
+      "fallbackRole": null,
+      "nonStyleStateCarrier": "a11yPolicy=hidden-unless-described"
+    }
+  ]
+}
