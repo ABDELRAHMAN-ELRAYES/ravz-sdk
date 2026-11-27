@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/selection-view.schema.json",
+  "title": "Ravz SelectionView Projection v1",
+  "description": "Platform-neutral selection projection (none, caret, range, blocks, node) in host offset units (REN-017, ADR R09, ADR R11).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["none", "caret", "range", "blocks", "node"] },
+    "blockId": { "type": ["integer", "string"] },
+    "offset": { "type": "integer", "minimum": 0 },
+    "affinity": { "type": "string", "enum": ["upstream", "downstream"] },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blockId", "offset"],
+      "properties": {
+        "blockId": { "type": ["integer", "string"] },
+        "offset": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blockId", "offset"],
+      "properties": {
+        "blockId": { "type": ["integer", "string"] },
+        "offset": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "direction": { "type": "string", "enum": ["forward", "backward"] },
+    "blockIds": { "type": "array", "items": { "type": ["integer", "string"] } },
+    "unit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] }
+  }
+}

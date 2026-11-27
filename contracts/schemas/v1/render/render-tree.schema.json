@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/render/render-tree.schema.json",
+  "title": "Ravz Platform-Neutral RenderTree v1",
+  "description": "Canonical float-free JSON representation of RenderTree, BlockNode, Run, Attrs, IslandDescriptor, PlaceholderDescriptor, and Semantics (REN-001..003, REN-007..009, REN-012).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["epoch", "context", "root"],
+  "properties": {
+    "epoch": { "type": ["integer", "string"], "description": "Session-scoped RenderEpoch (string if > 2^53 - 1)." },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["themeMode", "tokenContractVersion", "editorMode", "editable", "offsetUnit", "viewRegistryFingerprint", "composition"],
+      "properties": {
+        "themeMode": { "type": "string", "enum": ["light", "dark", "high-contrast"] },
+        "tokenContractVersion": { "type": "integer", "minimum": 1 },
+        "editorMode": { "type": "string", "enum": ["editable", "readOnly"] },
+        "editable": { "type": "boolean" },
+        "offsetUnit": { "type": "string", "enum": ["utf8", "utf16", "scalar"] },
+        "viewRegistryFingerprint": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "composition": { "type": ["object", "null"] }
+      }
+    },
+    "root": {
+      "type": "array",
+      "description": "Ordered root BlockNodes.",
+      "items": { "$ref": "#/$defs/blockNode" }
+    }
+  },
+  "$defs": {
+    "blockNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "class", "role", "childrenLayout", "nestingDepth", "editable", "attrs", "content", "marker", "table", "tableGrid", "island", "placeholder", "semantics", "children"],
+      "properties": {
+        "id": { "type": ["integer", "string"] },
+        "kind": { "type": "string", "minLength": 1 },
+        "class": { "type": "string", "enum": ["text", "container", "leaf", "island", "placeholder"] },
+        "role": { "type": "string", "pattern": "^block\\." },
+        "childrenLayout": { "type": "string", "enum": ["none", "stack", "nestedIndented", "tableGrid"] },
+        "nestingDepth": { "type": "integer", "minimum": 1 },
+        "editable": { "type": "boolean" },
+        "attrs": { "type": "object" },
+        "content": { "type": "object" },
+        "marker": { "type": ["object", "null"] },
+        "table": { "type": ["object", "null"] },
+        "tableGrid": { "type": ["object", "null"] },
+        "island": { "type": ["object", "null"] },
+        "placeholder": { "type": ["object", "null"] },
+        "semantics": { "type": "object" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/blockNode" } }
+      }
+    }
+  }
+}
