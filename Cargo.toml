@@ -4,6 +4,7 @@ exclude = ["spikes"]
 members = [
     "crates/ravz-doc",
     "crates/ravz-editor",
+    "crates/ravz-render",
     "crates/ravz-conformance",
     "bindings/ffi",
     "tools/arch-check",
