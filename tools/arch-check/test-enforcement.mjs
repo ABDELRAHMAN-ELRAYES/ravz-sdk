@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   checkAllowedEdges,
   checkHeadlessNoCss,
+  checkNoGraphicsOrShapingDeps,
   checkNoSpikeImports,
   checkPublicEntryImportsOnly,
 } from './verify-phase0-rules.mjs';
@@ -19,9 +20,23 @@ const allowed = JSON.parse(fs.readFileSync(path.join(__dirname, 'allowed-edges.j
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ravz-arch-fixtures-'));
 try {
   // Rule 1: Allowed inward dependency edges (good vs violating)
-  assert.equal(checkAllowedEdges({ 'ravz-doc': [], 'ravz-editor': ['ravz-doc'] }, allowed).length, 0);
+  assert.equal(
+    checkAllowedEdges(
+      { 'ravz-doc': [], 'ravz-editor': ['ravz-doc'], 'ravz-render': ['ravz-doc', 'ravz-editor'] },
+      allowed,
+    ).length,
+    0,
+  );
   const badEdge = checkAllowedEdges({ 'ravz-doc': ['ravz-editor'] }, allowed);
   assert.ok(badEdge.length === 1 && badEdge[0].includes('ravz-doc -> ravz-editor'));
+  const badRenderEdge = checkAllowedEdges({ 'ravz-editor': ['ravz-render'] }, allowed);
+  assert.ok(badRenderEdge.length === 1 && badRenderEdge[0].includes('ravz-editor -> ravz-render'));
+
+  // Rule 1b (Phase 3 §3.2): Forbidden Design-A graphics / text-shaping / UI dependency fixture
+  const goodRenderToml = '[package]\nname = "ravz-render"\n[dependencies]\nravz-doc = { path = "../ravz-doc" }\nravz-editor = { path = "../ravz-editor" }\n';
+  const badShapingToml = '[package]\nname = "ravz-render"\n[dependencies]\nrustybuzz = "0.14"\nwgpu = "22.0"\n';
+  assert.equal(checkNoGraphicsOrShapingDeps(goodRenderToml, 'crates/ravz-render/Cargo.toml').length, 0);
+  assert.equal(checkNoGraphicsOrShapingDeps(badShapingToml, 'crates/ravz-render/Cargo.toml').length, 2);
 
   // Rule 2: Spike isolation (good vs violating)
   const goodProd = path.join(tmp, 'prod-good');

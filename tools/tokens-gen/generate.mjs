@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
 const DEFAULT_INPUT = path.join(ROOT, 'contracts/tokens/tokens.json');
 const DEFAULT_OUT_DIR = path.join(__dirname, 'generated');
+const RUST_RENDER_TOKENS_PATH = path.join(ROOT, 'crates/ravz-render/src/style/tokens_generated.rs');
 const GENERATOR_ID = 'tools/tokens-gen/generate.mjs@1.0.0';
 
 function toKebab(name) {
@@ -209,12 +210,49 @@ export function renderArtifacts(rawText) {
   }
   dart += '}\n';
 
+  // 6. Rust (pure integer Q26.6 fixed-point 1/64 px and &'static str — zero floats)
+  let rust =
+    headerComment('//') +
+    '/// Generated seed design token entry from `contracts/tokens/tokens.json` (`ADR R08`).\n' +
+    '#[derive(Clone, Copy, PartialEq, Eq, Debug)]\n' +
+    'pub enum RawTokenValue {\n' +
+    '    /// Exact Q26.6 fixed-point length (`px * 64`, zero floating-point representation).\n' +
+    '    FixedPx64(i32),\n' +
+    '    /// Canonical text value (hex/rgba color, font stack, or shadow token).\n' +
+    "    Text(&'static str),\n" +
+    '}\n\n' +
+    '/// Single resolved semantic token entry for a `(mode, semantic_key)` pair.\n' +
+    '#[derive(Clone, Copy, PartialEq, Eq, Debug)]\n' +
+    'pub struct GeneratedTokenEntry {\n' +
+    "    pub mode: &'static str,\n" +
+    "    pub key: &'static str,\n" +
+    "    pub category: &'static str,\n" +
+    '    pub value: RawTokenValue,\n' +
+    '}\n\n' +
+    'pub const TOKEN_CONTRACT_VERSION: u32 = 1;\n\n' +
+    `pub const SUPPORTED_TOKEN_MODES: &[&str] = &[${modes.map((m) => JSON.stringify(m)).join(', ')}];\n\n`;
+
+  const rustRows = [];
+  for (const mode of modes) {
+    for (const [key, entry] of Object.entries(resolvedByMode[mode])) {
+      const valExpr =
+        typeof entry.value === 'number'
+          ? `RawTokenValue::FixedPx64(${Math.round(entry.value * 64)})`
+          : `RawTokenValue::Text(${JSON.stringify(entry.value)})`;
+      rustRows.push(
+        `    GeneratedTokenEntry { mode: ${JSON.stringify(mode)}, key: ${JSON.stringify(key)}, category: ${JSON.stringify(entry.category)}, value: ${valExpr} },`,
+      );
+    }
+  }
+  rust += `pub const GENERATED_TOKENS: &[GeneratedTokenEntry] = &[\n${rustRows.join('\n')}\n];\n`;
+
   return {
     'tokens.css': css,
     'tokens.ts': ts,
     'RavzTokens.swift': swift,
     'RavzTokens.kt': kotlin,
     'ravz_tokens.dart': dart,
+    'ravz_tokens.rs': rust,
   };
 }
 
@@ -232,15 +270,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         drifted.push(file);
       }
     }
+    if (fs.existsSync(path.dirname(RUST_RENDER_TOKENS_PATH))) {
+      if (
+        !fs.existsSync(RUST_RENDER_TOKENS_PATH) ||
+        fs.readFileSync(RUST_RENDER_TOKENS_PATH, 'utf8') !== outputs['ravz_tokens.rs']
+      ) {
+        drifted.push('crates/ravz-render/src/style/tokens_generated.rs');
+      }
+    }
     if (drifted.length > 0) {
       console.error(`[tokens-gen] DRIFT DETECTED in: ${drifted.join(', ')}. Run node tools/tokens-gen/generate.mjs`);
       process.exit(1);
     }
-    console.log(`[tokens-gen] OK — 5 generated targets match contracts/tokens/tokens.json with 0 drift.`);
+    console.log(`[tokens-gen] OK — 6 generated targets match contracts/tokens/tokens.json with 0 drift.`);
   } else {
     for (const [file, content] of Object.entries(outputs)) {
       fs.writeFileSync(path.join(DEFAULT_OUT_DIR, file), content, 'utf8');
     }
-    console.log(`[tokens-gen] Generated 5 targets under tools/tokens-gen/generated/.`);
+    if (fs.existsSync(path.dirname(RUST_RENDER_TOKENS_PATH))) {
+      fs.writeFileSync(RUST_RENDER_TOKENS_PATH, outputs['ravz_tokens.rs'], 'utf8');
+    }
+    console.log(`[tokens-gen] Generated 6 targets under tools/tokens-gen/generated/ (+ ravz-render style tokens).`);
   }
 }

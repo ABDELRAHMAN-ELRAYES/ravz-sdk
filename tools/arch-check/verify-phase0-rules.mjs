@@ -71,6 +71,48 @@ export function checkPublicEntryImportsOnly(dir) {
   return violations;
 }
 
+const FORBIDDEN_GRAPHICS_SHAPING_CRATES = new Set([
+  'harfbuzz',
+  'rustybuzz',
+  'cosmic-text',
+  'parley',
+  'swash',
+  'skia-safe',
+  'tiny-skia',
+  'wgpu',
+  'vello',
+  'femtovg',
+  'web-sys',
+  'js-sys',
+  'wasm-bindgen',
+  'winit',
+  'unicode-bidi',
+  'unicode-linebreak',
+]);
+
+export function checkNoGraphicsOrShapingDeps(manifestText, label = 'Cargo.toml') {
+  const violations = [];
+  let inSection = false;
+  for (const line of manifestText.split('\n')) {
+    const trimmed = line.trim();
+    if (/^\[((dev-|build-)?dependencies|workspace\.dependencies)\]/.test(trimmed)) {
+      inSection = true;
+      continue;
+    }
+    if (/^\[/.test(trimmed)) {
+      inSection = false;
+      continue;
+    }
+    if (inSection && trimmed.length > 0 && !trimmed.startsWith('#')) {
+      const m = trimmed.match(/^([a-zA-Z0-9_-]+)\s*=/);
+      if (m && FORBIDDEN_GRAPHICS_SHAPING_CRATES.has(m[1])) {
+        violations.push(`Design-A / platform crate forbidden in ${label}: ${m[1]}`);
+      }
+    }
+  }
+  return violations;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const allowedConfig = JSON.parse(fs.readFileSync(path.join(__dirname, 'allowed-edges.json'), 'utf8'));
   const spikeViolations = checkNoSpikeImports([
@@ -82,13 +124,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // Parse workspace Cargo.toml dependency edges for crates/ and bindings/
   const actualEdges = {};
+  const graphicsViolations = [];
   for (const manifest of [
     'crates/ravz-doc/Cargo.toml',
     'crates/ravz-editor/Cargo.toml',
+    'crates/ravz-render/Cargo.toml',
     'bindings/ffi/Cargo.toml',
     'crates/ravz-conformance/Cargo.toml',
   ]) {
     const raw = fs.readFileSync(path.join(ROOT, manifest), 'utf8');
+    if (manifest.startsWith('crates/')) {
+      graphicsViolations.push(...checkNoGraphicsOrShapingDeps(raw, manifest));
+    }
     const nameMatch = raw.match(/^name\s*=\s*"([^"]+)"/m);
     if (!nameMatch) continue;
     const pkg = nameMatch[1];
@@ -112,7 +159,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   const edgeViolations = checkAllowedEdges(actualEdges, allowedConfig.allowedEdges);
-  const all = [...spikeViolations, ...entryViolations, ...edgeViolations];
+  const all = [...spikeViolations, ...entryViolations, ...edgeViolations, ...graphicsViolations];
   if (all.length > 0) {
     console.error('[verify-phase0-rules] FAILED:\n' + all.join('\n'));
     process.exit(1);
