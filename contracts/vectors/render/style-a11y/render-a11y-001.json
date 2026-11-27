@@ -1,0 +1,90 @@
+{
+  "id": "render-a11y-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Heading, checkbox todo, disclosure toggle, image, and divider populate complete WAI-ARIA/mobile accessibility semantics.",
+  "covers": [
+    "REN-006"
+  ],
+  "tags": [
+    "a11y",
+    "semantics"
+  ],
+  "input": {
+    "call": "semantics",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.heading",
+        "text": "Overview",
+        "props": {
+          "level": 2
+        }
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.todo_item",
+        "text": "Ship Phase 3",
+        "props": {
+          "checked": true
+        }
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.toggle",
+        "text": "More info",
+        "props": {
+          "collapsed_default": true
+        }
+      },
+      {
+        "id": 4,
+        "after": 3,
+        "kind": "core.image",
+        "props": {
+          "uri": "https://ravz.dev/logo.png",
+          "alt": "Ravz Logo"
+        }
+      },
+      {
+        "id": 5,
+        "after": 4,
+        "kind": "core.divider"
+      }
+    ]
+  },
+  "expected": {
+    "nodes": {
+      "1": {
+        "role": "heading",
+        "level": 2,
+        "editable": true,
+        "readOnly": false
+      },
+      "2": {
+        "role": "checkboxItem",
+        "checked": true,
+        "actions": [
+          "toggleCheckbox"
+        ]
+      },
+      "3": {
+        "role": "disclosure",
+        "expanded": false,
+        "actions": [
+          "expandCollapse"
+        ]
+      },
+      "4": {
+        "role": "image",
+        "name": "Ravz Logo"
+      },
+      "5": {
+        "role": "separator"
+      }
+    }
+  }
+}

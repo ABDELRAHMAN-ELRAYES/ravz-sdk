@@ -1,0 +1,91 @@
+{
+  "id": "render-tree-006",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Hostile javascript: link mark is classified unsafe with REN-015 diagnostic while https: link is classified safe.",
+  "covers": [
+    "REN-015",
+    "REN-012"
+  ],
+  "tags": [
+    "security",
+    "links"
+  ],
+  "citation": "ADR R12 & OWASP XSS Prevention (javascript: classified unsafe and rendered inert without inline.link style)",
+  "input": {
+    "call": "build",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "segments": [
+          {
+            "kind": "text",
+            "text": "Safe",
+            "marks": [
+              {
+                "kind": "link",
+                "href": "https://ravz.dev"
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "text": " "
+          },
+          {
+            "kind": "text",
+            "text": "Trap",
+            "marks": [
+              {
+                "kind": "link",
+                "href": "javascript:alert(1)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "nodeCount": 1,
+    "diagnosticCodes": [
+      "REN-015"
+    ],
+    "tree": {
+      "root": [
+        {
+          "id": 1,
+          "content": {
+            "kind": "rich",
+            "runs": [
+              {
+                "text": "Safe",
+                "styles": [
+                  "inline.link"
+                ],
+                "link": {
+                  "href": "https://ravz.dev",
+                  "safety": "safe"
+                }
+              },
+              {
+                "text": " ",
+                "styles": []
+              },
+              {
+                "text": "Trap",
+                "styles": [],
+                "link": {
+                  "href": "javascript:alert(1)",
+                  "safety": "unsafe"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "render-views-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "ViewRegistry rejects a ViewSpec whose block kind is not registered in the document schema (REN-016).",
+  "covers": [
+    "REN-016"
+  ],
+  "tags": [
+    "views",
+    "error"
+  ],
+  "rationale": "Registering a ViewSpec for a block kind absent from BlockRegistry violates REN-016.",
+  "input": {
+    "call": "views.registry",
+    "customViews": [
+      {
+        "kind": "ext.missing_from_schema",
+        "viewClass": "leaf",
+        "role": "block.divider",
+        "contentMapping": "none"
+      }
+    ],
+    "blocks": []
+  },
+  "expected_error": "REN-016"
+}

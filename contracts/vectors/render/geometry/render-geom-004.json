@@ -1,0 +1,34 @@
+{
+  "id": "render-geom-004",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Querying geometry for an unmaterialized or unmeasured block returns GEOMETRY_UNAVAILABLE.",
+  "covers": [
+    "GEOMETRY_UNAVAILABLE"
+  ],
+  "tags": [
+    "geometry",
+    "unavailable",
+    "error"
+  ],
+  "rationale": "Querying caret_rect for an unmeasured/unmaterialized block returns GEOMETRY_UNAVAILABLE without panicking.",
+  "input": {
+    "call": "geometry.fake",
+    "unavailableBlocks": [
+      1
+    ],
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Offscreen block"
+      }
+    ],
+    "caretQuery": {
+      "blockId": 1,
+      "offset": 0
+    }
+  },
+  "expected_error": "GEOMETRY_UNAVAILABLE"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "render-views-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Custom native island view emits untrusted property snapshot and preserves capability-independent RenderTree output.",
+  "covers": [
+    "REN-016",
+    "REN-012"
+  ],
+  "tags": [
+    "views",
+    "island",
+    "capabilities"
+  ],
+  "rationale": "Custom island registered for schema kind ext.diagram emits untrusted:true IslandDescriptor and identical RenderTree regardless of PlatformCapabilities.",
+  "input": {
+    "call": "views.registry",
+    "customSchemaBlocks": [
+      {
+        "type": "ext.diagram",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.diagram",
+        "viewClass": "island",
+        "role": "block.island_frame",
+        "contentMapping": "none",
+        "island": {
+          "fallbackText": "Diagram unsupported",
+          "labelProp": "title"
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "ext.diagram",
+        "props": {
+          "title": "Architecture",
+          "mermaid": "A-->B"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "capabilityIndependent": true,
+    "registeredCount": 15
+  }
+}

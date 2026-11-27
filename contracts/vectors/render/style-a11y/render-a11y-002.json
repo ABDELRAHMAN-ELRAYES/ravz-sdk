@@ -1,0 +1,46 @@
+{
+  "id": "render-a11y-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "ReadOnly mode marks nodes readOnly=true and non-editable while allowing transient toggle expansion overrides.",
+  "covers": [
+    "REN-006"
+  ],
+  "tags": [
+    "a11y",
+    "read-only",
+    "toggle"
+  ],
+  "citation": "ADR R05 Toggle Expansion & ReadOnly Semantics (transient ToggleExpansionMap overrides collapsed_default in ReadOnly mode)",
+  "input": {
+    "call": "semantics",
+    "editorMode": "readOnly",
+    "toggleStates": {
+      "1": true
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.toggle",
+        "text": "FAQ Item",
+        "props": {
+          "collapsed_default": true
+        }
+      }
+    ]
+  },
+  "expected": {
+    "nodes": {
+      "1": {
+        "role": "disclosure",
+        "editable": false,
+        "readOnly": true,
+        "expanded": true,
+        "actions": [
+          "expandCollapse"
+        ]
+      }
+    }
+  }
+}

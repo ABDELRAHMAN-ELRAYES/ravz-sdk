@@ -1,0 +1,48 @@
+{
+  "id": "render-tree-005",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Unknown inline atom and unknown mark annotations preserve text offsets and emit REN-009 diagnostics.",
+  "covers": [
+    "REN-009",
+    "REN-008"
+  ],
+  "tags": [
+    "unknown",
+    "inline-atom",
+    "marks"
+  ],
+  "rationale": "Unregistered inline atom kind and unknown mark annotations emit REN-009 diagnostics while preserving exact U+FFFC atom offsets.",
+  "input": {
+    "call": "build",
+    "unknownMarks": {
+      "1": [
+        "future.glow"
+      ]
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "segments": [
+          {
+            "kind": "text",
+            "text": "Formula: "
+          },
+          {
+            "kind": "unknownInline",
+            "inlineKind": "ext.katex"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "nodeCount": 1,
+    "diagnosticCodes": [
+      "REN-009",
+      "REN-009"
+    ]
+  }
+}

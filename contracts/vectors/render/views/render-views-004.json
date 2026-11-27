@@ -1,0 +1,39 @@
+{
+  "id": "render-views-004",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "ViewRegistry rejects an IslandSpec with empty fallback placeholder text (REN-016).",
+  "covers": [
+    "REN-016"
+  ],
+  "tags": [
+    "views",
+    "island",
+    "error"
+  ],
+  "rationale": "IslandSpec with empty fallback placeholder text violates mandatory fallback rule REN-016.",
+  "input": {
+    "call": "views.registry",
+    "customSchemaBlocks": [
+      {
+        "type": "ext.bad_island",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.bad_island",
+        "viewClass": "island",
+        "role": "block.island_frame",
+        "contentMapping": "none",
+        "island": {
+          "fallbackText": "   "
+        }
+      }
+    ],
+    "blocks": []
+  },
+  "expected_error": "REN-016"
+}

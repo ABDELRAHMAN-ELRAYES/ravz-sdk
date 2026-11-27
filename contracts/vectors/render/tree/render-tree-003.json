@@ -1,0 +1,83 @@
+{
+  "id": "render-tree-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Adjacent text segments with identical marks merge into one canonical run with sorted style roles.",
+  "covers": [
+    "REN-007",
+    "REN-008"
+  ],
+  "tags": [
+    "runs",
+    "canonical"
+  ],
+  "citation": "Phase 3 Render Contract §6.2 (canonical inline run merging, sorted styles, no empty runs)",
+  "input": {
+    "call": "build",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "segments": [
+          {
+            "kind": "text",
+            "text": "Hel",
+            "marks": [
+              "italic",
+              "bold"
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "lo",
+            "marks": [
+              "bold",
+              "italic"
+            ]
+          },
+          {
+            "kind": "hardBreak"
+          },
+          {
+            "kind": "mention",
+            "userId": "u42",
+            "label": "@sara"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "nodeCount": 1,
+    "tree": {
+      "root": [
+        {
+          "id": 1,
+          "content": {
+            "kind": "rich",
+            "runs": [
+              {
+                "text": "Hello",
+                "styles": [
+                  "inline.emphasis",
+                  "inline.strong"
+                ]
+              },
+              {
+                "text": "\n",
+                "styles": []
+              },
+              {
+                "text": "￼",
+                "styles": [
+                  "inline.mention"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

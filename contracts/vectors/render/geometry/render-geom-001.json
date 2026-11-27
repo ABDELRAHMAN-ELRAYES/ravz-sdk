@@ -1,0 +1,50 @@
+{
+  "id": "render-geom-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "FakeLayout soft-wrap boundary distinguishes upstream (end of line 0) from downstream (start of line 1) caret affinity.",
+  "covers": [
+    "REN-018",
+    "REN-010"
+  ],
+  "tags": [
+    "geometry",
+    "affinity",
+    "wrap"
+  ],
+  "rationale": "With columnsPerLine=5, colWidth=8px(512), lineHeight=20px(1280): offset 5 with upstream affinity sits at end of line 0 (x=2560, y=0), while downstream sits at start of line 1 (x=0, y=1280).",
+  "input": {
+    "call": "geometry.fake",
+    "columnsPerLine": 5,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "HelloWorld"
+      }
+    ],
+    "caretQuery": {
+      "blockId": 1,
+      "offset": 5,
+      "affinity": "downstream"
+    },
+    "selectionQuery": {
+      "anchorBlockId": 1,
+      "anchorOffset": 2,
+      "focusBlockId": 1,
+      "focusOffset": 8
+    }
+  },
+  "expected": {
+    "caretRect": {
+      "x64": 0,
+      "y64": 1280,
+      "width64": 64,
+      "height64": 1280
+    },
+    "roundTripOffset": 5,
+    "roundTripBlockId": 1,
+    "selectionRectCount": 2
+  }
+}
