@@ -1,15 +1,16 @@
 {
   "contractVersion": 1,
-  "description": "Allowed inward dependency edges across workspace crates (Phase 0 enforcement).",
+  "description": "Allowed inward dependency edges across workspace crates (Phase 0 & Phase 3 enforcement).",
   "allowedEdges": {
     "ravz-doc": [],
     "ravz-editor": ["ravz-doc"],
-    "ravz-ffi": ["ravz-doc", "ravz-editor"],
-    "ravz-conformance": ["ravz-doc", "ravz-editor"],
-    "ravz-architecture-tests": ["ravz-doc", "ravz-editor"],
-    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-conformance"],
-    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-conformance", "ravz-ffi"],
-    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-conformance", "ravz-ffi"]
+    "ravz-render": ["ravz-doc", "ravz-editor"],
+    "ravz-ffi": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-conformance": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-architecture-tests": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance"],
+    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance", "ravz-ffi"],
+    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance", "ravz-ffi"]
   },
   "unsafeAllowedCrates": [
     {

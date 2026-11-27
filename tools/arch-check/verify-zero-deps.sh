@@ -77,6 +77,18 @@ if [[ "$ED_DEPS" != "ravz-doc" ]]; then
     exit 1
 fi
 
+# 5b. Verify crates/ravz-render runtime dependencies contain ONLY ravz-doc and ravz-editor.
+REN_DEPS="$(awk '
+    /^\[dependencies\]/ { in_deps=1; next }
+    /^\[/ { in_deps=0; next }
+    in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
+' crates/ravz-render/Cargo.toml | sort)"
+EXPECTED_REN_DEPS=$'ravz-doc\nravz-editor'
+if [[ "$REN_DEPS" != "$EXPECTED_REN_DEPS" ]]; then
+    echo "ERROR: crates/ravz-render [dependencies] must contain exclusively ravz-doc and ravz-editor, found: '$REN_DEPS'" >&2
+    exit 1
+fi
+
 # 6. Verify packages/react-native & packages/react package.json have zero runtime dependencies.
 for pkg_json in packages/react-native/package.json packages/react/package.json; do
   if [[ -f "$pkg_json" ]]; then

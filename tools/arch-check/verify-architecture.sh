@@ -10,6 +10,7 @@ echo "[architecture] Verifying crate boundaries, safety attributes, and forbidde
 for crate_root in \
     "crates/ravz-doc/src/lib.rs" \
     "crates/ravz-editor/src/lib.rs" \
+    "crates/ravz-render/src/lib.rs" \
     "crates/ravz-conformance/src/lib.rs"
 do
     if ! grep -q '^#!\[forbid(unsafe_code)\]' "$crate_root"; then
@@ -40,8 +41,16 @@ if [[ "$ED_TREE" != "$EXPECTED_ED" ]]; then
     exit 1
 fi
 
-if echo "$DOC_TREE $ED_TREE" | grep -q 'ravz-conformance'; then
-    echo "ERROR: ravz-conformance must never be a runtime dependency of ravz-doc or ravz-editor." >&2
+REN_TREE="$(cargo tree -p ravz-render --edges normal --no-default-features --prefix none | sort -u)"
+EXPECTED_REN=$'ravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
+if [[ "$REN_TREE" != "$EXPECTED_REN" ]]; then
+    echo "ERROR: ravz-render normal dependencies must be exclusively ravz-doc and ravz-editor:" >&2
+    echo "$REN_TREE" >&2
+    exit 1
+fi
+
+if echo "$DOC_TREE $ED_TREE $REN_TREE" | grep -q 'ravz-conformance'; then
+    echo "ERROR: ravz-conformance must never be a runtime dependency of ravz-doc, ravz-editor, or ravz-render." >&2
     exit 1
 fi
 
@@ -50,9 +59,9 @@ if grep -q 'ravz-conformance' crates/ravz-doc/Cargo.toml crates/ravz-editor/Carg
     exit 1
 fi
 
-# 4. Enforce forbidden OS/time/IO/env/net imports in both core domain crates.
+# 4. Enforce forbidden OS/time/IO/env/net imports in core domain crates.
 FORBIDDEN_REGEX='std::(fs|net|env|process)|SystemTime|Instant'
-if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src
+if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src crates/ravz-render/src
 then
     echo "ERROR: Forbidden OS/time/IO/network/env symbol imported in core domain crates!" >&2
     exit 1
