@@ -10,25 +10,135 @@ function readJson(rel) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 }
 
-// 1. Validate all 4 Phase 0 meta-schemas use pinned Draft 2020-12 + $id + additionalProperties: false
+function walkJsonFiles(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkJsonFiles(full, out);
+    } else if (entry.name.endsWith('.json')) {
+      out.push(full);
+    }
+  }
+  return out.sort();
+}
+
+// Minimal Draft 2020-12 structural validator for contract schemas & positive/negative fixtures
+export function validateAgainstSchema(val, schema, rootSchema = schema, ctx = '$') {
+  if (schema.$ref) {
+    assert.ok(schema.$ref.startsWith('#/$defs/'), `${ctx}: unsupported $ref ${schema.$ref}`);
+    const defName = schema.$ref.slice('#/$defs/'.length);
+    const target = rootSchema.$defs && rootSchema.$defs[defName];
+    assert.ok(target, `${ctx}: missing $defs.${defName}`);
+    return validateAgainstSchema(val, target, rootSchema, ctx);
+  }
+
+  if (schema.type !== undefined) {
+    const allowedTypes = Array.isArray(schema.type) ? schema.type : [schema.type];
+    const actualType =
+      val === null
+        ? 'null'
+        : Array.isArray(val)
+          ? 'array'
+          : Number.isInteger(val)
+            ? 'integer'
+            : typeof val;
+    const matched = allowedTypes.some((t) => t === actualType || (t === 'number' && actualType === 'integer'));
+    assert.ok(matched, `${ctx}: expected type ${allowedTypes.join('|')}, got ${actualType}`);
+  }
+
+  if (schema.const !== undefined) {
+    assert.equal(val, schema.const, `${ctx}: expected const ${schema.const}`);
+  }
+  if (schema.enum !== undefined) {
+    assert.ok(schema.enum.includes(val), `${ctx}: value ${JSON.stringify(val)} not in enum`);
+  }
+
+  if (typeof val === 'string') {
+    if (schema.minLength !== undefined) assert.ok(val.length >= schema.minLength, `${ctx}: string below minLength`);
+    if (schema.maxLength !== undefined) assert.ok(val.length <= schema.maxLength, `${ctx}: string above maxLength`);
+    if (schema.pattern !== undefined) assert.ok(new RegExp(schema.pattern).test(val), `${ctx}: pattern mismatch`);
+  }
+
+  if (typeof val === 'number') {
+    if (schema.minimum !== undefined) assert.ok(val >= schema.minimum, `${ctx}: number below minimum`);
+  }
+
+  if (Array.isArray(val)) {
+    if (schema.minItems !== undefined) assert.ok(val.length >= schema.minItems, `${ctx}: array below minItems`);
+    if (schema.items) {
+      for (let i = 0; i < val.length; i++) {
+        validateAgainstSchema(val[i], schema.items, rootSchema, `${ctx}[${i}]`);
+      }
+    }
+  } else if (val && typeof val === 'object') {
+    if (Array.isArray(schema.required)) {
+      for (const reqKey of schema.required) {
+        assert.ok(Object.prototype.hasOwnProperty.call(val, reqKey), `${ctx}: missing required '${reqKey}'`);
+      }
+    }
+    if (schema.additionalProperties === false && schema.properties) {
+      for (const k of Object.keys(val)) {
+        assert.ok(Object.prototype.hasOwnProperty.call(schema.properties, k), `${ctx}: additional property '${k}' forbidden`);
+      }
+    }
+    if (schema.properties) {
+      for (const [k, propSchema] of Object.entries(schema.properties)) {
+        if (Object.prototype.hasOwnProperty.call(val, k)) {
+          validateAgainstSchema(val[k], propSchema, rootSchema, `${ctx}.${k}`);
+        }
+      }
+    }
+  }
+}
+
+function assertStrictObjectProperties(node, ctx) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) assertStrictObjectProperties(node[i], `${ctx}[${i}]`);
+    return;
+  }
+  if (node.type === 'object' && node.properties !== undefined && node.additionalProperties !== false) {
+    throw new Error(`${ctx}: object schema with properties must set additionalProperties: false`);
+  }
+  for (const [k, v] of Object.entries(node)) {
+    if (k !== 'const' && k !== 'enum') assertStrictObjectProperties(v, `${ctx}.${k}`);
+  }
+}
+
+// 1. Validate all Phase 0 meta-schemas and Phase 3 render schemas use pinned Draft 2020-12 + $id + additionalProperties: false
 const META_SCHEMAS = [
   'contracts/schemas/v1/vector.schema.json',
   'contracts/schemas/v1/error-codes.schema.json',
   'contracts/schemas/v1/tokens.schema.json',
   'contracts/schemas/v1/contract-manifest.schema.json',
 ];
-for (const rel of META_SCHEMAS) {
+const RENDER_SCHEMAS = [
+  'contracts/schemas/v1/render/style-roles.schema.json',
+  'contracts/schemas/v1/render/a11y-semantics.schema.json',
+  'contracts/schemas/v1/render/render-tree.schema.json',
+  'contracts/schemas/v1/render/patch.schema.json',
+  'contracts/schemas/v1/render/update.schema.json',
+  'contracts/schemas/v1/render/decoration.schema.json',
+  'contracts/schemas/v1/render/selection-view.schema.json',
+  'contracts/schemas/v1/render/geometry.schema.json',
+  'contracts/schemas/v1/render/projection.schema.json',
+];
+
+const loadedSchemas = new Map();
+for (const rel of [...META_SCHEMAS, ...RENDER_SCHEMAS]) {
   const s = readJson(rel);
   assert.equal(s.$schema, 'https://json-schema.org/draft/2020-12/schema', `${rel}: pinned draft`);
   assert.ok(typeof s.$id === 'string' && s.$id.startsWith('https://ravz-sdk.dev/'), `${rel}: $id`);
   assert.equal(s.additionalProperties, false, `${rel}: additionalProperties: false`);
   assert.ok(typeof s.description === 'string' && s.description.length > 0, `${rel}: description`);
+  assertStrictObjectProperties(s, rel);
+  loadedSchemas.set(rel, s);
 }
 
 // 2. Validate contracts/manifest.json and referenced paths
 const manifest = readJson('contracts/manifest.json');
-assert.equal(manifest.contractVersion, 1);
-assert.equal(manifest.schemaDialect, 'https://json-schema.org/draft/2020-12/schema');
+validateAgainstSchema(manifest, loadedSchemas.get('contracts/schemas/v1/contract-manifest.schema.json'), undefined, 'manifest');
 for (const item of manifest.contracts) {
   assert.ok(fs.existsSync(path.join(ROOT, item.path)), `missing contract path ${item.path}`);
   assert.ok(fs.existsSync(path.join(ROOT, item.schema)), `missing schema path ${item.schema}`);
@@ -55,18 +165,187 @@ for (const entry of errorReg.errors) {
     assert.ok(codeSet.has(entry.replaced_by), `orphaned replaced_by '${entry.replaced_by}' on ${entry.code}`);
   }
 }
-for (const seed of ['INTERNAL_PANIC', 'INVALID_ARGUMENT', 'DISPOSED', 'LIMIT_EXCEEDED', 'UNSUPPORTED_VERSION']) {
-  assert.ok(codeSet.has(seed), `missing Phase 0 seed code: ${seed}`);
+for (const seed of [
+  'INTERNAL_PANIC',
+  'INVALID_ARGUMENT',
+  'DISPOSED',
+  'LIMIT_EXCEEDED',
+  'UNSUPPORTED_VERSION',
+  'RESYNC_REQUIRED',
+  'PATCH_INVALID',
+  'STALE_GEOMETRY',
+  'GEOMETRY_UNAVAILABLE',
+  'INTERNAL_RENDER_INVARIANT',
+]) {
+  assert.ok(codeSet.has(seed), `missing required runtime code: ${seed}`);
+}
+for (let n = 1; n <= 28; n++) {
+  const ren = `REN-${String(n).padStart(3, '0')}`;
+  assert.ok(codeSet.has(ren), `missing render invariant code: ${ren}`);
 }
 
-// 4. Validate skeleton vectors against vector schema rules & error registry
+// 4. Validate contracts/style/roles.json and contracts/a11y/semantics.json + positive/negative schema checks
+function collectTokenPaths(obj, prefix = '', out = new Set()) {
+  for (const [k, v] of Object.entries(obj)) {
+    const next = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      if ('value' in v && 'type' in v) out.add(next);
+      else collectTokenPaths(v, next, out);
+    }
+  }
+  return out;
+}
+const tokensDoc = readJson('contracts/tokens/tokens.json');
+const validTokenRefs = new Set([
+  ...collectTokenPaths(tokensDoc.primitive, 'primitive'),
+  ...collectTokenPaths(tokensDoc.semantic.light, 'semantic'),
+]);
+
+const styleRolesSchema = loadedSchemas.get('contracts/schemas/v1/render/style-roles.schema.json');
+const styleRolesDoc = readJson('contracts/style/roles.json');
+validateAgainstSchema(styleRolesDoc, styleRolesSchema, styleRolesSchema, 'roles.json');
+const seenRoleIds = new Set();
+for (const r of styleRolesDoc.roles) {
+  assert.ok(!seenRoleIds.has(r.id), `duplicate style role ${r.id}`);
+  seenRoleIds.add(r.id);
+  for (const ref of r.tokenRefs) {
+    assert.ok(validTokenRefs.has(ref), `style role ${r.id} references unknown token '${ref}'`);
+  }
+}
+assert.throws(
+  () => validateAgainstSchema({ contractVersion: 1, roles: [{ id: 'BadId', category: 'block', description: 'x', tokenRefs: ['a'] }] }, styleRolesSchema),
+  /pattern mismatch/,
+);
+
+const a11ySchema = loadedSchemas.get('contracts/schemas/v1/render/a11y-semantics.schema.json');
+const a11yDoc = readJson('contracts/a11y/semantics.json');
+validateAgainstSchema(a11yDoc, a11ySchema, a11ySchema, 'semantics.json');
+assert.throws(
+  () => validateAgainstSchema({ contractVersion: 1, mappingDate: '2026-11-27', roles: [{ id: 'paragraph', description: 'p', aria: 'p', ios: 't', android: 'v' }] }, a11ySchema),
+  /missing required 'flutter'/,
+);
+
+// Positive & negative validation for the remaining 7 render schemas
+const treeSchema = loadedSchemas.get('contracts/schemas/v1/render/render-tree.schema.json');
+const validTreeFixture = {
+  epoch: 1,
+  context: {
+    themeMode: 'high-contrast',
+    tokenContractVersion: 1,
+    editorMode: 'editable',
+    editable: true,
+    offsetUnit: 'utf16',
+    viewRegistryFingerprint: '0'.repeat(64),
+    composition: null,
+  },
+  root: [
+    {
+      id: 1,
+      kind: 'core.paragraph',
+      class: 'text',
+      role: 'block.paragraph',
+      childrenLayout: 'stack',
+      nestingDepth: 1,
+      editable: true,
+      attrs: {},
+      content: { kind: 'rich', runs: [] },
+      marker: null,
+      table: null,
+      tableGrid: null,
+      island: null,
+      placeholder: null,
+      semantics: { role: 'paragraph' },
+      children: [],
+    },
+  ],
+};
+validateAgainstSchema(validTreeFixture, treeSchema, treeSchema, 'posRenderTree');
+assert.throws(
+  () => validateAgainstSchema({ ...validTreeFixture, context: { ...validTreeFixture.context, offsetUnit: 'bytes' } }, treeSchema, treeSchema),
+  /not in enum/,
+);
+
+const patchSchema = loadedSchemas.get('contracts/schemas/v1/render/patch.schema.json');
+validateAgainstSchema({ op: 'text.edit', blockId: 1, offset: 0, deletedLen: 0, unit: 'utf16', insertedRuns: [] }, patchSchema, patchSchema, 'posPatch');
+assert.throws(() => validateAgainstSchema({ op: 'dom.mutate', blockId: 1 }, patchSchema, patchSchema), /not in enum/);
+
+const updateSchema = loadedSchemas.get('contracts/schemas/v1/render/update.schema.json');
+const validUpdateFixture = {
+  fromEpoch: 1,
+  toEpoch: 2,
+  offsetUnit: 'utf16',
+  mode: 'incremental',
+  contentOps: [],
+  decorationOps: [],
+  selection: { kind: 'none' },
+  signals: { themeChanged: null, editorModeChanged: null, compositionChanged: false, diagnosticsCount: 0 },
+};
+validateAgainstSchema(validUpdateFixture, updateSchema, updateSchema, 'posUpdate');
+assert.throws(() => validateAgainstSchema({ ...validUpdateFixture, unexpected: true }, updateSchema, updateSchema), /additional property/);
+
+const decSchema = loadedSchemas.get('contracts/schemas/v1/render/decoration.schema.json');
+const validDecFixture = {
+  id: 1,
+  source: 'search',
+  role: 'decoration.search_match',
+  priority: 10,
+  unit: 'utf16',
+  target: { kind: 'inline', blockId: 1, start: 0, end: 5 },
+  a11yPolicy: { mode: 'hidden' },
+};
+validateAgainstSchema(validDecFixture, decSchema, decSchema, 'posDecoration');
+assert.throws(() => validateAgainstSchema({ ...validDecFixture, role: 'inline.strong' }, decSchema, decSchema), /pattern mismatch/);
+
+const selSchema = loadedSchemas.get('contracts/schemas/v1/render/selection-view.schema.json');
+validateAgainstSchema({ kind: 'caret', blockId: 1, offset: 0, affinity: 'downstream', unit: 'utf16' }, selSchema, selSchema, 'posSelection');
+assert.throws(() => validateAgainstSchema({ kind: 'caret', blockId: 1, offset: -1, affinity: 'downstream' }, selSchema, selSchema), /below minimum/);
+
+const geomSchema = loadedSchemas.get('contracts/schemas/v1/render/geometry.schema.json');
+validateAgainstSchema({ epoch: 1, kind: 'logicalRect', x64: 0, y64: 64, width64: 640, height64: 1280 }, geomSchema, geomSchema, 'posGeometry');
+assert.throws(
+  () => validateAgainstSchema({ epoch: 1, kind: 'logicalRect', x64: 1.25, y64: 0, width64: 64, height64: 64 }, geomSchema, geomSchema),
+  /expected type integer, got number/,
+);
+
+const projSchema = loadedSchemas.get('contracts/schemas/v1/render/projection.schema.json');
+const validProjFixture = {
+  epoch: 1,
+  offsetUnit: 'utf16',
+  themeMode: 'light',
+  editable: true,
+  selection: { kind: 'none' },
+  composition: null,
+  blocks: [
+    {
+      id: 1,
+      parentId: null,
+      kind: 'core.paragraph',
+      class: 'text',
+      role: 'block.paragraph',
+      nestingDepth: 1,
+      editable: true,
+      attrs: {},
+      marker: null,
+      table: null,
+      semantics: { role: 'paragraph' },
+      text: 'Hello',
+      textLen: 5,
+      styleSpans: [],
+      decorationSpans: [],
+      widgets: [],
+      island: null,
+      placeholder: null,
+    },
+  ],
+};
+validateAgainstSchema(validProjFixture, projSchema, projSchema, 'posProjection');
+assert.throws(() => validateAgainstSchema({ ...validProjFixture, themeMode: 'sepia' }, projSchema, projSchema), /not in enum/);
+
+// 5. Validate skeleton & render vectors against vector.schema.json rules & error registry
+const vectorSchema = loadedSchemas.get('contracts/schemas/v1/vector.schema.json');
+
 export function validateVectorObject(vec, registrySet) {
-  assert.ok(typeof vec.id === 'string' && /^[a-z]+-[a-z0-9-]+-[0-9]{3}$/.test(vec.id), `invalid id ${vec.id}`);
-  assert.equal(typeof vec.contract_version, 'number');
-  assert.ok(['skeleton', 'doc', 'editor', 'render', 'ffi', 'extensions'].includes(vec.area), `invalid area ${vec.area}`);
-  assert.ok(typeof vec.description === 'string' && vec.description.length > 0, 'missing description');
-  assert.ok(Array.isArray(vec.covers), 'covers must be array');
-  assert.ok(vec.input && typeof vec.input === 'object', 'input must be object');
+  validateAgainstSchema(vec, vectorSchema, vectorSchema, vec.id || 'vector');
   const hasExpected = vec.expected !== undefined;
   const hasErr = vec.expected_error !== undefined;
   assert.ok(hasExpected !== hasErr, `${vec.id}: exactly one of expected or expected_error required`);
@@ -78,27 +357,41 @@ export function validateVectorObject(vec, registrySet) {
   }
 }
 
-// Negative fixture proof: malformed vector & unregistered error code MUST fail
+// Negative fixture proof: malformed vector, unexpected key, & unregistered error code MUST fail
 assert.throws(
   () => validateVectorObject({ id: 'BAD', contract_version: 1, area: 'skeleton', description: 'x', covers: [], input: {}, expected: {} }, codeSet),
-  /invalid id/,
+  /pattern mismatch/,
 );
 assert.throws(
   () => validateVectorObject({ id: 'skeleton-neg-001', contract_version: 1, area: 'skeleton', description: 'x', covers: [], input: {}, expected_error: 'UNREGISTERED_CODE' }, codeSet),
   /unregistered expected_error/,
 );
+assert.throws(
+  () => validateVectorObject({ id: 'render-neg-001', contract_version: 1, area: 'render', description: 'x', covers: [], input: {}, expected: {}, extra: 1 }, codeSet),
+  /additional property/,
+);
 
-const skelDir = path.join(ROOT, 'contracts/vectors/skeleton');
-if (fs.existsSync(skelDir)) {
-  const files = fs.readdirSync(skelDir).filter((f) => f.endsWith('.json')).sort();
-  const seenIds = new Set();
-  for (const f of files) {
-    const vec = readJson(path.join('contracts/vectors/skeleton', f));
-    validateVectorObject(vec, codeSet);
-    assert.ok(!seenIds.has(vec.id), `duplicate vector id ${vec.id}`);
-    seenIds.add(vec.id);
-  }
-  console.log(`[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${codeSet.size} error codes, manifest, and ${files.length} skeleton vectors validated (negative tests passed).`);
-} else {
-  console.log(`[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${codeSet.size} error codes, and manifest validated.`);
+const seenIds = new Set();
+let skelCount = 0;
+let renderVecCount = 0;
+
+for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/skeleton'))) {
+  const vec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  validateVectorObject(vec, codeSet);
+  assert.ok(!seenIds.has(vec.id), `duplicate vector id ${vec.id}`);
+  seenIds.add(vec.id);
+  skelCount++;
 }
+
+for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/render'))) {
+  const vec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  validateVectorObject(vec, codeSet);
+  assert.equal(vec.area, 'render', `${file}: area must be render`);
+  assert.ok(!seenIds.has(vec.id), `duplicate vector id ${vec.id}`);
+  seenIds.add(vec.id);
+  renderVecCount++;
+}
+
+console.log(
+  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, and ${renderVecCount} render vectors validated.`,
+);
