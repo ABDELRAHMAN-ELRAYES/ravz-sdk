@@ -2,7 +2,7 @@ mod pillar1_suites;
 mod pillar2_suites;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use ravz_doc::{
     parse_json_bounded, BlockId, CodecLimits, JsonValue, ParentId, PropertyMap, PropertyValue,
@@ -15,7 +15,8 @@ use pillar1_suites::{
 use pillar2_suites::{
     run_editor_tx_vector_file, run_extensions_vector_file, run_ime_composition_vector_file,
 };
-/// Summary of executed conformance vectors across all Pillar 1 & Pillar 2 suites.
+
+/// Summary of executed conformance vectors across Pillar 1, Pillar 2, and Phase 3 Render suites.
 #[derive(Clone, PartialEq, Eq, Default, Debug)]
 pub struct ConformanceReport {
     pub rich_text_vectors: usize,
@@ -25,6 +26,7 @@ pub struct ConformanceReport {
     pub editor_transaction_vectors: usize,
     pub ime_composition_vectors: usize,
     pub extension_vectors: usize,
+    pub render_vectors: usize,
 }
 
 impl ConformanceReport {
@@ -37,10 +39,11 @@ impl ConformanceReport {
             + self.editor_transaction_vectors
             + self.ime_composition_vectors
             + self.extension_vectors
+            + self.render_vectors
     }
 }
 
-/// Runs all Pillar 1 & Pillar 2 JSON conformance vector files under `vectors_root`.
+/// Runs all Pillar 1, Pillar 2, and Phase 3 Render JSON conformance vector files under `vectors_root`.
 pub fn run_all_conformance_suites(vectors_root: &Path) -> ConformanceReport {
     let mut report = ConformanceReport::default();
 
@@ -69,10 +72,20 @@ pub fn run_all_conformance_suites(vectors_root: &Path) -> ConformanceReport {
         }
     }
 
+    #[cfg(feature = "render-target")]
+    {
+        let render_dir = vectors_root.join("render");
+        if render_dir.exists() {
+            for file in walk_sorted_json_files(&render_dir) {
+                report.render_vectors += crate::targets::render::run_render_vector_file(&file);
+            }
+        }
+    }
+
     report
 }
 
-fn sorted_json_files(dir: &Path) -> Vec<std::path::PathBuf> {
+fn sorted_json_files(dir: &Path) -> Vec<PathBuf> {
     let mut files = Vec::new();
     let entries = fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("failed to read vector directory {}: {e}", dir.display()));
@@ -86,28 +99,48 @@ fn sorted_json_files(dir: &Path) -> Vec<std::path::PathBuf> {
     files
 }
 
-pub(super) fn load_json(path: &Path) -> JsonValue {
+#[cfg(feature = "render-target")]
+fn walk_sorted_json_files(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(cur) = stack.pop() {
+        let entries = fs::read_dir(&cur)
+            .unwrap_or_else(|e| panic!("failed to read vector directory {}: {e}", cur.display()));
+        for entry in entries {
+            let path = entry.expect("dir entry").path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().and_then(|s| s.to_str()) == Some("json") {
+                out.push(path);
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+pub(crate) fn load_json(path: &Path) -> JsonValue {
     let raw = fs::read_to_string(path)
         .unwrap_or_else(|e| panic!("failed reading {}: {e}", path.display()));
     parse_json_bounded(&raw, &CodecLimits::default())
         .unwrap_or_else(|e| panic!("invalid JSON in {}: {e}", path.display()))
 }
 
-pub(super) fn parse_parent_field(val: Option<&JsonValue>) -> ParentId {
+pub(crate) fn parse_parent_field(val: Option<&JsonValue>) -> ParentId {
     match val {
         None | Some(JsonValue::Null) => ParentId::Root,
         Some(v) => ParentId::Block(parse_req_block_id(Some(v))),
     }
 }
 
-pub(super) fn parse_opt_block_id(val: Option<&JsonValue>) -> Option<BlockId> {
+pub(crate) fn parse_opt_block_id(val: Option<&JsonValue>) -> Option<BlockId> {
     match val {
         None | Some(JsonValue::Null) => None,
         Some(v) => Some(parse_req_block_id(Some(v))),
     }
 }
 
-pub(super) fn parse_req_block_id(val: Option<&JsonValue>) -> BlockId {
+pub(crate) fn parse_req_block_id(val: Option<&JsonValue>) -> BlockId {
     match val.expect("missing blockId") {
         JsonValue::Int(n) => BlockId::new(*n as u128).unwrap(),
         JsonValue::String(s) => BlockId::from_wire_str(s).unwrap(),
@@ -115,7 +148,7 @@ pub(super) fn parse_req_block_id(val: Option<&JsonValue>) -> BlockId {
     }
 }
 
-pub(super) fn json_to_prop_map(val: &JsonValue) -> PropertyMap {
+pub(crate) fn json_to_prop_map(val: &JsonValue) -> PropertyMap {
     let obj = val.as_object().expect("property map object");
     let mut map = PropertyMap::new();
     for (k, v) in obj {
@@ -124,7 +157,7 @@ pub(super) fn json_to_prop_map(val: &JsonValue) -> PropertyMap {
     map
 }
 
-pub(super) fn json_to_prop_val(val: &JsonValue) -> PropertyValue {
+pub(crate) fn json_to_prop_val(val: &JsonValue) -> PropertyValue {
     match val {
         JsonValue::Null => PropertyValue::Null,
         JsonValue::Bool(b) => PropertyValue::Bool(*b),

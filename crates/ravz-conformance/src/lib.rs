@@ -8,6 +8,7 @@ pub mod conformance;
 pub mod ids;
 pub mod oracles;
 pub mod prng;
+pub mod targets;
 
 pub use clock::MockClock;
 pub use conformance::{run_all_conformance_suites, ConformanceReport};

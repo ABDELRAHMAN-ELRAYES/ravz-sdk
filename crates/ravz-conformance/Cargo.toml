@@ -9,6 +9,13 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["render-target"]
+render-target = ["dep:ravz-render"]
+
 [dependencies]
 ravz-doc = { path = "../ravz-doc" }
 ravz-editor = { path = "../ravz-editor" }
+ravz-render = { path = "../ravz-render", features = [
+    "testing",
+], optional = true }

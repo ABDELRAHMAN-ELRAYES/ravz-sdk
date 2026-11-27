@@ -16,7 +16,7 @@ fn workspace_root() -> PathBuf {
 }
 
 #[test]
-fn executes_all_pillar_1_and_pillar_2_conformance_vectors() {
+fn executes_all_pillar_1_pillar_2_and_render_conformance_vectors() {
     let root = workspace_root();
     let vectors_dir = root.join("contracts/vectors");
     let report = run_all_conformance_suites(&vectors_dir);
@@ -28,14 +28,19 @@ fn executes_all_pillar_1_and_pillar_2_conformance_vectors() {
     assert!(report.editor_transaction_vectors >= 3);
     assert!(report.ime_composition_vectors >= 3);
     assert!(report.extension_vectors >= 6);
-    assert!(report.total() >= 47);
+    assert!(
+        report.render_vectors >= 45,
+        "expected >= 45 render conformance vectors, got {}",
+        report.render_vectors
+    );
+    assert!(report.total() >= 92);
 }
 
 #[test]
 fn validates_specifications_versions_and_sample_fixtures() {
     let root = workspace_root();
 
-    // 1. Verify contracts/versions.json matches CURRENT_DOCUMENT_SCHEMA_VERSION
+    // 1. Verify contracts/versions.json matches CURRENT_DOCUMENT_SCHEMA_VERSION & renderContractVersion
     let versions_raw =
         fs::read_to_string(root.join("contracts/versions.json")).expect("versions.json");
     let versions = parse_json_bounded(&versions_raw, &CodecLimits::default()).expect("valid json");
@@ -58,8 +63,14 @@ fn validates_specifications_versions_and_sample_fixtures() {
             .expect("editorContractVersion"),
         1
     );
+    assert_eq!(
+        obj.get("renderContractVersion")
+            .and_then(|v| v.as_i64())
+            .expect("renderContractVersion"),
+        1
+    );
 
-    // 2. Verify all JSON schema files parse cleanly as valid JSON
+    // 2. Verify all JSON schema & contract files parse cleanly as valid JSON
     for schema_rel in [
         "contracts/schemas/v1/document/document-envelope.schema.json",
         "contracts/schemas/v1/document/block.schema.json",
@@ -71,6 +82,17 @@ fn validates_specifications_versions_and_sample_fixtures() {
         "contracts/schemas/v1/editor/input-intents.schema.json",
         "contracts/schemas/v1/editor/changeset.schema.json",
         "contracts/schemas/v1/editor/extensions.schema.json",
+        "contracts/schemas/v1/render/style-roles.schema.json",
+        "contracts/schemas/v1/render/a11y-semantics.schema.json",
+        "contracts/schemas/v1/render/render-tree.schema.json",
+        "contracts/schemas/v1/render/patch.schema.json",
+        "contracts/schemas/v1/render/update.schema.json",
+        "contracts/schemas/v1/render/decoration.schema.json",
+        "contracts/schemas/v1/render/selection-view.schema.json",
+        "contracts/schemas/v1/render/geometry.schema.json",
+        "contracts/schemas/v1/render/projection.schema.json",
+        "contracts/style/roles.json",
+        "contracts/a11y/semantics.json",
         "contracts/errors/codes.json",
     ] {
         let content = fs::read_to_string(root.join(schema_rel)).expect(schema_rel);
