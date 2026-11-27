@@ -1,0 +1,66 @@
+{
+  "id": "render-limit-022",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Projecting 3 decorations on one block under maxDecorationsPerBlock=2 fails cleanly with REN-022.",
+  "covers": [
+    "REN-022"
+  ],
+  "tags": [
+    "limits",
+    "decorations",
+    "error"
+  ],
+  "rationale": "3 decorations on block 1 against maxDecorationsPerBlock=2 returns REN-022.",
+  "input": {
+    "call": "decorations.merge",
+    "limits": {
+      "maxDecorationsPerBlock": 2
+    },
+    "blockId": 1,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello world"
+      }
+    ],
+    "decorations": [
+      {
+        "id": 1,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 0,
+          "end": 1
+        }
+      },
+      {
+        "id": 2,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 1,
+          "end": 2
+        }
+      },
+      {
+        "id": 3,
+        "kind": "search:match",
+        "priority": 1,
+        "target": {
+          "kind": "inline",
+          "blockId": 1,
+          "start": 2,
+          "end": 3
+        }
+      }
+    ]
+  },
+  "expected_error": "REN-022"
+}

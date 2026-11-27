@@ -1,0 +1,41 @@
+{
+  "id": "render-update-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Block insert-then-delete within the same coalesced update cancels out and emits zero content ops.",
+  "covers": [
+    "REN-005",
+    "REN-014"
+  ],
+  "tags": [
+    "session",
+    "coalescing"
+  ],
+  "input": {
+    "call": "update",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Stable"
+      }
+    ],
+    "steps": [
+      {
+        "action": "insertAndDeleteSameTurn",
+        "targetBlockId": 1
+      }
+    ]
+  },
+  "expected": {
+    "updates": [
+      {
+        "fromEpoch": 1,
+        "toEpoch": 2,
+        "mode": "incremental",
+        "contentOps": []
+      }
+    ]
+  }
+}

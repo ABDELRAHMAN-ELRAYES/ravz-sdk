@@ -15,8 +15,26 @@
       "version": 1
     },
     {
+      "name": "style-roles",
+      "path": "contracts/style/roles.json",
+      "schema": "contracts/schemas/v1/render/style-roles.schema.json",
+      "version": 1
+    },
+    {
+      "name": "a11y-semantics",
+      "path": "contracts/a11y/semantics.json",
+      "schema": "contracts/schemas/v1/render/a11y-semantics.schema.json",
+      "version": 1
+    },
+    {
       "name": "skeleton-vectors",
       "path": "contracts/vectors/skeleton",
+      "schema": "contracts/schemas/v1/vector.schema.json",
+      "version": 1
+    },
+    {
+      "name": "render-vectors",
+      "path": "contracts/vectors/render",
       "schema": "contracts/schemas/v1/vector.schema.json",
       "version": 1
     }

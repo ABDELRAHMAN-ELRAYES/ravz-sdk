@@ -1,0 +1,106 @@
+{
+  "id": "render-list-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Mixed adjacent list families (bullet, numbered, todo) partition into separate sibling sets and cycle nested marker styles.",
+  "covers": [
+    "REN-013",
+    "REN-006"
+  ],
+  "tags": [
+    "list",
+    "nested",
+    "mixed"
+  ],
+  "input": {
+    "call": "derive.list",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.numbered_list_item",
+        "text": "Level 1"
+      },
+      {
+        "id": 2,
+        "parent": 1,
+        "kind": "core.numbered_list_item",
+        "text": "Level 2 alpha"
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "kind": "core.numbered_list_item",
+        "text": "Level 3 roman"
+      },
+      {
+        "id": 4,
+        "after": 1,
+        "kind": "core.bullet_list_item",
+        "text": "Bullet sibling"
+      },
+      {
+        "id": 5,
+        "after": 4,
+        "kind": "core.todo_item",
+        "text": "Todo sibling",
+        "props": {
+          "checked": true
+        }
+      }
+    ]
+  },
+  "expected": {
+    "items": [
+      {
+        "id": 1,
+        "family": "numbered",
+        "style": "decimal",
+        "ordinal": 1,
+        "depth": 1,
+        "asciiMarker": "1.",
+        "posInSet": 1,
+        "setSize": 1
+      },
+      {
+        "id": 2,
+        "family": "numbered",
+        "style": "lowerAlpha",
+        "ordinal": 1,
+        "depth": 2,
+        "asciiMarker": "a.",
+        "posInSet": 1,
+        "setSize": 1
+      },
+      {
+        "id": 3,
+        "family": "numbered",
+        "style": "lowerRoman",
+        "ordinal": 1,
+        "depth": 3,
+        "asciiMarker": "i.",
+        "posInSet": 1,
+        "setSize": 1
+      },
+      {
+        "id": 4,
+        "family": "bullet",
+        "style": "disc",
+        "ordinal": 1,
+        "depth": 1,
+        "asciiMarker": "*",
+        "posInSet": 1,
+        "setSize": 1
+      },
+      {
+        "id": 5,
+        "family": "todo",
+        "style": "checkbox",
+        "ordinal": 1,
+        "depth": 1,
+        "posInSet": 1,
+        "setSize": 1
+      }
+    ]
+  }
+}

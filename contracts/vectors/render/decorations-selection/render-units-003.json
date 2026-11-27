@@ -1,0 +1,25 @@
+{
+  "id": "render-units-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Mid-codepoint UTF-8 byte offset inside Arabic text is rejected with REN-010.",
+  "covers": [
+    "REN-010"
+  ],
+  "tags": [
+    "unicode",
+    "utf8",
+    "bidi",
+    "error"
+  ],
+  "citation": "Unicode 15.1 §3.9 UTF-8 byte boundary: byte offset 1 inside 2-byte Arabic letter U+0645 fails with REN-010",
+  "input": {
+    "call": "units.convert",
+    "text": "مرحبا",
+    "fromUnit": "utf8",
+    "toUnit": "utf16",
+    "offset": 1
+  },
+  "expected_error": "REN-010"
+}

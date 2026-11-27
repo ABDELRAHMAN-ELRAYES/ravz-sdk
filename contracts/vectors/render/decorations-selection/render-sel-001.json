@@ -1,0 +1,69 @@
+{
+  "id": "render-sel-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Multi-block text range across paragraph, non-text divider, and trailing paragraph yields exact per-block fragments in UTF-16.",
+  "covers": [
+    "REN-017",
+    "REN-010"
+  ],
+  "tags": [
+    "selection",
+    "fragments",
+    "utf16"
+  ],
+  "input": {
+    "call": "selection.fragments",
+    "offsetUnit": "utf16",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hi 𝄞"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.divider"
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.paragraph",
+        "text": "End!"
+      }
+    ],
+    "selection": {
+      "kind": "range",
+      "anchorBlockId": 1,
+      "anchorOffset": 3,
+      "focusBlockId": 3,
+      "focusOffset": 2,
+      "direction": "forward"
+    }
+  },
+  "expected": {
+    "fragmentCount": 3,
+    "fragments": [
+      {
+        "blockId": 1,
+        "start": 3,
+        "end": 5,
+        "isNodeSelected": false
+      },
+      {
+        "blockId": 2,
+        "start": 0,
+        "end": 0,
+        "isNodeSelected": true
+      },
+      {
+        "blockId": 3,
+        "start": 0,
+        "end": 2,
+        "isNodeSelected": false
+      }
+    ]
+  }
+}

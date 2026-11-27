@@ -1,0 +1,33 @@
+{
+  "id": "render-geom-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Geometry query carrying a mismatched RenderEpoch is rejected with STALE_GEOMETRY.",
+  "covers": [
+    "REN-018",
+    "STALE_GEOMETRY"
+  ],
+  "tags": [
+    "geometry",
+    "epoch",
+    "error"
+  ],
+  "rationale": "Querying GeometryPort with queryEpoch=99 when tree epoch is 1 must fail with STALE_GEOMETRY (REN-018).",
+  "input": {
+    "call": "geometry.fake",
+    "queryEpoch": 99,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Epoch 1"
+      }
+    ],
+    "caretQuery": {
+      "blockId": 1,
+      "offset": 0
+    }
+  },
+  "expected_error": "STALE_GEOMETRY"
+}

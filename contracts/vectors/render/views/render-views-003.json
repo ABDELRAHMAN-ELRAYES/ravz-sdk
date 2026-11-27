@@ -1,0 +1,35 @@
+{
+  "id": "render-views-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "ViewRegistry rejects ContentMapping::RichText on a schema block with TextCapability::None (REN-016).",
+  "covers": [
+    "REN-016"
+  ],
+  "tags": [
+    "views",
+    "error"
+  ],
+  "rationale": "ViewSpec with ContentMapping::RichText on a TextCapability::None schema block violates REN-016.",
+  "input": {
+    "call": "views.registry",
+    "customSchemaBlocks": [
+      {
+        "type": "ext.void_leaf",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.void_leaf",
+        "viewClass": "text",
+        "role": "block.paragraph",
+        "contentMapping": "richText"
+      }
+    ],
+    "blocks": []
+  },
+  "expected_error": "REN-016"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "render-tree-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Nested built-in document builds in exact document pre-order with 1-to-1 block coverage and unique IDs.",
+  "covers": [
+    "REN-001",
+    "REN-002",
+    "REN-003",
+    "REN-006"
+  ],
+  "tags": [
+    "tree",
+    "preorder",
+    "builtins"
+  ],
+  "input": {
+    "call": "build",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.heading",
+        "text": "Title",
+        "props": {
+          "level": 1
+        }
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.toggle",
+        "text": "Details",
+        "props": {
+          "collapsed_default": false
+        }
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "kind": "core.paragraph",
+        "text": "Inside toggle 1"
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "after": 3,
+        "kind": "core.quote",
+        "text": "Inside toggle 2"
+      },
+      {
+        "id": 5,
+        "after": 2,
+        "kind": "core.divider"
+      }
+    ]
+  },
+  "expected": {
+    "nodeCount": 5,
+    "preorderIds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "diagnosticCodes": []
+  }
+}

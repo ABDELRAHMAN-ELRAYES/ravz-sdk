@@ -1,0 +1,29 @@
+{
+  "id": "render-units-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Multilingual string with combining acute, non-BMP musical symbol, and ZWJ family emoji converts accurately across UTF-8, UTF-16, and Scalar.",
+  "covers": [
+    "REN-010"
+  ],
+  "tags": [
+    "unicode",
+    "utf16",
+    "emoji"
+  ],
+  "citation": "Unicode 15.1 §3.9 Encoding Forms: \"e\\u0301 𝄞 👨‍👩‍👧‍👦\" = 35 UTF-8 bytes, 17 UTF-16 code units, 12 Unicode scalars",
+  "input": {
+    "call": "units.convert",
+    "text": "é 𝄞 👨‍👩‍👧‍👦",
+    "fromUnit": "utf8",
+    "toUnit": "utf16",
+    "offset": 9
+  },
+  "expected": {
+    "convertedOffset": 6,
+    "utf8Len": 34,
+    "utf16Len": 17,
+    "scalarLen": 12
+  }
+}

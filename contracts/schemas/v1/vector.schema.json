@@ -5,7 +5,14 @@
   "description": "Language-neutral conformance vector format executed identically across Rust, WASM, and native bindings.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "contract_version", "area", "description", "covers", "input"],
+  "required": [
+    "id",
+    "contract_version",
+    "area",
+    "description",
+    "covers",
+    "input"
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -19,7 +26,14 @@
     },
     "area": {
       "type": "string",
-      "enum": ["skeleton", "doc", "editor", "render", "ffi", "extensions"],
+      "enum": [
+        "skeleton",
+        "doc",
+        "editor",
+        "render",
+        "ffi",
+        "extensions"
+      ],
       "description": "Engine area exercised by this vector."
     },
     "description": {
@@ -29,7 +43,10 @@
     },
     "covers": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "Registered error or invariant codes covered by this vector."
     },
     "input": {
@@ -47,18 +64,38 @@
     },
     "requires": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "Capabilities the target must declare to execute this vector."
     },
     "tags": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "description": "Free classification labels (e.g. unicode, boundary, large)."
     },
     "provenance": {
       "type": "string",
-      "enum": ["oracle", "hand-derived", "spec"],
+      "enum": [
+        "oracle",
+        "hand-derived",
+        "spec"
+      ],
       "description": "Independent ground-truth provenance; implementation-output is forbidden."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required explanation when provenance is hand-derived."
+    },
+    "citation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required specification reference when provenance is spec."
     }
   }
 }

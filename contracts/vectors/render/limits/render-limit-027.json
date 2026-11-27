@@ -1,0 +1,50 @@
+{
+  "id": "render-limit-027",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Island untrusted property snapshot exceeding maxIslandPropBytes=16 fails cleanly with REN-027.",
+  "covers": [
+    "REN-027"
+  ],
+  "tags": [
+    "limits",
+    "island",
+    "error"
+  ],
+  "rationale": "Opaque custom island JSON snapshot exceeding maxIslandPropBytes=16 fails cleanly with REN-027.",
+  "input": {
+    "call": "build",
+    "limits": {
+      "maxIslandPropBytes": 16
+    },
+    "customSchemaBlocks": [
+      {
+        "type": "ext.heavy_island",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.heavy_island",
+        "viewClass": "island",
+        "role": "block.island_frame",
+        "contentMapping": "none",
+        "island": {
+          "fallbackText": "Heavy"
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "ext.heavy_island",
+        "props": {
+          "largePayload": "0123456789abcdef0123456789abcdef"
+        }
+      }
+    ]
+  },
+  "expected_error": "REN-027"
+}

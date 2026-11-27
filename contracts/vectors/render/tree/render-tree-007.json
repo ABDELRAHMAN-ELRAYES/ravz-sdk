@@ -1,0 +1,27 @@
+{
+  "id": "render-tree-007",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Cooperative cancellation hook aborts full tree build cleanly with SER-CANCELLED.",
+  "covers": [
+    "SER-CANCELLED"
+  ],
+  "tags": [
+    "cancellation",
+    "error"
+  ],
+  "rationale": "Cooperative CancellationHook returning true after 1 poll aborts build_full cleanly with SER-CANCELLED.",
+  "input": {
+    "call": "build",
+    "cancelAfterPolls": 0,
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Will cancel immediately"
+      }
+    ]
+  },
+  "expected_error": "SER-CANCELLED"
+}

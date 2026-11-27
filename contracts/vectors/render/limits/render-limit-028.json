@@ -1,0 +1,50 @@
+{
+  "id": "render-limit-028",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Materializing 3 selection fragments under maxFragments=2 fails cleanly with REN-028.",
+  "covers": [
+    "REN-028"
+  ],
+  "tags": [
+    "limits",
+    "selection",
+    "error"
+  ],
+  "rationale": "3-block range selection under maxFragments=2 exceeds materialized fragment ceiling and returns REN-028.",
+  "input": {
+    "call": "selection.fragments",
+    "limits": {
+      "maxFragments": 2
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "One"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.paragraph",
+        "text": "Two"
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.paragraph",
+        "text": "Three"
+      }
+    ],
+    "selection": {
+      "kind": "range",
+      "anchorBlockId": 1,
+      "anchorOffset": 0,
+      "focusBlockId": 3,
+      "focusOffset": 5,
+      "direction": "forward"
+    }
+  },
+  "expected_error": "REN-028"
+}

@@ -1,0 +1,67 @@
+{
+  "id": "render-project-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "ReferenceRenderer projects island fallback text when platform capabilities do not declare support for the island kind.",
+  "covers": [
+    "REN-009",
+    "REN-016"
+  ],
+  "tags": [
+    "projection",
+    "island",
+    "fallback"
+  ],
+  "rationale": "When capabilities.supportedIslands excludes ext.chart, ReferenceRenderer projects deterministic fallback text while keeping island metadata.",
+  "input": {
+    "call": "project",
+    "capabilities": {
+      "supportedIslands": []
+    },
+    "customSchemaBlocks": [
+      {
+        "type": "ext.chart",
+        "textCapability": "None",
+        "allowChildren": false
+      }
+    ],
+    "customViews": [
+      {
+        "kind": "ext.chart",
+        "viewClass": "island",
+        "role": "block.island_frame",
+        "contentMapping": "none",
+        "island": {
+          "fallbackText": "[Chart Fallback]"
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "ext.chart",
+        "props": {
+          "series": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "blocks": [
+      {
+        "id": 1,
+        "class": "island",
+        "island": {
+          "kind": "ext.chart",
+          "usedFallback": true,
+          "fallbackText": "[Chart Fallback]"
+        }
+      }
+    ]
+  }
+}

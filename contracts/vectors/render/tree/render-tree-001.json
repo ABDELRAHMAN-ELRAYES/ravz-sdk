@@ -1,0 +1,25 @@
+{
+  "id": "render-tree-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Empty document builds a valid render tree with zero root block nodes and zero diagnostics.",
+  "covers": [
+    "REN-001",
+    "REN-002",
+    "REN-003"
+  ],
+  "tags": [
+    "tree",
+    "empty"
+  ],
+  "input": {
+    "call": "build",
+    "blocks": []
+  },
+  "expected": {
+    "nodeCount": 0,
+    "preorderIds": [],
+    "diagnosticCodes": []
+  }
+}

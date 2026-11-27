@@ -1,0 +1,33 @@
+{
+  "id": "render-limit-026",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Block attribute string exceeding maxAttrBytes=8 fails cleanly with REN-026.",
+  "covers": [
+    "REN-026"
+  ],
+  "tags": [
+    "limits",
+    "attrs",
+    "error"
+  ],
+  "rationale": "Image alt attribute of 24 bytes exceeds maxAttrBytes=8 and returns REN-026.",
+  "input": {
+    "call": "build",
+    "limits": {
+      "maxAttrBytes": 8
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.image",
+        "props": {
+          "uri": "https://a.co",
+          "alt": "This alt text exceeds 8 bytes"
+        }
+      }
+    ]
+  },
+  "expected_error": "REN-026"
+}

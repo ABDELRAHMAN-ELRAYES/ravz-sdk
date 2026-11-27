@@ -1,0 +1,33 @@
+{
+  "id": "render-sel-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "SelectionView referencing a missing block ID returns REN-017.",
+  "covers": [
+    "REN-017"
+  ],
+  "tags": [
+    "selection",
+    "error"
+  ],
+  "rationale": "SelectionView referencing non-existent block 404 must fail with registered code REN-017.",
+  "input": {
+    "call": "selection.fragments",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Valid"
+      }
+    ],
+    "rawSelectionView": {
+      "kind": "range",
+      "anchorBlockId": 1,
+      "anchorOffset": 0,
+      "focusBlockId": 404,
+      "focusOffset": 0
+    }
+  },
+  "expected_error": "REN-017"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "render-update-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Retagging paragraph to numbered_list_item updates subsequent list sibling ordinals incrementally with full rebuild parity.",
+  "covers": [
+    "REN-005",
+    "REN-013"
+  ],
+  "tags": [
+    "session",
+    "list-ripple",
+    "retag"
+  ],
+  "input": {
+    "call": "update",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Will join list"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.numbered_list_item",
+        "text": "Was 1, becomes 2"
+      }
+    ],
+    "steps": [
+      {
+        "action": "changeBlockType",
+        "blockId": 1,
+        "targetKind": "core.numbered_list_item"
+      }
+    ]
+  },
+  "expected": {
+    "finalProjection": {
+      "blocks": [
+        {
+          "id": 1,
+          "kind": "core.numbered_list_item",
+          "marker": {
+            "ordinal": 1
+          }
+        },
+        {
+          "id": 2,
+          "kind": "core.numbered_list_item",
+          "marker": {
+            "ordinal": 2
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "render-tree-004",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Preserved unknown block kind renders as a deterministic non-editable placeholder with REN-009 diagnostic.",
+  "covers": [
+    "REN-009",
+    "REN-001",
+    "REN-002"
+  ],
+  "tags": [
+    "unknown",
+    "placeholder"
+  ],
+  "rationale": "Preserved unknown block kind renders as ViewClass::Placeholder with REN-009 diagnostic while keeping children in pre-order.",
+  "input": {
+    "call": "build",
+    "preserveUnknownBlocks": true,
+    "customSchemaBlocks": [
+      {
+        "type": "future_ext.timeline",
+        "textCapability": "RichText",
+        "allowChildren": true,
+        "writerOnly": true
+      }
+    ],
+    "blocks": [
+      {
+        "id": 10,
+        "kind": "future_ext.timeline",
+        "text": "Q4 Milestone"
+      },
+      {
+        "id": 11,
+        "parent": 10,
+        "kind": "core.paragraph",
+        "text": "Nested child survives"
+      }
+    ]
+  },
+  "expected": {
+    "nodeCount": 2,
+    "preorderIds": [
+      10,
+      11
+    ],
+    "diagnosticCodes": [
+      "REN-009"
+    ],
+    "tree": {
+      "root": [
+        {
+          "id": 10,
+          "kind": "future_ext.timeline",
+          "class": "placeholder",
+          "role": "block.placeholder",
+          "editable": false
+        }
+      ]
+    }
+  }
+}

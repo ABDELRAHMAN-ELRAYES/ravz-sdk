@@ -1,0 +1,33 @@
+{
+  "id": "render-epoch-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Applying an Update with a skipped epoch gap on ReferenceRenderer returns RESYNC_REQUIRED.",
+  "covers": [
+    "REN-014",
+    "RESYNC_REQUIRED"
+  ],
+  "tags": [
+    "epoch",
+    "gap",
+    "error"
+  ],
+  "rationale": "Skipping an intermediate update causes renderer epoch (1) to mismatch update fromEpoch (2), returning RESYNC_REQUIRED.",
+  "input": {
+    "call": "update",
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "Hello"
+      }
+    ],
+    "steps": [
+      {
+        "action": "rendererDesyncApplyNextUpdate"
+      }
+    ]
+  },
+  "expected_error": "RESYNC_REQUIRED"
+}

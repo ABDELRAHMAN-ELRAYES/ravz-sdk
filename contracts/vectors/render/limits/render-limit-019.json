@@ -1,0 +1,42 @@
+{
+  "id": "render-limit-019",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Building a 3-block document with maxNodes=2 fails cleanly with REN-019.",
+  "covers": [
+    "REN-019"
+  ],
+  "tags": [
+    "limits",
+    "security",
+    "error"
+  ],
+  "rationale": "3 blocks against maxNodes=2 exceeds node budget and returns REN-019.",
+  "input": {
+    "call": "build",
+    "limits": {
+      "maxNodes": 2
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.paragraph",
+        "text": "1"
+      },
+      {
+        "id": 2,
+        "after": 1,
+        "kind": "core.paragraph",
+        "text": "2"
+      },
+      {
+        "id": 3,
+        "after": 2,
+        "kind": "core.paragraph",
+        "text": "3"
+      }
+    ]
+  },
+  "expected_error": "REN-019"
+}

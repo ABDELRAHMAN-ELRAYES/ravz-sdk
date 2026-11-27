@@ -1,0 +1,42 @@
+{
+  "id": "render-limit-020",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Building a depth-3 nested tree with maxDepth=2 fails cleanly with REN-020.",
+  "covers": [
+    "REN-020"
+  ],
+  "tags": [
+    "limits",
+    "security",
+    "error"
+  ],
+  "rationale": "3 nested blocks (depth 3) against maxDepth=2 exceeds nesting budget and returns REN-020.",
+  "input": {
+    "call": "build",
+    "limits": {
+      "maxDepth": 2
+    },
+    "blocks": [
+      {
+        "id": 1,
+        "kind": "core.toggle",
+        "text": "D1"
+      },
+      {
+        "id": 2,
+        "parent": 1,
+        "kind": "core.toggle",
+        "text": "D2"
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "kind": "core.paragraph",
+        "text": "D3"
+      }
+    ]
+  },
+  "expected_error": "REN-020"
+}

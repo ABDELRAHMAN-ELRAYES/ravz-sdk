@@ -1,0 +1,28 @@
+{
+  "id": "render-update-004",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "oracle",
+  "description": "Seed=1 multi-step random editing session regression (in-place retag + backward delete) holds exact REN-005 parity.",
+  "covers": [
+    "REN-005",
+    "REN-004"
+  ],
+  "tags": [
+    "session",
+    "regression",
+    "fuzz"
+  ],
+  "input": {
+    "call": "update",
+    "offsetUnit": "utf8",
+    "seedSession": {
+      "seed": 1,
+      "steps": 12
+    }
+  },
+  "expected": {
+    "stepsExecuted": 12,
+    "parityVerified": true
+  }
+}

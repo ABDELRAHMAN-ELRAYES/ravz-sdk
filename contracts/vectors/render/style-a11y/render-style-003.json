@@ -1,0 +1,50 @@
+{
+  "id": "render-style-003",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "LinkPolicy classifies safe, unsafe, and unknown URI schemes deterministically and honors explicit allowlist additions.",
+  "covers": [
+    "REN-015"
+  ],
+  "tags": [
+    "security",
+    "links"
+  ],
+  "citation": "ADR R12 Link-Scheme Allowlist (https/mailto/relative=safe; javascript/data/vbscript/protocol-relative=unsafe; custom=unknown unless allowlisted)",
+  "input": {
+    "call": "style.resolve",
+    "linkPolicy": {
+      "allowedSchemes": [
+        "https",
+        "http",
+        "mailto",
+        "tel",
+        "obsidian"
+      ],
+      "allowRelative": true
+    },
+    "classifyUrls": [
+      "https://ravz.dev/docs",
+      "mailto:sec@ravz.dev",
+      "/docs/intro#top",
+      "obsidian://open?vault=notes",
+      "javascript:alert(1)",
+      "data:text/html,<script>1</script>",
+      "//evil.example/hijack",
+      "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    ]
+  },
+  "expected": {
+    "urlClassifications": {
+      "https://ravz.dev/docs": "safe",
+      "mailto:sec@ravz.dev": "safe",
+      "/docs/intro#top": "safe",
+      "obsidian://open?vault=notes": "safe",
+      "javascript:alert(1)": "unsafe",
+      "data:text/html,<script>1</script>": "unsafe",
+      "//evil.example/hijack": "unsafe",
+      "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi": "unknown"
+    }
+  }
+}

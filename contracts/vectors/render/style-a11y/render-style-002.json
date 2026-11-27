@@ -1,0 +1,27 @@
+{
+  "id": "render-style-002",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "hand-derived",
+  "description": "Unknown style role falls back deterministically to block.generic with REN-012 diagnostic.",
+  "covers": [
+    "REN-012"
+  ],
+  "tags": [
+    "style",
+    "fallback"
+  ],
+  "rationale": "Unknown style role key falls back deterministically to block.generic (16px*64=1024) and emits REN-012 warning diagnostic.",
+  "input": {
+    "call": "style.resolve",
+    "role": "block.nonexistent_custom",
+    "themeMode": "dark"
+  },
+  "expected": {
+    "resolvedRole": "block.generic",
+    "themeMode": "dark",
+    "usedFallback": true,
+    "fontSize64": 1024,
+    "diagnosticCode": "REN-012"
+  }
+}

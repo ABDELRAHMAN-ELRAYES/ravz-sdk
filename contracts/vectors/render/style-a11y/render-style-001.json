@@ -1,0 +1,30 @@
+{
+  "id": "render-style-001",
+  "contract_version": 1,
+  "area": "render",
+  "provenance": "spec",
+  "description": "Style role block.heading_1 resolves exact Q26.6 token dimensions and mode-specific foreground/background colors.",
+  "covers": [
+    "REN-012"
+  ],
+  "tags": [
+    "style",
+    "tokens",
+    "high-contrast"
+  ],
+  "citation": "contracts/tokens/tokens.json v1 (bodyFontSize=16px=1024 Q26.6, heading1=32px=2048 Q26.6 across light/dark/high-contrast)",
+  "input": {
+    "call": "style.resolve",
+    "role": "block.heading_1",
+    "themeMode": "high-contrast"
+  },
+  "expected": {
+    "requestedRole": "block.heading_1",
+    "resolvedRole": "block.heading_1",
+    "themeMode": "high-contrast",
+    "usedFallback": false,
+    "fontSize64": 2048,
+    "lineHeight64": 2560,
+    "diagnosticCode": null
+  }
+}
