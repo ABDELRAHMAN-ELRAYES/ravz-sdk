@@ -1,0 +1,571 @@
+{
+  "contractVersion": 1,
+  "readingOrder": "document-preorder",
+  "verifiedSources": [
+    {
+      "platform": "web",
+      "specification": "W3C WAI-ARIA 1.2 Recommendation (2023-06-06) & HTML-AAM 1.0",
+      "verifiedDate": "2026-11-27"
+    },
+    {
+      "platform": "ios",
+      "specification": "Apple UIAccessibility / UIAccessibilityTraits / UIAccessibilityContainerDataTable (iOS 18 SDK)",
+      "verifiedDate": "2026-11-27"
+    },
+    {
+      "platform": "android",
+      "specification": "Android AccessibilityNodeInfo / CollectionInfo / CollectionItemInfo (API 35)",
+      "verifiedDate": "2026-11-27"
+    },
+    {
+      "platform": "flutter",
+      "specification": "Flutter SemanticsProperties & SemanticsFlag (Flutter 3.24+)",
+      "verifiedDate": "2026-11-27"
+    }
+  ],
+  "inlineSemanticsNote": "Inline semantics are deliberately restricted to links (A11yRole::Link + destination classification) and inline code (style role inline.code). Typographic emphasis marks (bold, italic, underline, strikethrough, textColor, highlight) require no accessibility role override.",
+  "roles": [
+    {
+      "role": "document",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "disabled"
+      ],
+      "stateCarrier": "state.readOnly",
+      "informativeMappings": {
+        "web": "role=\"document\" or role=\"textbox\" aria-multiline=\"true\" + aria-readonly",
+        "ios": "UIAccessibilityTraitNone (editable UITextView container)",
+        "android": "android.widget.EditText / isEditable",
+        "flutter": "SemanticsProperties(multiline: true, readOnly: state.readOnly)"
+      }
+    },
+    {
+      "role": "paragraph",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "state.readOnly",
+      "informativeMappings": {
+        "web": "<p> (role=\"paragraph\")",
+        "ios": "UIAccessibilityTraitStaticText / editable text element",
+        "android": "AccessibilityNodeInfo className android.widget.TextView",
+        "flutter": "SemanticsProperties(textField: editable)"
+      }
+    },
+    {
+      "role": "heading",
+      "requiredFields": [
+        "level",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "level (1..=3)",
+      "informativeMappings": {
+        "web": "<h1>..<h3> or role=\"heading\" aria-level=\"1..3\"",
+        "ios": "UIAccessibilityTraitHeader",
+        "android": "AccessibilityNodeInfo.setHeading(true)",
+        "flutter": "SemanticsProperties(header: true)"
+      }
+    },
+    {
+      "role": "listItem",
+      "requiredFields": [
+        "posInSet",
+        "setSize",
+        "level",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "posInSet + setSize + marker descriptor",
+      "informativeMappings": {
+        "web": "role=\"listitem\" aria-posinset aria-setsize aria-level",
+        "ios": "UIAccessibilityTraitStaticText with list prefix descriptor",
+        "android": "CollectionItemInfo.obtain(posInSet - 1, 1, 0, 1, false)",
+        "flutter": "SemanticsProperties(label: marker + text)"
+      }
+    },
+    {
+      "role": "checkboxItem",
+      "requiredFields": [
+        "state.checked",
+        "posInSet",
+        "setSize",
+        "level",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "language",
+        "actions"
+      ],
+      "allowedStates": [
+        "checked",
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "state.checked (never checkbox glyph or strikethrough color alone)",
+      "informativeMappings": {
+        "web": "role=\"checkbox\" aria-checked=\"true|false\"",
+        "ios": "UIAccessibilityTraitButton + accessibilityValue (checked/unchecked)",
+        "android": "AccessibilityNodeInfo.setCheckable(true) + setChecked(state.checked)",
+        "flutter": "SemanticsProperties(checked: state.checked, onTap: toggleCheckbox)"
+      }
+    },
+    {
+      "role": "disclosure",
+      "requiredFields": [
+        "state.expanded",
+        "state.readOnly",
+        "direction",
+        "actions"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "expanded",
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "state.expanded (seeded from collapsed_default, overridden by session UI map)",
+      "informativeMappings": {
+        "web": "<details>/<summary> or button with aria-expanded=\"true|false\"",
+        "ios": "UIAccessibilityTraitButton + expanded state hint",
+        "android": "AccessibilityNodeInfo ACTION_EXPAND / ACTION_COLLAPSE",
+        "flutter": "SemanticsProperties(expanded: state.expanded, onTap: expandCollapse)"
+      }
+    },
+    {
+      "role": "blockquote",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=blockquote",
+      "informativeMappings": {
+        "web": "<blockquote> (role=\"blockquote\")",
+        "ios": "accessibilityContainerType = .semanticGroup",
+        "android": "AccessibilityNodeInfo roleDescription=\"Block quote\"",
+        "flutter": "SemanticsProperties(container: true)"
+      }
+    },
+    {
+      "role": "note",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=note + name (callout tone)",
+      "informativeMappings": {
+        "web": "role=\"note\" aria-label={tone}",
+        "ios": "accessibilityContainerType = .semanticGroup + accessibilityLabel",
+        "android": "AccessibilityNodeInfo roleDescription=\"Callout\"",
+        "flutter": "SemanticsProperties(container: true, label: name)"
+      }
+    },
+    {
+      "role": "codeBlock",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "description",
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=codeBlock + name (codeLanguage)",
+      "informativeMappings": {
+        "web": "<pre><code aria-label={codeLanguage}>",
+        "ios": "UIAccessibilityTraitStaticText + code language label",
+        "android": "AccessibilityNodeInfo roleDescription=\"Code block\"",
+        "flutter": "SemanticsProperties(label: name, textField: editable)"
+      }
+    },
+    {
+      "role": "separator",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=separator",
+      "informativeMappings": {
+        "web": "<hr> (role=\"separator\")",
+        "ios": "accessibilityLabel = \"Divider\"",
+        "android": "AccessibilityNodeInfo roleDescription=\"Separator\"",
+        "flutter": "SemanticsProperties(label: \"Divider\")"
+      }
+    },
+    {
+      "role": "image",
+      "requiredFields": [
+        "name",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "description",
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "name (altText; empty string denotes decorative image)",
+      "informativeMappings": {
+        "web": "<img alt={name}> / <figure><figcaption>{description}</figcaption></figure>",
+        "ios": "UIAccessibilityTraitImage + accessibilityLabel = name",
+        "android": "AccessibilityNodeInfo className android.widget.ImageView + contentDescription",
+        "flutter": "SemanticsProperties(image: true, label: name)"
+      }
+    },
+    {
+      "role": "attachment",
+      "requiredFields": [
+        "name",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "description",
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "name (fileName)",
+      "informativeMappings": {
+        "web": "role=\"group\" aria-label={fileName}",
+        "ios": "UIAccessibilityTraitButton + accessibilityLabel = fileName",
+        "android": "AccessibilityNodeInfo roleDescription=\"File attachment\"",
+        "flutter": "SemanticsProperties(button: true, label: name)"
+      }
+    },
+    {
+      "role": "bookmark",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "description",
+        "actions",
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "actions (activateLink present iff URL classification is safe)",
+      "informativeMappings": {
+        "web": "role=\"article\" containing safe <a> or inert text",
+        "ios": "UIAccessibilityTraitLink (when safe) + accessibilityLabel",
+        "android": "AccessibilityNodeInfo roleDescription=\"Bookmark\"",
+        "flutter": "SemanticsProperties(link: isSafe, label: name)"
+      }
+    },
+    {
+      "role": "table",
+      "requiredFields": [
+        "table",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "description",
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "table.{rowCount, colCount}",
+      "informativeMappings": {
+        "web": "role=\"table\" aria-rowcount aria-colcount",
+        "ios": "UIAccessibilityContainerDataTable",
+        "android": "CollectionInfo.obtain(rowCount, colCount, false)",
+        "flutter": "SemanticsProperties(container: true)"
+      }
+    },
+    {
+      "role": "row",
+      "requiredFields": [
+        "table",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "table.rowIndex",
+      "informativeMappings": {
+        "web": "role=\"row\" aria-rowindex={rowIndex + 1}",
+        "ios": "Row grouping inside UIAccessibilityContainerDataTable",
+        "android": "Row container node",
+        "flutter": "SemanticsProperties(container: true)"
+      }
+    },
+    {
+      "role": "cell",
+      "requiredFields": [
+        "table",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "table.{rowIndex, colIndex, rowSpan, colSpan}",
+      "informativeMappings": {
+        "web": "role=\"cell\" aria-colindex={colIndex + 1}",
+        "ios": "UIAccessibilityContainerDataTableCell",
+        "android": "CollectionItemInfo.obtain(rowIndex, rowSpan, colIndex, colSpan, false)",
+        "flutter": "SemanticsProperties(container: true)"
+      }
+    },
+    {
+      "role": "columnHeader",
+      "requiredFields": [
+        "table",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=columnHeader + table.{rowIndex, colIndex}",
+      "informativeMappings": {
+        "web": "role=\"columnheader\" scope=\"col\"",
+        "ios": "UIAccessibilityTraitHeader + UIAccessibilityContainerDataTableCell",
+        "android": "CollectionItemInfo.obtain(rowIndex, 1, colIndex, 1, true)",
+        "flutter": "SemanticsProperties(header: true)"
+      }
+    },
+    {
+      "role": "rowHeader",
+      "requiredFields": [
+        "table",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=rowHeader + table.{rowIndex, colIndex}",
+      "informativeMappings": {
+        "web": "role=\"rowheader\" scope=\"row\"",
+        "ios": "UIAccessibilityTraitHeader + UIAccessibilityContainerDataTableCell",
+        "android": "CollectionItemInfo.obtain(rowIndex, 1, colIndex, 1, true)",
+        "flutter": "SemanticsProperties(header: true)"
+      }
+    },
+    {
+      "role": "link",
+      "requiredFields": [
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "actions"
+      ],
+      "allowedStates": [
+        "disabled"
+      ],
+      "stateCarrier": "link.classification (safe => interactive link; unsafe/unknown => inert text)",
+      "informativeMappings": {
+        "web": "<a href> when safe; <span role=\"presentation\"> when unsafe/unknown",
+        "ios": "UIAccessibilityTraitLink when safe",
+        "android": "URLSpan / ClickableSpan when safe",
+        "flutter": "SemanticsProperties(link: true) when safe"
+      }
+    },
+    {
+      "role": "island",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "description",
+        "actions",
+        "level"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "name (island.accessibleLabel or fallback.placeholderText)",
+      "informativeMappings": {
+        "web": "role=\"region\" aria-label={name}",
+        "ios": "accessibilityElement = true, accessibilityLabel = name",
+        "android": "AccessibilityNodeInfo contentDescription = name",
+        "flutter": "SemanticsProperties(container: true, label: name)"
+      }
+    },
+    {
+      "role": "group",
+      "requiredFields": [
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "name",
+        "level",
+        "language"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=group",
+      "informativeMappings": {
+        "web": "role=\"group\"",
+        "ios": "accessibilityContainerType = .semanticGroup",
+        "android": "AccessibilityNodeInfo className android.view.ViewGroup",
+        "flutter": "SemanticsProperties(container: true)"
+      }
+    },
+    {
+      "role": "unsupported",
+      "requiredFields": [
+        "name",
+        "state.readOnly",
+        "direction"
+      ],
+      "optionalFields": [
+        "level",
+        "actions"
+      ],
+      "allowedStates": [
+        "readOnly",
+        "selected",
+        "disabled"
+      ],
+      "stateCarrier": "role=unsupported + state.readOnly=true + name",
+      "informativeMappings": {
+        "web": "role=\"group\" aria-readonly=\"true\" aria-label={name}",
+        "ios": "UIAccessibilityTraitNotEnabled + accessibilityLabel = name",
+        "android": "AccessibilityNodeInfo contentDescription = name, editable = false",
+        "flutter": "SemanticsProperties(readOnly: true, label: name)"
+      }
+    },
+    {
+      "role": "decorativeHidden",
+      "requiredFields": [
+        "direction"
+      ],
+      "optionalFields": [],
+      "allowedStates": [],
+      "stateCarrier": "role=decorativeHidden (excluded from accessibility tree)",
+      "informativeMappings": {
+        "web": "aria-hidden=\"true\" role=\"presentation\"",
+        "ios": "isAccessibilityElement = false",
+        "android": "IMPORTANT_FOR_ACCESSIBILITY_NO",
+        "flutter": "ExcludeSemantics"
+      }
+    }
+  ]
+}
