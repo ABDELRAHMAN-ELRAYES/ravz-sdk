@@ -1,0 +1,126 @@
+{
+  "recordedAt": "2026-11-28T08:49:33Z",
+  "status": "PROVISIONAL — Linux x86_64 host release baseline; mobile/browser layout unmeasured until Phases 6–8",
+  "environment": {
+    "platform": "linux-x64",
+    "os": "Arch Linux",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "rustcVersion": "rustc 1.100.0 (Arch Linux rust 1:1.100.0-1)",
+    "buildProfile": "release (opt-level=3, pure-std ravz-render)"
+  },
+  "scaleTable": {
+    "1000_blocks": {
+      "buildFullMs": 1.837,
+      "approxTreeKiB": 786.2,
+      "bytesPerBlock": 805,
+      "arcSharedRootNodes": 399,
+      "arcRebuiltRootNodes": 1,
+      "typingSamples": 200,
+      "typingP50Us": 4.55,
+      "typingP95Us": 5.18,
+      "typingP99Us": 7.15,
+      "typingPatchBytes": 472
+    },
+    "10000_blocks": {
+      "buildFullMs": 28.612,
+      "approxTreeKiB": 7868.4,
+      "bytesPerBlock": 805,
+      "arcSharedRootNodes": 3999,
+      "arcRebuiltRootNodes": 1,
+      "typingSamples": 200,
+      "typingP50Us": 4.5,
+      "typingP95Us": 4.95,
+      "typingP99Us": 8.28,
+      "typingPatchBytes": 474
+    },
+    "50000_blocks": {
+      "buildFullMs": 140.767,
+      "approxTreeKiB": 39376.2,
+      "bytesPerBlock": 806,
+      "arcSharedRootNodes": 19999,
+      "arcRebuiltRootNodes": 1,
+      "typingSamples": 200,
+      "typingP50Us": 4.53,
+      "typingP95Us": 5.59,
+      "typingP99Us": 18.47,
+      "typingPatchBytes": 476
+    },
+    "100000_blocks": {
+      "buildFullMs": 375.25,
+      "approxTreeKiB": 78761.0,
+      "bytesPerBlock": 806,
+      "arcSharedRootNodes": 39999,
+      "arcRebuiltRootNodes": 1,
+      "typingSamples": 200,
+      "typingP50Us": 4.24,
+      "typingP95Us": 4.82,
+      "typingP99Us": 10.19,
+      "typingPatchBytes": 476
+    }
+  },
+  "workloads": {
+    "typing_1char_100k_blocks": {
+      "samples": 200,
+      "p50_ms": 0.00424,
+      "p95_ms": 0.00482,
+      "p99_ms": 0.01019,
+      "patchBytes": 476,
+      "provisionalBudgetP95Ms": 2.0
+    },
+    "typing_1char_in_1MiB_block": {
+      "samples": 30,
+      "p50_ms": 5.13964,
+      "p95_ms": 5.74392,
+      "p99_ms": 5.97427,
+      "patchBytes": 467,
+      "provisionalBudgetP95Ms": 16.0
+    },
+    "list_head_insert_ripple_50": {
+      "samples": 50,
+      "p50_ms": 0.16596,
+      "p95_ms": 0.24047,
+      "p99_ms": 0.24603,
+      "patchBytes": 48006,
+      "provisionalBudgetP95Ms": 5.0
+    },
+    "selection_only_10k_doc": {
+      "samples": 100,
+      "p50_ms": 0.00041,
+      "p95_ms": 0.00059,
+      "p99_ms": 0.0011,
+      "patchBytes": 307,
+      "provisionalBudgetP95Ms": 0.5
+    },
+    "theme_only_10k_doc": {
+      "samples": 100,
+      "p50_ms": 0.00035,
+      "p95_ms": 0.00039,
+      "p99_ms": 0.00053,
+      "patchBytes": 267,
+      "provisionalBudgetP95Ms": 0.5
+    },
+    "mark_toggle_10k_doc": {
+      "samples": 100,
+      "p50_ms": 0.01505,
+      "p95_ms": 0.01889,
+      "p99_ms": 0.04255,
+      "patchBytes": 480,
+      "provisionalBudgetP95Ms": 2.0
+    },
+    "kind_transform_10k_doc": {
+      "samples": 100,
+      "p50_ms": 5.91733,
+      "p95_ms": 6.66653,
+      "p99_ms": 6.89483,
+      "patchBytes": 762,
+      "provisionalBudgetP95Ms": 16.0
+    },
+    "decorations_10k_project_and_merge": {
+      "samples": 20,
+      "p50_ms": 11.24415,
+      "p95_ms": 12.39507,
+      "p99_ms": 12.39507,
+      "provisionalBudgetP95Ms": 32.0
+    }
+  }
+}
