@@ -185,35 +185,51 @@ for (let n = 1; n <= 28; n++) {
 }
 
 // 4. Validate contracts/style/roles.json and contracts/a11y/semantics.json + positive/negative schema checks
-function collectTokenPaths(obj, prefix = '', out = new Set()) {
-  for (const [k, v] of Object.entries(obj)) {
-    const next = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      if ('value' in v && 'type' in v) out.add(next);
-      else collectTokenPaths(v, next, out);
-    }
-  }
-  return out;
-}
 const tokensDoc = readJson('contracts/tokens/tokens.json');
-const validTokenRefs = new Set([
-  ...collectTokenPaths(tokensDoc.primitive, 'primitive'),
-  ...collectTokenPaths(tokensDoc.semantic.light, 'semantic'),
-]);
+const validSemanticTokens = new Set(Object.keys(tokensDoc.semantics || {}));
 
 const styleRolesSchema = loadedSchemas.get('contracts/schemas/v1/render/style-roles.schema.json');
 const styleRolesDoc = readJson('contracts/style/roles.json');
 validateAgainstSchema(styleRolesDoc, styleRolesSchema, styleRolesSchema, 'roles.json');
-const seenRoleIds = new Set();
+const seenRoleKeys = new Set();
 for (const r of styleRolesDoc.roles) {
-  assert.ok(!seenRoleIds.has(r.id), `duplicate style role ${r.id}`);
-  seenRoleIds.add(r.id);
-  for (const ref of r.tokenRefs) {
-    assert.ok(validTokenRefs.has(ref), `style role ${r.id} references unknown token '${ref}'`);
+  assert.ok(!seenRoleKeys.has(r.key), `duplicate style role ${r.key}`);
+  seenRoleKeys.add(r.key);
+  for (const [slot, ref] of Object.entries(r.tokens)) {
+    if (ref !== null) {
+      assert.ok(validSemanticTokens.has(ref), `style role ${r.key}.${slot} references unknown token '${ref}'`);
+    }
   }
 }
 assert.throws(
-  () => validateAgainstSchema({ contractVersion: 1, roles: [{ id: 'BadId', category: 'block', description: 'x', tokenRefs: ['a'] }] }, styleRolesSchema),
+  () =>
+    validateAgainstSchema(
+      {
+        contractVersion: 1,
+        seedStatus: 'provisional-phase-3-seed',
+        roles: [
+          {
+            key: 'BadKey',
+            category: 'block',
+            appliesTo: ['core.paragraph'],
+            tokens: {
+              textColor: 'textPrimary',
+              surface: 'surface',
+              border: null,
+              fontFamily: 'fontFamilySans',
+              fontSize: 'bodyFontSize',
+              lineHeight: 'bodyLineHeight',
+              spacing: 'blockGap',
+              radius: null,
+            },
+            fallbackRole: null,
+            nonStyleStateCarrier: 'semantics.role=paragraph',
+          },
+        ],
+      },
+      styleRolesSchema,
+      styleRolesSchema,
+    ),
   /pattern mismatch/,
 );
 
@@ -221,7 +237,24 @@ const a11ySchema = loadedSchemas.get('contracts/schemas/v1/render/a11y-semantics
 const a11yDoc = readJson('contracts/a11y/semantics.json');
 validateAgainstSchema(a11yDoc, a11ySchema, a11ySchema, 'semantics.json');
 assert.throws(
-  () => validateAgainstSchema({ contractVersion: 1, mappingDate: '2026-11-27', roles: [{ id: 'paragraph', description: 'p', aria: 'p', ios: 't', android: 'v' }] }, a11ySchema),
+  () =>
+    validateAgainstSchema(
+      {
+        ...a11yDoc,
+        roles: [
+          {
+            role: 'paragraph',
+            requiredFields: [],
+            optionalFields: [],
+            allowedStates: [],
+            stateCarrier: 'none',
+            informativeMappings: { web: 'p', ios: 't', android: 'v' },
+          },
+        ],
+      },
+      a11ySchema,
+      a11ySchema,
+    ),
   /missing required 'flutter'/,
 );
 
