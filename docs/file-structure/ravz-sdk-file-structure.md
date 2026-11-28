@@ -234,36 +234,56 @@ ravz-editor/
 └── benches/
 ```
 
-### 3.4 `crates/ravz-render` `[P3]` — rendering engine (platform-neutral)
+### 3.4 `crates/ravz-render` `[P3 — Implemented]` — rendering engine (platform-neutral)
 
 ```text
 ravz-render/
 ├── Cargo.toml
+├── README.md
 ├── src/
 │   ├── lib.rs
+│   ├── config.rs               # [added P3] RenderConfig, FixedPx (Q26.6), OffsetUnit, LinkPolicy, RenderLimits, RenderMeter
+│   ├── error.rs                # RenderError mapped to REN-001..028 & runtime codes
 │   ├── tree/
-│   │   ├── node.rs             # Render tree node kinds (block, run, inline, island)
-│   │   ├── build.rs            # Build a render tree from editor state
-│   │   └── decorations.rs      # Merge decorations (selection, search, diagnostics, remote cursors)
+│   │   ├── node.rs             # Structurally shared Arc<BlockNode> + iterative Drop, Content, Run
+│   │   ├── build.rs            # build_full, build_subtree, build_children_range, canonical JSON encoder
+│   │   └── decorations.rs      # project_decorations (clamping/REN-011) & O(k log k) segments_for_block
+│   ├── derive/                 # [added P3] Derived structural & contextual semantics
+│   │   ├── list.rs             # Contiguous list ordinals, explicit start, MarkerStyle depth cycling
+│   │   ├── table.rs            # PropertyMatrix DerivedTableGrid + degraded fallback & ContainerTable coords
+│   │   └── context.rs          # compute_block_context & compute_dependency_closure
+│   ├── selection.rs            # [added P3] SelectionView projection & lazy SelectionFragmentsIter
 │   ├── patch/
-│   │   ├── patch.rs            # Patch format (minimal, deterministic)
-│   │   ├── diff.rs             # Tree-to-patch diffing (location per ADR R02)
-│   │   └── apply.rs            # Apply patches (used by the reference renderer and tests)
+│   │   ├── op.rs               # SiblingAnchor, 8 PatchOps, 3 DecorationPatchOps
+│   │   ├── diff.rs             # O(n log n) patience-LIS diff_trees & diff_decorations
+│   │   └── apply.rs            # Atomic apply_patches & apply_decoration_patches (PATCH_INVALID)
+│   ├── session/                # [added P3] Stateful epoch-stepped render driver
+│   │   ├── epoch.rs            # RenderEpoch(u64), ResetReason, ResetUpdate, Update, ContextSignals
+│   │   ├── compact.rs          # CompactedChanges & O(1)-guarded should_emit_economy_reset
+│   │   └── driver.rs           # RenderSession (O(1) TreeUpdate::InPlaceRoots & subtree() pull)
 │   ├── style/
-│   │   ├── tokens.rs           # Token resolution (reads generated token contract)
-│   │   └── resolve.rs          # Resolved style for each node
+│   │   ├── roles.rs            # Closed 38-role vocabulary (contracts/style/roles.json parity)
+│   │   ├── tokens.rs           # Semantic token lookup over tokens_generated.rs
+│   │   ├── tokens_generated.rs # @generated Q26.6 FixedPx64 & color/font constants
+│   │   └── resolve.rs          # Deterministic resolve_role + REN-012 fallback
 │   ├── views/
-│   │   ├── registry.rs         # Block view registry contract (built-in and custom blocks)
-│   │   └── island.rs           # Island blocks drawn natively (embeds, widgets)
+│   │   ├── registry.rs         # Declarative ViewRegistryBuilder -> frozen SHA-256 ViewRegistry (14 built-ins)
+│   │   ├── island.rs           # IslandSpec, SizePolicy, IslandFallback, untrusted IslandDescriptor
+│   │   └── unknown.rs          # PlaceholderDescriptor & UnknownAtomDescriptor (REN-009)
 │   ├── ports/
-│   │   ├── measure.rs          # Text measurement port (platform implements)
-│   │   ├── geometry.rs         # Hit-test, caret rects, selection rects, scroll-into-view
-│   │   └── a11y.rs             # Accessibility semantics each node exposes
-│   ├── window/                 # [cond] Windowing/virtualization model (only if ADR R03 gate passes)
-│   └── reference/
-│       └── renderer.rs         # Reference test renderer; defines conformance behavior
-├── tests/
-└── benches/
+│   │   ├── a11y.rs             # 23-role Semantics, A11yState, A11yAction, DecorationA11yPolicy
+│   │   ├── measure.rs          # BlockMetricsReport, BlockMetricsCache, TextMeasureQuery
+│   │   └── geometry.rs         # GeometryPort, HitTestQuery/Result, CaretRectQuery, ScrollRequest
+│   ├── reference/
+│   │   ├── projection.rs       # Canonical RenderProjection & ASCII diagnostic printer
+│   │   └── renderer.rs         # ReferenceRenderer (full-mirror & partial-mirror windowing readiness)
+│   ├── testing/                # [feature "testing"]
+│   │   ├── oracles.rs          # Naive list, per-scalar segment, selection fragment & a11y oracles
+│   │   ├── fake_layout.rs      # Monospace/soft-wrap/island/RTL FakeLayout GeometryPort double
+│   │   └── generators.rs       # Seeded random EditorEngine + RenderSession differential runner
+│   └── window/                 # [Deferred to P6-P8 per ADR-R03; all 5 readiness invariants implemented]
+├── tests/                      # render_tree_and_derive, session_patch_and_model, security_limits_and_fuzz
+└── fuzz/                       # 7 structured deterministic fuzz targets (targets.rs)
 ```
 
 ### 3.5 `crates/ravz-extension` `[P5]` — extension host

@@ -22,3 +22,8 @@
 | [S08](S08-boundary-design-and-panic-strategy.md) | Boundary Design: Encoding, Batching, Threading, and Panic Strategy | Accepted |
 | [S09](S09-license-and-distribution.md) | License and Distribution Model (`Apache-2.0 OR MIT`) | Accepted |
 | [S10](S10-generated-files-policy.md) | Generated Files Policy and Drift Detection | Accepted |
+
+## Phase-Scoped ADR Packages
+- **Phase 01 — Block Document Engine (`ADR-D01`–`D11`):** [docs/phases/phase-01/adr/README.md](../phases/phase-01/adr/README.md)
+- **Phase 02 — Headless Editor Engine (`ADR-E01`–`E13`):** [docs/phases/phase-02/adr/README.md](../phases/phase-02/adr/README.md)
+- **Phase 03 — Platform-Neutral Rendering Engine (`ADR-R01`–`R12`):** [docs/phases/phase-03/adr/README.md](../phases/phase-03/adr/README.md)

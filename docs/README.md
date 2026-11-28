@@ -1,85 +1,85 @@
 # Ravz SDK — Engineering Documentation
 
-Welcome to the authoritative engineering documentation for **`ravz-sdk`**—a standalone, cross-platform, embeddable Notion-like block-based document editor SDK powered by a shared pure-Rust (`std`-only, zero external dependencies) core.
+Authoritative engineering documentation for **`ravz-sdk`**—a cross-platform, embeddable block-based document editor SDK built around a pure-Rust (`std`-only, `#![forbid(unsafe_code)]`, zero external dependencies) core.
 
-## Status Legend
+## 1. Implementation Status Legend
 
-- **Implemented**: Code, schemas, tests, benchmarks, and CI enforcement exist and pass in this repository.
-- **Planned**: Designed seam or downstream pillar scheduled for a future implementation part.
+| Status | Meaning |
+| --- | --- |
+| **Implemented** | Verified in executable source code, contracts/schemas, passing automated tests, conformance vectors, and release benchmarks. |
+| **Partially Implemented** | Core primitives exist and pass tests, while a sub-capability (e.g. `window/` via `ADR-R03` or physical device verification) is gated for a downstream phase. |
+| **Planned** | Scheduled on the SDK roadmap; not yet implemented in executable code. |
+| **Legacy** | Active pre-Phase-0 bridge/package implementation (`bindings/ffi`, `packages/react`, `packages/react-native`) preserved with passing tests until migrated onto the Phase 03–05 facade. |
+| **Deprecated** | Superseded contract or API retained strictly for backward compatibility. |
 
-## Six-Part Implementation Roadmap
+---
 
-| Phase | Deliverable | Documentation | Status |
+## 2. Multi-Phase SDK Roadmap & Status Matrix
+
+| Phase | Phase Name | Status | Concrete Deliverables & Milestones |
 | --- | --- | --- | --- |
-| **Phase 01** | **Block Document Engine** (`crates/ravz-doc/src/richtext`, `crates/ravz-doc`, `crates/ravz-conformance`, `contracts/schemas/v1/document`, conformance vectors, benchmarks) | [`docs/phases/phase-01/`](phases/phase-01/README.md) | **Implemented** |
-| **Phase 02** | **Headless Editor Engine** (`crates/ravz-doc/src/kernel`, `crates/ravz-editor/src/history`, `crates/ravz-editor/src/plugins`, `crates/ravz-editor`, `contracts/schemas/v1/editor`, conformance vectors, tx latency benchmarks) | [`docs/phases/phase-02/`](phases/phase-02/README.md) | **Implemented** |
-| **Phase 03** | **C-ABI FFI & React Native SDK** (`bindings/ffi`, `packages/react-native`, New Architecture C++ JSI, IME/UTF-16 adapter, themes, overlays) | [`docs/phases/phase-03/`](phases/phase-03/README.md) | **Implemented** |
-| **Part 4** | **Cross-FFI Extensibility & Public SDK API Stabilization** (custom blocks, inline nodes, commands, shortcuts, custom renderers) | [`docs/phases/phase-04/`](phases/phase-04/README.md) | **Implemented** |
-| **Part 5** | **Performance Profiling, Stress Gates & Release Packaging** (device profiling, 10k–50k soak tests, prebuilt native binaries) | [`docs/phases/phase-05/`](phases/phase-05/README.md) | **Implemented** |
-| **Part 6** | **Native Android, Native iOS & Flutter Platforms** (`bindings/{kotlin,swift,dart}`, `native/{android,ios,flutter}`) | `docs/phases/phase-06/` | Planned |
+| **Phase 00** | **Foundations, Contracts, Enforcement & Spikes** | **Implemented** | Pinned workspace, `contracts/` meta-schemas & error registry, `tools/tokens-gen`, `tools/arch-check`, `S01`–`S10` ADRs, spikes `S-1`..`S-8` (`S-5`/`S-6` device runs pending). |
+| **Phase 01** | **Block Document Engine (`ravz-doc`)** | **Implemented** | Normalized block store, derived `children_by_parent`, base-62 `PositionKey`, 14 built-ins, UTF-8/UTF-16/grapheme `RichText`, bounded codec, SHA-256 fingerprints, `DocumentStorage` port, `ADR-D01`–`D11`. |
+| **Phase 02** | **Headless Editor Engine (`ravz-editor`)** | **Implemented** | `RollbackJournal`, `PositionMap`, 35 `Command`s, `CapabilitiesCache`, IME `CompositionState`, `HistoryStack` rebasing, `DocumentSlice`, `DecorationSet`, `EditorSnapshot` seams, `ADR-E01`–`E13`. |
+| **Phase 03** | **Platform-Neutral Rendering Engine (`ravz-render`)** | **Implemented** (`window/` **Planned** via `ADR-R03`) | `RenderTree` (`Arc<BlockNode>`), `ViewRegistry` + islands + unknown placeholders, derived list/table/a11y `Semantics`, 38 style roles, `PatchOp` + `RenderSession` (`4.24 µs` at `100k` blocks), `GeometryPort` (`Q26.6`), `ReferenceRenderer`, 51 `render` vectors, `ADR-R01`–`R12`. |
+| **Phase 04** | **Bindings, Wire Encodings & Public Engine Facade** | **Legacy / Planned** | Pre-Phase-0 C-ABI/JSI/WASM bridge in `bindings/ffi` is **Legacy** (passing ASan + WASM tests); unified `ravz-render`-backed multi-language facade (`WASM`, Swift/Kotlin/Dart FFI) is **Planned**. |
+| **Phase 05** | **Extension Host & Public Plugin SDK (`ravz-extension`)** | **Partially Implemented / Planned** | Internal `ExtensionRegistry` & declarative FFI manifest exist (`Phase 02` / `Legacy`); standalone `ravz-extension` lifecycle/isolation crate and public `ViewSpec` extension API are **Planned**. |
+| **Phase 06** | **Web Headless Primitives & Composable DOM Adapter** | **Legacy / Planned** | Pre-Phase-0 `@ravz-sdk/react` WASM store is **Legacy**; `ravz-render` patch-driven DOM adapter, real browser `GeometryPort`, and Web `ADR-R03` virtualization gate are **Planned**. |
+| **Phase 07** | **Design System, Themes & Complete Web Editor Kit** | **Planned** | Production visual tokens (`contracts/tokens/tokens.json` ratification), WCAG AA/AAA themes, accessible toolbars/menus, and Complete Editor built strictly over public composable APIs. |
+| **Phase 08** | **Mobile Native & React Native Adapters (iOS, Android, RN)** | **Legacy / Planned** | Pre-Phase-0 `@ravz-sdk/react-native` JSI package is **Legacy**; native TextKit 2 / Android Views / Compose adapters, physical `S-5`/`S-6` IME sign-off, and mobile `ADR-R03` gate are **Planned**. |
+| **Phase 09** | **Flutter Cross-Platform Adapter** | **Planned** | `dart:ffi` binding, Flutter `RenderEditable` / `SemanticsProperties` adapter, and full `render` conformance certification. |
+| **Phase 10** | **Interchange, Markdown/HTML IO & Sync Seams** | **Planned** | Lossless-or-diagnosed Markdown/HTML import-export, storage adapter reference kits, and collaborative transport adapters over `CommitSink` / `apply_remote`. |
+| **Phase 11** | **Production Hardening, Fuzzing Campaigns & 1.0 Release** | **Planned** | Multi-hour `cargo-fuzz` CI, 32-bit targets, signed reproducible multi-registry releases (`npm`, Maven, XCFramework, `pub.dev`), and troubleshooting guides. |
 
-### Phase Dependencies Graph
+### Diagram 1 — Phase Dependencies Graph
 
 ```mermaid
 flowchart LR
-    P1["Phase 01: Block Document Engine (Implemented)"] --> P2["Phase 02: Headless Editor Engine (Implemented)"]
-    P2 --> P3["Phase 03: C-ABI FFI and React Native SDK (Implemented)"]
-    P3 --> P4["Phase 04: Cross-FFI Extensibility and Public API (Implemented)"]
-    P4 --> P5["Phase 05: Perf, Stress and Release Packaging (Implemented)"]
-    P4 -. "planned" .-> P6["Phase 06: Native Android, iOS and Flutter (Planned)"]
+    P0["Phase 00: Contracts & Tooling (Implemented)"] --> P1["Phase 01: ravz-doc (Implemented)"]
+    P1 --> P2["Phase 02: ravz-editor (Implemented)"]
+    P2 --> P3["Phase 03: ravz-render (Implemented; window/ Deferred ADR-R03)"]
+    P3 --> P4["Phase 04: Bindings & Public Facade (Legacy / Planned)"]
+    P3 --> P5["Phase 05: Extension Host (Partial / Planned)"]
+    P4 --> P6["Phase 06: Web Headless DOM Adapter (Legacy / Planned)"]
+    P5 --> P6
+    P6 --> P7["Phase 07: Tokens, Themes & Complete Editor (Planned)"]
+    P4 --> P8["Phase 08: iOS, Android & React Native (Legacy / Planned)"]
+    P5 --> P8
+    P4 --> P9["Phase 09: Flutter Adapter (Planned)"]
+    P2 --> P10["Phase 10: Markdown/HTML IO & Sync Adapters (Planned)"]
+    P7 --> P11["Phase 11: Hardening & Signed 1.0 Release (Planned)"]
+    P8 --> P11
+    P9 --> P11
+    P10 --> P11
 ```
 
-## Documentation Map
+---
 
-### System-Wide Architecture & Decisions
-- [System Architecture](architecture/overview.md) — Four-layer model, three core pillars, ownership matrix, dependency laws, and security boundaries.
-- [Ownership Matrix](architecture/ownership.md) — Single authoritative owner for every SDK concept.
-- [Platform Support Matrix](architecture/platform-matrix.md) — Verified vs unverified status across Rust, Web, RN, iOS, Android, and Flutter.
-- [Risk Register](risk-register.md) — Seeded architectural/platform risks and Phase 6/7 prompt corrections.
-- [Glossary](glossary.md) — Standard SDK terminology and version vocabulary.
-- [System & Phase 0 ADRs (`SYS-ADR-001`..`005`, `S01`..`S10`)](adr/README.md) — Foundational cross-pillar and Phase 0 decisions.
+## 3. Complete Documentation Map
 
-### Phase 00 — Foundations, Contracts, Enforcement & Platform Spikes (**Implemented — Overlay**)
-- [Phase 00 Overview](phases/phase-00/README.md) — Audit overlay note and reading order.
-- [Phase 00 Specification](phases/phase-00/specification.md) — Meta-schemas, error registry rules, runner protocol, toy model, measurement method.
-- [Phase 00 Spike Results & Provisional Budgets](phases/phase-00/spike-results.md) — Hypothesis verdicts (`H-R`..`H-B`), `S-1`..`S-8` outcomes, and provisional budgets.
-- [Phase 00 Operations & Human Protocols](phases/phase-00/operations-and-testing.md) — `make phase0-check` and mobile hardware checklists.
-- [Phase 00 Verification Report](phases/phase-00/verification-report.md) — Host inventory, exact gate proofs, and name-reservation action items.
+### System-Wide Architecture, Contracts & Decisions
+- [System Architecture](architecture/overview.md) — Whole-SDK topology, subsystem status table, ownership, dependency/security boundaries, and runtime gates (6 inline Mermaid diagrams).
+- [Ownership Matrix](architecture/ownership.md) — Single authoritative owner for every SDK domain.
+- [Rendering Strategy](architecture/rendering-strategy.md) — Confirmed Design B architecture, two-channel patches, and windowing readiness.
+- [Platform Support Matrix](architecture/platform-matrix.md) — Verified vs unverified matrix across Rust, Web, RN, iOS, Android, and Flutter.
+- [Repository File Structure](file-structure/ravz-sdk-file-structure.md) — Canonical crate, contract, binding, package, and CI layout.
+- [System & Phase 00 ADRs (`SYS-ADR-001`..`005`, `S01`..`S10`)](adr/README.md) — Cross-pillar architectural laws and foundation decisions.
+- [Contracts & Version Vocabulary](../contracts/README.md) — Schemas, tokens, style roles, a11y semantics, conformance protocol, and platform-renderer contract.
+- [Generated Invariant & Error Catalog](invariants.md) — Auto-generated from [`contracts/errors/codes.json`](../contracts/errors/codes.json).
+- [Risk Register](risk-register.md) & [Glossary](glossary.md).
 
-### Phase 01 : Block Document Engine (**Implemented**)
-- [Phase 01 Architecture Overview](phases/phase-01/README.md) — Normalized store, derived index, `DocumentSnapshot`, base-62 fractional ordering, rich-text coordinates, codec, and `DocumentStorage` port (5 inline Mermaid diagrams).
-- [Phase 01 Normative Specification](phases/phase-01/specification.md) — Wire schemas, 12 built-in block contracts, ordering math, UTF-8 ↔ UTF-16 ↔ grapheme rules, transactions, SHA-256 fingerprints, `LoadMode::Recovering`, and `ID-*`..`SER-*` error catalog (5 inline Mermaid diagrams).
-- [Phase 01 Operations, Limits & Testing](phases/phase-01/operations-and-testing.md) — Recovery runbook, resource ceilings, hostile-input corpus, naive tree oracle, PRNG property runner, conformance inventory, and verified release benchmarks (1 inline Mermaid diagram).
-- [Phase 01 Verification Report](phases/phase-01/verification-report.md) — Hardening audit and command verification results.
-- [Phase 01 ADRs (`ADR-D01`..`D11`)](phases/phase-01/adr/README.md) — Document engine design decisions and revisit criteria.
-- [Generated Invariant & Error Catalog](invariants.md) — Auto-generated from `contracts/errors/codes.json`.
+### Completed Phase Documentation Packages
+- **Phase 00 — Foundations & Spikes (`Implemented`):** [README](phases/phase-00/README.md) · [Specification](phases/phase-00/specification.md) · [Spike Results](phases/phase-00/spike-results.md) · [Operations & Testing](phases/phase-00/operations-and-testing.md) · [Verification Report](phases/phase-00/verification-report.md)
+- **Phase 01 — Block Document Engine (`Implemented`):** [README](phases/phase-01/README.md) · [Specification](phases/phase-01/specification.md) · [Operations & Testing](phases/phase-01/operations-and-testing.md) · [Verification Report](phases/phase-01/verification-report.md) · [ADRs (`ADR-D01`–`D11`)](phases/phase-01/adr/README.md)
+- **Phase 02 — Headless Editor Engine (`Implemented`):** [README](phases/phase-02/README.md) · [Specification](phases/phase-02/specification.md) · [Operations & Testing](phases/phase-02/operations-and-testing.md) · [Verification Report](phases/phase-02/verification-report.md) · [ADRs (`ADR-E01`–`E13`)](phases/phase-02/adr/README.md)
+- **Phase 03 — Rendering Engine (`Implemented`):** [README](phases/phase-03/README.md) · [Specification](phases/phase-03/specification.md) · [Operations & Testing](phases/phase-03/operations-and-testing.md) · [Verification Report](phases/phase-03/verification-report.md) · [ADRs (`ADR-R01`–`R12`)](phases/phase-03/adr/README.md)
 
-### Phase 02 — Headless Editor Engine (**Implemented**)
-- [Phase 02 Architecture Overview](phases/phase-02/README.md) — Localized journaled transactions, `EditorSnapshot`, `RecentChangeLog`, `PositionMap`, `AnchorTable`, `CapabilitiesCache`, `HistoryStack` rebasing, IME `CompositionState`, and `EditorEngine` seams (5 inline Mermaid diagrams).
-- [Phase 02 Normative Specification](phases/phase-02/specification.md) — `Selection`, `Command`s, key behavior policies, `InputIntent`, `InputRuleSet`, `Keymap`, `DocumentSlice` codec, and `TX-*`..`EDT-*` error catalog (5 inline Mermaid diagrams).
-- [Phase 02 Operations, Limits & Testing](phases/phase-02/operations-and-testing.md) — Refusal/rollback runbook, provisional resource limits, `FullCloneTxOracle`, `MarkerPositionOracle`, hostile clipboard corpus, and verified release latency baselines (1 inline Mermaid diagram).
-- [Phase 02 Verification Report](phases/phase-02/verification-report.md) — Sub-phase 2.0 audit, hardening summary, and exact verification command results.
-- [Phase 02 ADRs (`ADR-E01`..`E13`)](phases/phase-02/adr/README.md) — Editor engine design decisions, unproven assumptions, and revisit criteria.
+---
 
-### Phase 03 — C-ABI FFI & React Native SDK (**Implemented**)
-- [Phase 03 Architecture Overview](phases/phase-03/README.md) — Hand-written `extern "C"` C-ABI, C++ JSI `HostObject`, granular `EditorStore`, IME/UTF-16 adapter, and frequency-separated overlays.
-- [Phase 03 Normative Specification](phases/phase-03/specification.md) — C-ABI ownership, JSI API, input/IME/RTL/Emoji rules, 12 block specs, accessibility roles, theme tokens, and `FFI-*`..`A11Y-*` catalog.
-- [Phase 03 Operations, Limits & Testing](phases/phase-03/operations-and-testing.md) — Honest Linux host vs Android/iOS hardware test matrix, ASan leak verification, `0`-rerender proof, and profiling guide.
-- [Phase 03 ADRs (`ADR-F01`..`F03`, `ADR-R01`..`R08`)](phases/phase-03/adr/README.md) — FFI & React Native SDK design decisions and revisit criteria.
+## 4. Phase Documentation Standards
 
-### Phase 04 — Cross-FFI Extensibility & Public SDK API Stabilization (**Implemented**)
-- [Phase 04 Architecture Overview](phases/phase-04/README.md) — Cross-FFI declarative extension manifests, sealed post-init registries, fault-isolated custom renderers, and locked public API boundary.
-- [Phase 04 Normative Specification](phases/phase-04/specification.md) — Declarative extension ABI schema, bounded quotas, `EXT-REG-*` / `THM-*` / `API-*` error catalog, and `API-001`/`API-002` contract.
-- [Phase 04 Operations & Testing](phases/phase-04/operations-and-testing.md) — Conformance vectors, N-API extension integration tests, ASan manifest leak checks, and `tallyExtensions` showcase.
-- [Phase 04 ADRs (`ADR-X01`..`X08`)](phases/phase-04/adr/README.md) — Extensibility, fault-isolation, theme validation, and public SDK surface decisions.
-
-### Phase 05 — Performance Hardening, Stress Testing & SDK Release (**Implemented**)
-- [Phase 05 Architecture Overview](phases/phase-05/README.md) — `ADR-P07` `parentPatches` optimization, self-contained npm/CMake/CocoaPods packaging, and standalone consumer pipeline.
-- [Phase 05 Normative Specification](phases/phase-05/specification.md) — Semver/ABI matrix (`REL-002`), ratified `PERF-*`/`STRESS-*`/`REL-*` gates, and binary size ceilings.
-- [Phase 05 Operations & Profiling](phases/phase-05/operations-and-testing.md) — Perfetto & Xcode Instruments mobile runbook, measured host/soak baselines, and pre-publish audit checklist.
-- [Phase 05 ADRs (`ADR-P01`..`P07`)](phases/phase-05/adr/README.md) — Performance, LTO/stripping, packaging, and delta-encoding design decisions.
-
-### Reference & Planning Artifacts
-- [Product & Technical Architecture Idea](architecture/idea-sdk.md)
-- [Repository Structure](file-structure/ravz-sdk-file-structure.md)
-- [SDK Reference Guide](guides/sdk-reference.md)
+Every completed phase `XX` under `docs/phases/phase-XX/` must ship four synchronized artifacts (zero empty placeholder folders for unbuilt future phases):
+1. **`README.md`:** Status header, subsystem inventory table, state/dataflow architecture, cross-phase seams, and 5 inline Mermaid diagrams.
+2. **`specification.md`:** Normative domain algorithms, state machines, wire/port contracts, error codes linked to `contracts/`, and 5 inline Mermaid diagrams.
+3. **`operations-and-testing.md`:** Failure/recovery runbook, provisional/ratified resource ceilings and latency budgets, test/oracle/fuzz/benchmark tables, and 1 inline Mermaid diagram.
+4. **`adr/` (+ `verification-report.md`):** Immutable `ADR-<PREFIX>NN-*.md` records indexed by `adr/README.md`, plus an honest host/hardware verification report.
