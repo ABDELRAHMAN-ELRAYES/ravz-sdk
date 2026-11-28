@@ -244,7 +244,7 @@ export function renderArtifacts(rawText) {
       );
     }
   }
-  rust += `pub const GENERATED_TOKENS: &[GeneratedTokenEntry] = &[\n${rustRows.join('\n')}\n];\n`;
+  rust += `#[rustfmt::skip]\npub const GENERATED_TOKENS: &[GeneratedTokenEntry] = &[\n${rustRows.join('\n')}\n];\n`;
 
   return {
     'tokens.css': css,
