@@ -259,7 +259,11 @@ pub fn build_children_range(
                 .is_some();
             (
                 pd.saturating_add(1),
-                if self_list { lanc.saturating_add(1) } else { lanc },
+                if self_list {
+                    lanc.saturating_add(1)
+                } else {
+                    lanc
+                },
             )
         }
     };
@@ -337,7 +341,7 @@ fn build_forest_iterative(
 
     while let Some(mut frame) = stack.pop() {
         visited_count = visited_count.saturating_add(1);
-        if visited_count % 64 == 0 {
+        if visited_count == 1 || visited_count % 64 == 0 {
             if let Some(cancel) = input.cancel {
                 if cancel.is_cancelled() {
                     return Err(RenderError::Cancelled);
@@ -404,7 +408,10 @@ fn build_forest_iterative(
 
         let Some(block) = input.doc.block(frame.block_id) else {
             return Err(RenderError::InternalInvariant {
-                detail: format!("block {} disappeared during iterative build", frame.block_id),
+                detail: format!(
+                    "block {} disappeared during iterative build",
+                    frame.block_id
+                ),
             });
         };
 
@@ -514,13 +521,7 @@ fn build_single_block_node(
         let content = if block.content.is_empty() {
             Content::None
         } else {
-            build_rich_content(
-                input,
-                block.id,
-                &block.content,
-                &cfg.link_policy,
-                rmeter,
-            )?
+            build_rich_content(input, block.id, &block.content, &cfg.link_policy, rmeter)?
         };
         let semantics = derive_placeholder_semantics(block, &bounded_label, nesting_depth);
         return Ok(BlockNode {
@@ -585,7 +586,8 @@ fn build_single_block_node(
         }
     };
 
-    let (container_table_pos, tbl_diag) = derive_container_table_pos(input.doc, input.views, block.id);
+    let (container_table_pos, tbl_diag) =
+        derive_container_table_pos(input.doc, input.views, block.id);
     if let Some(d) = tbl_diag {
         rmeter.push_diagnostic(d.code, d.severity, d.block_id, d.detail)?;
     }
@@ -611,13 +613,15 @@ fn build_single_block_node(
     };
 
     let editable = compute_block_editable(input.editor_mode, spec.editable_content);
-    let toggle_override = input
-        .toggle_states
-        .and_then(|m| m.get(&block.id).copied());
+    let toggle_override = input.toggle_states.and_then(|m| m.get(&block.id).copied());
     let island_label = island
         .as_ref()
         .and_then(|isl| isl.accessible_label.as_deref())
-        .or_else(|| island.as_ref().map(|isl| isl.fallback.placeholder_text.as_str()));
+        .or_else(|| {
+            island
+                .as_ref()
+                .map(|isl| isl.fallback.placeholder_text.as_str())
+        });
 
     let semantics = derive_block_semantics(
         block,
@@ -683,7 +687,8 @@ fn build_rich_content(
                 };
                 if let Some(prev) = runs.last_mut() {
                     if prev.can_merge_with(&candidate) {
-                        let mut combined = String::with_capacity(prev.text.len() + candidate.text.len());
+                        let mut combined =
+                            String::with_capacity(prev.text.len() + candidate.text.len());
                         combined.push_str(&prev.text);
                         combined.push_str(&candidate.text);
                         prev.text = Arc::from(combined.as_str());
@@ -718,7 +723,10 @@ fn build_rich_content(
                             codes::REN_009.as_str(),
                             DiagnosticSeverity::Warning,
                             Some(block_id),
-                            format!("unknown inline atom {:?} rendered as opaque placeholder", kind),
+                            format!(
+                                "unknown inline atom {:?} rendered as opaque placeholder",
+                                kind
+                            ),
                         )?;
                         (false, format!("[{bounded_k}]"))
                     }
@@ -758,7 +766,10 @@ fn build_styles_and_link(
                 codes::REN_009.as_str(),
                 DiagnosticSeverity::Warning,
                 Some(block_id),
-                format!("unknown inline mark {:?} preserved as unknown-mark", bounded),
+                format!(
+                    "unknown inline mark {:?} preserved as unknown-mark",
+                    bounded
+                ),
             )?;
             styles.insert(StyleRef::UnknownMark { key: bounded });
         }
@@ -1000,7 +1011,11 @@ pub(crate) fn encode_block_node_header(out: &mut String, node: &BlockNode) {
             out.push_str(",\"hasHeaderRow\":");
             out.push_str(if grid.has_header_row { "true" } else { "false" });
             out.push_str(",\"degradedFallback\":");
-            out.push_str(if grid.degraded_fallback { "true" } else { "false" });
+            out.push_str(if grid.degraded_fallback {
+                "true"
+            } else {
+                "false"
+            });
             out.push_str(",\"rows\":[");
             for (ri, r) in grid.rows.iter().enumerate() {
                 if ri > 0 {
@@ -1058,14 +1073,15 @@ pub(crate) fn encode_block_node_header(out: &mut String, node: &BlockNode) {
                 }
                 crate::views::SizePolicy::Fill { min_height_px } => {
                     use std::fmt::Write;
-                    let _ = write!(
-                        out,
-                        "{{\"mode\":\"fill\",\"minHeightPx\":{min_height_px}}}"
-                    );
+                    let _ = write!(out, "{{\"mode\":\"fill\",\"minHeightPx\":{min_height_px}}}");
                 }
             }
             out.push_str(",\"interaction\":{\"focusable\":");
-            out.push_str(if isl.interaction.focusable { "true" } else { "false" });
+            out.push_str(if isl.interaction.focusable {
+                "true"
+            } else {
+                "false"
+            });
             out.push_str(",\"selectableAsNode\":");
             out.push_str(if isl.interaction.selectable_as_node {
                 "true"
@@ -1239,7 +1255,7 @@ pub(crate) fn encode_table_pos_json(out: &mut String, tp: &TablePos) {
     );
 }
 
-pub(crate) fn encode_semantics_json(out: &mut String, sem: & crate::ports::a11y::Semantics) {
+pub(crate) fn encode_semantics_json(out: &mut String, sem: &crate::ports::a11y::Semantics) {
     out.push_str("{\"role\":");
     push_escaped_json_str(out, sem.role.as_str());
     out.push_str(",\"name\":");

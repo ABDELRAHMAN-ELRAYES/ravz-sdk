@@ -12,7 +12,7 @@ use crate::error::RenderError;
 use crate::ports::a11y::DecorationA11yPolicy;
 use crate::style::{DecorationRole, StyleSet};
 use crate::tree::node::{BlockNode, Content, LinkRef};
-use crate::views::island:: encode_untrusted_props_canonical;
+use crate::views::island::encode_untrusted_props_canonical;
 
 /// Validated target of a [`ProjectedDecoration`] in the session's [`OffsetUnit`] (`§8.2`).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -153,9 +153,9 @@ pub fn project_decorations(
         let text_len = plain.len();
 
         let projected_target = match &dec.target {
-            DecorationTarget::Block { block_id } => {
-                ProjectedDecorationTarget::Block { block_id: *block_id }
-            }
+            DecorationTarget::Block { block_id } => ProjectedDecorationTarget::Block {
+                block_id: *block_id,
+            },
             DecorationTarget::Widget {
                 block_id, offset, ..
             } => {
