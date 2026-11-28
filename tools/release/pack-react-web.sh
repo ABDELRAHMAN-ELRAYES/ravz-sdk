@@ -50,7 +50,7 @@ node -e '
 ' "$PKG_DIR/dist"
 
 # 4. Pack npm tarball deterministically into target/release-pkg/.
-rm -f "$OUT_DIR"/ravz-react-*.tgz
+find "$OUT_DIR" -maxdepth 1 -name 'ravz-react-*.tgz' ! -name 'ravz-react-native-*.tgz' -delete
 TARBALL_NAME="$(cd "$PKG_DIR" && npm pack --silent --pack-destination "$OUT_DIR")"
 TARBALL_PATH="$OUT_DIR/$TARBALL_NAME"
 

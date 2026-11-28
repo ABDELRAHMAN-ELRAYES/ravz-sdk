@@ -66,7 +66,7 @@ if [[ -f "$WEB_WASM" ]]; then
   fi
 fi
 
-WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' 2>/dev/null | head -n 1 || true)"
+WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' ! -name 'ravz-react-native-*.tgz' 2>/dev/null | head -n 1 || true)"
 if [[ -n "$WEB_TARBALL" ]]; then
   WEB_TGZ_BYTES="$(wc -c < "$WEB_TARBALL" | tr -d '[:space:]')"
   WEB_LIMIT=$((1572864)) # 1.5 MiB including bundled JS + d.ts + ravz_ffi.wasm

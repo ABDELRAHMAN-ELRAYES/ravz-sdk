@@ -35,6 +35,11 @@ build_abi() {
   local clang_cc="$TOOLCHAIN/${cc_prefix}24-clang"
   local ar_bin="$TOOLCHAIN/llvm-ar"
 
+  if [[ ! -x "$clang_cc" ]]; then
+    echo "ERROR: NDK compiler not found or not executable at $clang_cc" >&2
+    exit 1
+  fi
+
   echo "[build-android] Building ravz-ffi (cdylib + staticlib) for $rust_target ($abi)..."
   env \
     "RUSTFLAGS=--remap-path-prefix=${ROOT_DIR}=/ravz-sdk" \
@@ -43,13 +48,13 @@ build_abi() {
     "CARGO_TARGET_$(echo "$rust_target" | tr '[:lower:]-' '[:upper:]_')_LINKER=$clang_cc" \
     cargo build -p ravz-ffi --release --target "$rust_target"
 
-  mkdir -p "target/android/$abi/release" "target/symbols/android/$abi" "platforms/react-native/prebuilt/android/$abi"
+  mkdir -p "target/android/$abi/release" "target/symbols/android/$abi" "packages/react-native/prebuilt/android/$abi"
   cp "target/$rust_target/release/libravz_ffi.a" "target/android/$abi/release/libravz_ffi.a"
   cp "target/$rust_target/release/libravz_ffi.so" "target/symbols/android/$abi/libravz_ffi.so.debug"
 
-  cp "target/$rust_target/release/libravz_ffi.so" "platforms/react-native/prebuilt/android/$abi/libravz_ffi.so"
+  cp "target/$rust_target/release/libravz_ffi.so" "packages/react-native/prebuilt/android/$abi/libravz_ffi.so"
   if [[ -x "$STRIP_BIN" ]]; then
-    "$STRIP_BIN" --strip-unneeded "platforms/react-native/prebuilt/android/$abi/libravz_ffi.so"
+    "$STRIP_BIN" --strip-unneeded "packages/react-native/prebuilt/android/$abi/libravz_ffi.so"
   fi
 }
 
@@ -57,4 +62,4 @@ build_abi "aarch64-linux-android" "arm64-v8a" "aarch64-linux-android"
 build_abi "armv7-linux-androideabi" "armeabi-v7a" "armv7a-linux-androideabi"
 build_abi "x86_64-linux-android" "x86_64" "x86_64-linux-android"
 
-echo "[build-android] OK — stripped Android .so ABIs staged under platforms/react-native/prebuilt/android/<abi>/."
+echo "[build-android] OK — stripped Android .so ABIs staged under packages/react-native/prebuilt/android/<abi>/."

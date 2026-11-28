@@ -23,7 +23,7 @@ for target in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do
   RUSTFLAGS="--remap-path-prefix=${ROOT_DIR}=/ravz-sdk" cargo build -p ravz-ffi --release --target "$target"
 done
 
-mkdir -p platforms/react-native/prebuilt/ios target/ios target/symbols/ios
+mkdir -p packages/react-native/prebuilt/ios target/ios target/symbols/ios
 cp target/aarch64-apple-ios/release/libravz_ffi.a target/symbols/ios/libravz_ffi_device.a.debug
 lipo -create \
   target/aarch64-apple-ios-sim/release/libravz_ffi.a \
@@ -33,10 +33,10 @@ lipo -create \
 strip -S target/aarch64-apple-ios/release/libravz_ffi.a || true
 strip -S target/ios/libravz_ffi_sim.a || true
 
-rm -rf platforms/react-native/prebuilt/ios/RavzFfi.xcframework
+rm -rf packages/react-native/prebuilt/ios/RavzFfi.xcframework
 xcodebuild -create-xcframework \
   -library target/aarch64-apple-ios/release/libravz_ffi.a -headers bindings/ffi/include \
   -library target/ios/libravz_ffi_sim.a -headers bindings/ffi/include \
-  -output platforms/react-native/prebuilt/ios/RavzFfi.xcframework
+  -output packages/react-native/prebuilt/ios/RavzFfi.xcframework
 
-echo "[build-ios] OK — stripped RavzFfi.xcframework staged under platforms/react-native/prebuilt/ios/."
+echo "[build-ios] OK — stripped RavzFfi.xcframework staged under packages/react-native/prebuilt/ios/."

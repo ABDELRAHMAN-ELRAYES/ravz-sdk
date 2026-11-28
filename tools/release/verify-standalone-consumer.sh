@@ -9,7 +9,7 @@ if [[ -z "$TARBALL" ]]; then
   echo "ERROR: No RN .tgz found in target/release-pkg/ (run ./tools/release/pack-react-native.sh first)." >&2
   exit 1
 fi
-WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' | head -n 1 || true)"
+WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' ! -name 'ravz-react-native-*.tgz' | head -n 1 || true)"
 if [[ -z "$WEB_TARBALL" ]]; then
   echo "ERROR: No Web .tgz found in target/release-pkg/ (run ./tools/release/pack-react-web.sh first)." >&2
   exit 1
@@ -147,8 +147,23 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 
 # 4. Compile standalone N-API addon strictly from unpacked header + ravz_napi source copy (zero repo paths).
 cp "$ROOT_DIR/tests/conformance/native-host/host-napi/ravz_napi.cpp" "$WORK_DIR/ravz_napi_copy.cpp"
+NODE_INCLUDE_DIR="$(node -e '
+  const fs = require("fs");
+  const path = require("path");
+  const candidates = [
+    path.resolve(path.dirname(process.execPath), "..", "include", "node"),
+    "/usr/include/node",
+    "/usr/local/include/node",
+  ];
+  const hit = candidates.find(d => fs.existsSync(path.join(d, "node_api.h")));
+  if (!hit) {
+    console.error("[standalone-consumer] ERROR: could not locate node_api.h in:", candidates.join(", "));
+    process.exit(1);
+  }
+  process.stdout.write(hit);
+')"
 g++ -std=c++17 -O2 -fPIC -shared -Wall -Wextra -Werror \
-  -I/usr/include/node \
+  "-I${NODE_INCLUDE_DIR}" \
   -I"$UNPACKED/cpp/include" \
   -I"$UNPACKED/cpp" \
   ravz_napi_copy.cpp \
