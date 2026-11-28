@@ -12,7 +12,10 @@ use crate::config::ThemeMode;
 
 /// Looks up a resolved seed semantic token by `(mode, semantic_key)` from the generated contract table.
 #[must_use]
-pub fn lookup_semantic_token(mode: ThemeMode, semantic_key: &str) -> Option<&'static GeneratedTokenEntry> {
+pub fn lookup_semantic_token(
+    mode: ThemeMode,
+    semantic_key: &str,
+) -> Option<&'static GeneratedTokenEntry> {
     let mode_str = mode.as_str();
     GENERATED_TOKENS
         .iter()

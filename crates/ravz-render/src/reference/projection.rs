@@ -121,12 +121,8 @@ pub fn build_projection(
     };
 
     let mut blocks = Vec::new();
-    let mut stack: Vec<(Option<BlockId>, &BlockNode)> = tree
-        .root
-        .iter()
-        .rev()
-        .map(|h| (None, h.as_ref()))
-        .collect();
+    let mut stack: Vec<(Option<BlockId>, &BlockNode)> =
+        tree.root.iter().rev().map(|h| (None, h.as_ref())).collect();
 
     while let Some((parent_id, node)) = stack.pop() {
         for ch in node.children.iter().rev() {

@@ -69,7 +69,10 @@ impl LogicalRect {
     /// Returns the center point `(cx, cy)` in `FixedPx`.
     #[must_use]
     pub const fn center(&self) -> (FixedPx, FixedPx) {
-        let cx = self.x.raw_64ths().saturating_add(self.width.raw_64ths() / 2);
+        let cx = self
+            .x
+            .raw_64ths()
+            .saturating_add(self.width.raw_64ths() / 2);
         let cy = self
             .y
             .raw_64ths()
@@ -245,10 +248,8 @@ pub trait GeometryPort: fmt::Debug {
 
     fn caret_rect(&self, query: &CaretRectQuery) -> Result<LogicalRect, RenderError>;
 
-    fn selection_rects(
-        &self,
-        query: &SelectionRectsQuery,
-    ) -> Result<Vec<LogicalRect>, RenderError>;
+    fn selection_rects(&self, query: &SelectionRectsQuery)
+        -> Result<Vec<LogicalRect>, RenderError>;
 
     fn resolve_scroll_offset(
         &self,

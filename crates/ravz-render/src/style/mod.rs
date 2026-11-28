@@ -9,4 +9,6 @@ pub use resolve::{resolve_role, ResolvedStyle};
 pub use roles::{
     BlockRole, DecorationRole, InlineRole, RoleSpec, StyleRef, StyleSet, ALL_ROLE_SPECS,
 };
-pub use tokens::{lookup_semantic_token, GeneratedTokenEntry, RawTokenValue, TOKEN_CONTRACT_VERSION};
+pub use tokens::{
+    lookup_semantic_token, GeneratedTokenEntry, RawTokenValue, TOKEN_CONTRACT_VERSION,
+};

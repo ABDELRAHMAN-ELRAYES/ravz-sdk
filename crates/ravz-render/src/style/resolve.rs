@@ -77,8 +77,11 @@ fn resolve_from_spec(
         "system-ui, -apple-system, sans-serif",
     );
     let font_size = resolve_px_token(mode, spec.font_size_token, FixedPx::from_raw_64ths(16 * 64));
-    let line_height =
-        resolve_px_token(mode, spec.line_height_token, FixedPx::from_raw_64ths(24 * 64));
+    let line_height = resolve_px_token(
+        mode,
+        spec.line_height_token,
+        FixedPx::from_raw_64ths(24 * 64),
+    );
     let spacing = resolve_px_token(mode, spec.spacing_token, FixedPx::from_raw_64ths(8 * 64));
     let radius = spec.radius_token.map_or(FixedPx::ZERO, |tok| {
         resolve_px_token(mode, tok, FixedPx::ZERO)

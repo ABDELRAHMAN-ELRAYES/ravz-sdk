@@ -65,9 +65,7 @@ pub enum SelectionView {
     /// Multi-block or contiguous block selection in document pre-order.
     Blocks(Vec<BlockId>),
     /// Single non-text leaf, island, or placeholder selected as an atomic node (`§8.4`).
-    Node {
-        block_id: BlockId,
-    },
+    Node { block_id: BlockId },
 }
 
 /// Per-block selection slice yielded lazily by [`SelectionView::fragments`] (`§8.4`).
@@ -98,11 +96,11 @@ pub fn project_selection(
                 });
             };
             let plain = block.content.to_plain_text();
-            let off = unit
-                .from_utf8(&plain, pos.offset)
-                .map_err(|e| RenderError::InvalidSelection {
-                    detail: format!("caret offset invalid on block {}: {e}", pos.block_id),
-                })?;
+            let off =
+                unit.from_utf8(&plain, pos.offset)
+                    .map_err(|e| RenderError::InvalidSelection {
+                        detail: format!("caret offset invalid on block {}: {e}", pos.block_id),
+                    })?;
             Ok(SelectionView::Caret {
                 block_id: pos.block_id,
                 offset: off,
@@ -183,10 +181,12 @@ fn is_node_selectable_block(doc: &Document, views: &ViewRegistry, id: BlockId) -
     };
     match views.get(&block.block_type) {
         None => true, // Placeholder block is selectable as a node (`§10.4`)
-        Some(spec) => matches!(
-            spec.view_class,
-            ViewClass::Island | ViewClass::Leaf | ViewClass::Placeholder
-        ) || spec.content_mapping == ContentMapping::None,
+        Some(spec) => {
+            matches!(
+                spec.view_class,
+                ViewClass::Island | ViewClass::Leaf | ViewClass::Placeholder
+            ) || spec.content_mapping == ContentMapping::None
+        }
     }
 }
 

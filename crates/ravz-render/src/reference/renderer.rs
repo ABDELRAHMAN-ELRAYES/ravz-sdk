@@ -13,9 +13,7 @@ use crate::reference::projection::{
     RenderProjection,
 };
 use crate::selection::SelectionView;
-use crate::session::{
-    ContextSignals, RenderEpoch, RenderSession, ResetUpdate, Update, UpdateBody,
-};
+use crate::session::{ContextSignals, RenderEpoch, RenderSession, ResetUpdate, Update, UpdateBody};
 use crate::tree::{BlockNodeHandle, ProjectedDecorationSet, RenderTree};
 
 /// Reference consumer verifying the render engine's epoch and patch protocol (`§14.1`).
@@ -243,7 +241,10 @@ impl ReferenceRenderer {
     }
 
     /// Projects a single materialized block from partial-mirror mode (`§13.2`).
-    pub fn project_partial_block(&self, block_id: BlockId) -> Result<ProjectedBlockView, RenderError> {
+    pub fn project_partial_block(
+        &self,
+        block_id: BlockId,
+    ) -> Result<ProjectedBlockView, RenderError> {
         let Some(handle) = self.partial_nodes.get(&block_id) else {
             return Err(RenderError::GeometryUnavailable {
                 block_raw_id: block_id.as_u128(),
