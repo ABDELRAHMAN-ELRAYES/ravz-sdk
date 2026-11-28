@@ -6,7 +6,9 @@ use std::collections::BTreeSet;
 use ravz_doc::kernel::ChangeSet;
 use ravz_doc::{BlockId, Document, ParentId};
 
-use crate::derive::list::{block_list_info, derive_list_item_local, derive_list_runs_for_siblings, ListItemDerived};
+use crate::derive::list::{
+    block_list_info, derive_list_item_local, derive_list_runs_for_siblings, ListItemDerived,
+};
 use crate::derive::table::{derive_container_table_pos, TablePos};
 use crate::error::RenderError;
 use crate::views::{TableSemanticsKind, ViewRegistry};
@@ -138,8 +140,14 @@ pub fn compute_dependency_closure(
                 if kind_changed || list_info_changed {
                     candidate_parents.insert(nb.parent_id);
                     // Kind change to/from a list item changes list_ancestor_depth for descendants!
-                    let prev_is_list = views.get(&pb.block_type).and_then(|s| s.list_family).is_some();
-                    let next_is_list = views.get(&nb.block_type).and_then(|s| s.list_family).is_some();
+                    let prev_is_list = views
+                        .get(&pb.block_type)
+                        .and_then(|s| s.list_family)
+                        .is_some();
+                    let next_is_list = views
+                        .get(&nb.block_type)
+                        .and_then(|s| s.list_family)
+                        .is_some();
                     if prev_is_list != next_is_list {
                         subtree_roots_needing_depth_check.insert(id);
                     }
@@ -162,8 +170,10 @@ pub fn compute_dependency_closure(
     for root_id in subtree_roots_needing_depth_check {
         for desc_id in next_doc.collect_subtree_ids_preorder(root_id) {
             if prev_doc.block(desc_id).is_some() {
-                let prev_depths = compute_depths_for_block(prev_doc, views, desc_id, usize::MAX).ok();
-                let next_depths = compute_depths_for_block(next_doc, views, desc_id, usize::MAX).ok();
+                let prev_depths =
+                    compute_depths_for_block(prev_doc, views, desc_id, usize::MAX).ok();
+                let next_depths =
+                    compute_depths_for_block(next_doc, views, desc_id, usize::MAX).ok();
                 if prev_depths != next_depths {
                     closure_dirty.insert(desc_id);
                     // If list_ancestor_depth changed on a parent, its list children also changed marker style.

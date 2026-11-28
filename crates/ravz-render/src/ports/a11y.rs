@@ -403,9 +403,7 @@ fn extract_dir_and_lang(block: &Block) -> (DirectionHint, Option<String>) {
         _ => DirectionHint::Auto,
     };
     let lang = match block.properties.get("lang") {
-        Some(PropertyValue::String(s)) if !s.trim().is_empty() && s.len() <= 35 => {
-            Some(s.clone())
-        }
+        Some(PropertyValue::String(s)) if !s.trim().is_empty() && s.len() <= 35 => Some(s.clone()),
         _ => None,
     };
     (dir, lang)

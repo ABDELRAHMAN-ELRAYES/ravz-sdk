@@ -94,7 +94,7 @@ pub use selection::{
 };
 pub use session::{
     encode_reset_update_canonical, encode_selection_view_json, encode_update_canonical,
-     should_emit_economy_reset, CompactedChanges, ContextSignals, RenderEpoch, RenderSession,
+    should_emit_economy_reset, CompactedChanges, ContextSignals, RenderEpoch, RenderSession,
     ResetReason, ResetUpdate, Update, UpdateBody,
 };
 pub use style::{

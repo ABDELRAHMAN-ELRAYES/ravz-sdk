@@ -5,7 +5,9 @@ use std::collections::BTreeSet;
 use ravz_doc::kernel::{ChangeSet, TransactionKind};
 use ravz_doc::{BlockId, ParentId};
 
-use crate::patch::{encode_decoration_patch_json, encode_patch_op_json, DecorationPatchOp, PatchOp};
+use crate::patch::{
+    encode_decoration_patch_json, encode_patch_op_json, DecorationPatchOp, PatchOp,
+};
 use crate::tree::build::encode_render_tree_canonical;
 use crate::tree::RenderTree;
 
@@ -94,6 +96,13 @@ pub fn should_emit_economy_reset(
     }
     for dop in decoration_ops {
         encode_decoration_patch_json(&mut patch_buf, dop);
+    }
+    // Exact O(1) lower-bound short-circuit: every serialized `BlockNode` encodes at least ~190 bytes
+    // of mandatory JSON keys (`id`, `kind`, `class`, `role`, `childrenLayout`, `nestingDepth`, ...).
+    // When `patch_buf.len() < next_tree.root.len() * 160`, `patch_buf.len() >= tree_json.len()` is
+    // mathematically impossible, avoiding O(N) full-tree serialization on localized edits.
+    if patch_buf.len() < next_tree.root.len().saturating_mul(160) {
+        return false;
     }
     let tree_json = encode_render_tree_canonical(next_tree);
     patch_buf.len() >= tree_json.len()

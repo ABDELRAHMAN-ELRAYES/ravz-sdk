@@ -1,6 +1,8 @@
 //! Derived table structure, cell positions, header flags, and malformed fallback (`§7.3`).
 
-use ravz_doc::{codes, Block, BlockId, Diagnostic, DiagnosticSeverity, Document, ParentId, PropertyValue};
+use ravz_doc::{
+    codes, Block, BlockId, Diagnostic, DiagnosticSeverity, Document, ParentId, PropertyValue,
+};
 
 use crate::views::{TableSemanticsKind, ViewRegistry};
 

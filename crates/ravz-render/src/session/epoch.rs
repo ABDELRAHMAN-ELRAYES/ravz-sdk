@@ -7,7 +7,9 @@ use ravz_doc::Diagnostic;
 use ravz_editor::EditorMode;
 
 use crate::config::{OffsetUnit, ThemeMode};
-use crate::patch::{encode_decoration_patch_json, encode_patch_op_json, DecorationPatchOp, PatchOp};
+use crate::patch::{
+    encode_decoration_patch_json, encode_patch_op_json, DecorationPatchOp, PatchOp,
+};
 use crate::selection::SelectionView;
 use crate::tree::build::{encode_render_tree_canonical, push_block_id_json, push_u64_js_safe};
 use crate::tree::{CompositionAnnotation, ProjectedDecorationSet, RenderTree};

@@ -115,9 +115,11 @@ impl FakeLayout {
                         FixedPx::from_raw_64ths((min_height_px.max(16) as i32).saturating_mul(64))
                     }
                     Some(SizePolicy::AspectRatio { num, den }) if num > 0 && den > 0 => {
-                        let h = i64::from(content_width.raw_64ths()) * i64::from(den)
-                            / i64::from(num);
-                        FixedPx::from_raw_64ths(i32::try_from(h).unwrap_or(cfg.default_island_height.raw_64ths()))
+                        let h =
+                            i64::from(content_width.raw_64ths()) * i64::from(den) / i64::from(num);
+                        FixedPx::from_raw_64ths(
+                            i32::try_from(h).unwrap_or(cfg.default_island_height.raw_64ths()),
+                        )
                     }
                     _ => cfg.default_island_height,
                 }
@@ -209,7 +211,13 @@ impl FakeLayout {
         Ok(&self.entries[idx])
     }
 
-    fn cell_rect(&self, entry: &BlockLayoutEntry, line: u32, col: u32, cols_span: u32) -> LogicalRect {
+    fn cell_rect(
+        &self,
+        entry: &BlockLayoutEntry,
+        line: u32,
+        col: u32,
+        cols_span: u32,
+    ) -> LogicalRect {
         let cw = self.cfg.col_width.raw_64ths();
         let lh = self.cfg.line_height.raw_64ths();
         let width = (cols_span as i32).saturating_mul(cw);
@@ -242,10 +250,7 @@ impl GeometryPort for FakeLayout {
         }
 
         let py = query.y.raw_64ths();
-        let px = query
-            .x
-            .raw_64ths()
-            .clamp(0, self.content_width.raw_64ths());
+        let px = query.x.raw_64ths().clamp(0, self.content_width.raw_64ths());
 
         // Find matching block or gap.
         let mut chosen = &self.entries[0];
@@ -297,7 +302,11 @@ impl GeometryPort for FakeLayout {
                 offset: 0,
                 unit: query.unit,
                 affinity: CaretAffinity::Downstream,
-                region: if in_gap { HitRegion::Gap } else { HitRegion::Text },
+                region: if in_gap {
+                    HitRegion::Gap
+                } else {
+                    HitRegion::Text
+                },
             });
         }
 
@@ -313,7 +322,8 @@ impl GeometryPort for FakeLayout {
             VisualDirection::Rtl => self.content_width.raw_64ths() - px,
         };
         // Round to nearest caret boundary (`(dist + cw/2) / cw`) so caret_rect center (`x`) maps back to exact boundary!
-        let boundary_col = ((dist_from_start.saturating_add(cw / 2)) / cw).clamp(0, cpl as i32) as usize;
+        let boundary_col =
+            ((dist_from_start.saturating_add(cw / 2)) / cw).clamp(0, cpl as i32) as usize;
         let line_start_cluster = line * cpl;
         let line_end_cluster = (line_start_cluster + cpl).min(total_clusters);
         let cluster_idx = (line_start_cluster + boundary_col).min(line_end_cluster);
@@ -333,7 +343,11 @@ impl GeometryPort for FakeLayout {
             offset,
             unit: query.unit,
             affinity,
-            region: if in_gap { HitRegion::Gap } else { HitRegion::Text },
+            region: if in_gap {
+                HitRegion::Gap
+            } else {
+                HitRegion::Text
+            },
         })
     }
 
@@ -440,22 +454,24 @@ impl GeometryPort for FakeLayout {
             }
             let s_u8 = query.unit.to_utf8(&entry.plain_text, frag.start)?;
             let e_u8 = query.unit.to_utf8(&entry.plain_text, frag.end)?;
-            let s_cl = entry
-                .grapheme_u8
-                .binary_search(&s_u8)
-                .map_err(|_| RenderError::InvalidOffset {
-                    unit: query.unit,
-                    offset: frag.start,
-                    detail: "selection start mid-grapheme".to_owned(),
-                })?;
-            let e_cl = entry
-                .grapheme_u8
-                .binary_search(&e_u8)
-                .map_err(|_| RenderError::InvalidOffset {
-                    unit: query.unit,
-                    offset: frag.end,
-                    detail: "selection end mid-grapheme".to_owned(),
-                })?;
+            let s_cl =
+                entry
+                    .grapheme_u8
+                    .binary_search(&s_u8)
+                    .map_err(|_| RenderError::InvalidOffset {
+                        unit: query.unit,
+                        offset: frag.start,
+                        detail: "selection start mid-grapheme".to_owned(),
+                    })?;
+            let e_cl =
+                entry
+                    .grapheme_u8
+                    .binary_search(&e_u8)
+                    .map_err(|_| RenderError::InvalidOffset {
+                        unit: query.unit,
+                        offset: frag.end,
+                        detail: "selection end mid-grapheme".to_owned(),
+                    })?;
 
             let mut cur_cl = s_cl;
             while cur_cl < e_cl {
@@ -463,12 +479,7 @@ impl GeometryPort for FakeLayout {
                 let line_end_cl = ((line + 1) * cpl).min(e_cl);
                 let col_start = cur_cl % cpl;
                 let span_cols = line_end_cl - cur_cl;
-                rects.push(self.cell_rect(
-                    entry,
-                    line as u32,
-                    col_start as u32,
-                    span_cols as u32,
-                ));
+                rects.push(self.cell_rect(entry, line as u32, col_start as u32, span_cols as u32));
                 cur_cl = line_end_cl;
             }
         }
@@ -610,7 +621,10 @@ impl GeometryPort for FakeLayout {
 fn has_rtl_first_strong_char(s: &str) -> bool {
     for ch in s.chars() {
         let cp = ch as u32;
-        if (0x0590..=0x08FF).contains(&cp) || (0xFB1D..=0xFDFF).contains(&cp) || (0xFE70..=0xFEFF).contains(&cp) {
+        if (0x0590..=0x08FF).contains(&cp)
+            || (0xFB1D..=0xFDFF).contains(&cp)
+            || (0xFE70..=0xFEFF).contains(&cp)
+        {
             return true;
         }
         if ch.is_alphabetic() {

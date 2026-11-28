@@ -55,24 +55,28 @@
         {
           "id": 1,
           "content": {
-            "kind": "rich",
+            "mode": "rich",
             "runs": [
               {
                 "text": "Hello",
                 "styles": [
-                  "inline.emphasis",
-                  "inline.strong"
+                  "inline.bold",
+                  "inline.italic"
                 ]
               },
               {
                 "text": "\n",
-                "styles": []
+                "styles": [],
+                "hardBreak": true
               },
               {
                 "text": "￼",
-                "styles": [
-                  "inline.mention"
-                ]
+                "styles": [],
+                "atom": {
+                  "kind": "inline.mention",
+                  "isKnown": true,
+                  "label": "@sara"
+                }
               }
             ]
           }

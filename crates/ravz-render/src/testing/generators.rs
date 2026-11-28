@@ -16,9 +16,7 @@ use ravz_editor::{Command, EditorConfig, EditorEngine, EditorMode, InputIntent};
 
 use crate::config::{OffsetUnit, RenderConfig, ThemeMode};
 use crate::error::RenderError;
-use crate::reference::{
-    build_projection, encode_projection_canonical, ReferenceRenderer,
-};
+use crate::reference::{build_projection, encode_projection_canonical, ReferenceRenderer};
 use crate::session::RenderSession;
 use crate::testing::oracles::{
     naive_list_ordinals, naive_per_scalar_segments, naive_selection_fragments,
@@ -215,7 +213,10 @@ pub fn run_random_editor_render_session(
                     } else if target.as_str() == builtin::TOGGLE {
                         props.insert("collapsed_default".to_owned(), PropertyValue::Bool(false));
                     } else if target.as_str() == builtin::CODE {
-                        props.insert("language".to_owned(), PropertyValue::String("rust".to_owned()));
+                        props.insert(
+                            "language".to_owned(),
+                            PropertyValue::String("rust".to_owned()),
+                        );
                     }
                     if let Ok(cs) = engine.dispatch_command(Command::ChangeBlockType {
                         block_id: bid,
@@ -312,7 +313,10 @@ pub fn run_random_editor_render_session(
                     let blocks = engine.document().traverse_preorder();
                     if !blocks.is_empty() {
                         let bid = blocks[rng.choose_index(blocks.len())];
-                        let len = engine.document().block(bid).map_or(0, |b| b.content.len_utf8());
+                        let len = engine
+                            .document()
+                            .block(bid)
+                            .map_or(0, |b| b.content.len_utf8());
                         let id = DecorationId(next_dec_id);
                         next_dec_id += 1;
                         engine.decorations_mut().insert(Decoration {
@@ -400,9 +404,11 @@ pub fn run_random_editor_render_session(
         let (mut fresh_tree, _) = build_full(&input, &cfg, &mut fresh_meter)?;
         fresh_tree.epoch = update.to_epoch;
 
-        let inc_tree = full_renderer.tree().ok_or_else(|| RenderError::InternalInvariant {
-            detail: "missing full_renderer tree".to_owned(),
-        })?;
+        let inc_tree = full_renderer
+            .tree()
+            .ok_or_else(|| RenderError::InternalInvariant {
+                detail: "missing full_renderer tree".to_owned(),
+            })?;
 
         let inc_tree_json = encode_render_tree_canonical(inc_tree);
         let fresh_tree_json = encode_render_tree_canonical(&fresh_tree);
@@ -414,7 +420,8 @@ pub fn run_random_editor_render_session(
             });
         }
 
-        let (fresh_decs, _) = project_decorations(engine.document(), &engine.state().decorations, &cfg)?;
+        let (fresh_decs, _) =
+            project_decorations(engine.document(), &engine.state().decorations, &cfg)?;
         let fresh_sel = crate::selection::project_selection(
             engine.document(),
             &views,
@@ -444,7 +451,9 @@ pub fn run_random_editor_render_session(
             f_cmp.parent_id = None;
             if p_blk != f_cmp {
                 return Err(RenderError::InternalInvariant {
-                    detail: format!("partial mirror mismatch on block {wid} at seed={seed} step={step}"),
+                    detail: format!(
+                        "partial mirror mismatch on block {wid} at seed={seed} step={step}"
+                    ),
                 });
             }
         }

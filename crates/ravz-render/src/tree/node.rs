@@ -12,9 +12,7 @@ use crate::derive::{DerivedTableGrid, Marker, TablePos};
 use crate::ports::a11y::Semantics;
 use crate::session::RenderEpoch;
 use crate::style::{BlockRole, StyleSet, TOKEN_CONTRACT_VERSION};
-use crate::views::{
-    Attrs, ChildrenLayoutHint, IslandDescriptor, PlaceholderDescriptor, ViewClass,
-};
+use crate::views::{Attrs, ChildrenLayoutHint, IslandDescriptor, PlaceholderDescriptor, ViewClass};
 
 /// Shared, immutable handle to a [`BlockNode`] (`ADR R07` structural sharing).
 ///

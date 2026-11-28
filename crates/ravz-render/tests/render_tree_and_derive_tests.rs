@@ -12,8 +12,8 @@ use ravz_doc::richtext::{
 };
 use ravz_doc::{
     builtin, codes, parse_json_bounded, BlockDefinition, BlockRegistry, BlockTypeId,
-    ChildConstraint, CodecLimits, Document, Meter, NewBlock, ParentId, PropertyMap, PropertyValue,
-    PropertyValidator, SeededIdGenerator, TextCapability, UnknownBlockPolicy,
+    ChildConstraint, CodecLimits, Document, Meter, NewBlock, ParentId, PropertyMap,
+    PropertyValidator, PropertyValue, SeededIdGenerator, TextCapability, UnknownBlockPolicy,
 };
 use ravz_editor::plugins::DecorationSet;
 use ravz_editor::EditorMode;
@@ -23,10 +23,9 @@ use ravz_render::{
     build_children_range, build_full, build_projection, build_subtree, encode_block_node_canonical,
     encode_render_tree_canonical, resolve_role, A11yRole, AttrKey, AttrMapping, AttrTransform,
     AttrValue, BlockRole, ChildrenLayoutHint, ContentMapping, IslandFallback, IslandInteraction,
-    IslandSpec, LinkClassification, MarkerStyle, OffsetUnit, PlatformCapabilities,
-    RenderConfig, RenderInput, RoleSelector, SelectionView, SizePolicy, StyleRef, ThemeMode,
-    ToggleExpansionMap, UnknownReason, ViewClass, ViewRegistry, ViewRegistryBuilder, ViewSpec,
-    ALL_ROLE_SPECS,
+    IslandSpec, LinkClassification, MarkerStyle, OffsetUnit, PlatformCapabilities, RenderConfig,
+    RenderInput, RoleSelector, SelectionView, SizePolicy, StyleRef, ThemeMode, ToggleExpansionMap,
+    UnknownReason, ViewClass, ViewRegistry, ViewRegistryBuilder, ViewSpec, ALL_ROLE_SPECS,
 };
 
 fn workspace_root() -> PathBuf {
@@ -74,8 +73,10 @@ fn full_build_coverage_order_identity_lossless_text_and_locality() {
         InlineSegment::HardBreak,
         InlineSegment::Text {
             text: "world 👨‍👩‍👧‍👦".to_owned(),
-            marks: MarkSet::from_marks([Mark::link("https://ravz.dev", Some("Ravz".to_owned())).unwrap()])
-                .unwrap(),
+            marks: MarkSet::from_marks([
+                Mark::link("https://ravz.dev", Some("Ravz".to_owned())).unwrap()
+            ])
+            .unwrap(),
         },
     ])
     .unwrap();
@@ -428,7 +429,10 @@ fn style_roles_and_a11y_semantics_contracts_match_rust_and_satisfy_coverage_and_
     assert_eq!(sem_roles.len(), A11yRole::ALL.len());
     for (entry, &expected_role) in sem_roles.iter().zip(A11yRole::ALL.iter()) {
         let obj = entry.as_object().unwrap();
-        assert_eq!(obj.get("role").unwrap().as_str().unwrap(), expected_role.as_str());
+        assert_eq!(
+            obj.get("role").unwrap().as_str().unwrap(),
+            expected_role.as_str()
+        );
         let carrier = obj.get("stateCarrier").unwrap().as_str().unwrap();
         assert!(!carrier.is_empty());
         let mappings = obj.get("informativeMappings").unwrap().as_object().unwrap();
@@ -500,7 +504,10 @@ fn style_roles_and_a11y_semantics_contracts_match_rust_and_satisfy_coverage_and_
     let (tree, _) = build_full(&input, &cfg, &mut meter).unwrap();
     assert_eq!(tree.node_count(), builtin::ALL.len());
     for node in tree.preorder_nodes() {
-        assert_eq!(node.semantics.role, naive_semantics_role_for_kind(&node.kind));
+        assert_eq!(
+            node.semantics.role,
+            naive_semantics_role_for_kind(&node.kind)
+        );
         assert!(node.semantics.state.read_only);
         if node.kind == builtin::TOGGLE {
             assert_eq!(node.semantics.state.expanded, Some(false));
@@ -777,10 +784,32 @@ fn view_registry_validation_islands_capability_independence_and_unknown_content(
         &caps_no,
     )
     .unwrap();
-    assert!(proj_yes.blocks[0].island.as_ref().unwrap().supported_by_platform);
-    assert!(proj_yes.blocks[0].island.as_ref().unwrap().active_fallback.is_none());
-    assert!(!proj_no.blocks[0].island.as_ref().unwrap().supported_by_platform);
-    assert!(proj_no.blocks[0].island.as_ref().unwrap().active_fallback.is_some());
+    assert!(
+        proj_yes.blocks[0]
+            .island
+            .as_ref()
+            .unwrap()
+            .supported_by_platform
+    );
+    assert!(proj_yes.blocks[0]
+        .island
+        .as_ref()
+        .unwrap()
+        .active_fallback
+        .is_none());
+    assert!(
+        !proj_no.blocks[0]
+            .island
+            .as_ref()
+            .unwrap()
+            .supported_by_platform
+    );
+    assert!(proj_no.blocks[0]
+        .island
+        .as_ref()
+        .unwrap()
+        .active_fallback
+        .is_some());
 
     // Placeholder reasons and exact offset preservation (`REN-008`, `REN-009`)
     assert_eq!(
@@ -814,7 +843,10 @@ fn view_registry_validation_islands_capability_independence_and_unknown_content(
 
     // Link classification (`REN-015`)
     let policy = cfg_yes.link_policy;
-    assert_eq!(policy.classify("https://ravz.dev"), LinkClassification::Safe);
+    assert_eq!(
+        policy.classify("https://ravz.dev"),
+        LinkClassification::Safe
+    );
     assert_eq!(policy.classify("#section-2"), LinkClassification::Safe);
     assert_eq!(
         policy.classify("javascript:alert(1)"),

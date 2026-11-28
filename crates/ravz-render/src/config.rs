@@ -181,7 +181,9 @@ impl OffsetUnit {
                 .map_err(|_| RenderError::InvalidOffset {
                     unit: Self::Utf16,
                     offset: host_offset,
-                    detail: format!("UTF-16 offset {host_offset} is out of bounds or mid-surrogate"),
+                    detail: format!(
+                        "UTF-16 offset {host_offset} is out of bounds or mid-surrogate"
+                    ),
                 }),
             Self::Scalar => scalar_to_utf8(canonical_text, ScalarOffset::new(host_offset))
                 .map(Utf8Offset::as_usize)
@@ -205,20 +207,25 @@ impl OffsetUnit {
             return Ok(offset);
         }
         match (src_unit, dst_unit) {
-            (Self::Scalar, Self::Utf16) => scalar_to_utf16(canonical_text, ScalarOffset::new(offset))
-                .map(Utf16Offset::as_u32)
-                .map_err(|_| RenderError::InvalidOffset {
-                    unit: src_unit,
-                    offset,
-                    detail: "scalar_to_utf16 conversion out of bounds".to_owned(),
-                }),
-            (Self::Utf16, Self::Scalar) => utf16_to_scalar(canonical_text, Utf16Offset::new(offset))
-                .map(ScalarOffset::as_u32)
-                .map_err(|_| RenderError::InvalidOffset {
-                    unit: src_unit,
-                    offset,
-                    detail: "utf16_to_scalar conversion mid-surrogate or out of bounds".to_owned(),
-                }),
+            (Self::Scalar, Self::Utf16) => {
+                scalar_to_utf16(canonical_text, ScalarOffset::new(offset))
+                    .map(Utf16Offset::as_u32)
+                    .map_err(|_| RenderError::InvalidOffset {
+                        unit: src_unit,
+                        offset,
+                        detail: "scalar_to_utf16 conversion out of bounds".to_owned(),
+                    })
+            }
+            (Self::Utf16, Self::Scalar) => {
+                utf16_to_scalar(canonical_text, Utf16Offset::new(offset))
+                    .map(ScalarOffset::as_u32)
+                    .map_err(|_| RenderError::InvalidOffset {
+                        unit: src_unit,
+                        offset,
+                        detail: "utf16_to_scalar conversion mid-surrogate or out of bounds"
+                            .to_owned(),
+                    })
+            }
             _ => {
                 let u8_off = src_unit.to_utf8(canonical_text, offset)?;
                 dst_unit.from_utf8(canonical_text, u8_off)

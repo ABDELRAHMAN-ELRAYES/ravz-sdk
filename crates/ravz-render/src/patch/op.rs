@@ -11,7 +11,9 @@ use crate::tree::build::{
     encode_attrs_json, encode_block_node_ref_into, encode_content_json, encode_run_json,
     encode_semantics_json, encode_style_set_json, encode_table_pos_json, push_block_id_json,
 };
-use crate::tree::{BlockNodeHandle, Content, LinkRef, ProjectedDecoration, ProjectedDecorationTarget, Run};
+use crate::tree::{
+    BlockNodeHandle, Content, LinkRef, ProjectedDecoration, ProjectedDecorationTarget, Run,
+};
 use crate::views::island::push_escaped_json_str;
 use crate::views::{
     AttrKey, Attrs, ChildrenLayoutHint, IslandDescriptor, PlaceholderDescriptor, ViewClass,
@@ -110,10 +112,7 @@ impl PatchOp {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum DecorationPatchOp {
     Set(ProjectedDecoration),
-    Clear {
-        block_id: BlockId,
-        id: DecorationId,
-    },
+    Clear { block_id: BlockId, id: DecorationId },
     ClearAll,
 }
 
@@ -255,7 +254,11 @@ pub fn encode_patch_op_json(out: &mut String, op: &PatchOp) {
                 Some(tp) => encode_table_pos_json(out, tp),
             }
             out.push_str(",\"hasTableGrid\":");
-            out.push_str(if table_grid.is_some() { "true" } else { "false" });
+            out.push_str(if table_grid.is_some() {
+                "true"
+            } else {
+                "false"
+            });
             out.push_str(",\"hasIsland\":");
             out.push_str(if island.is_some() { "true" } else { "false" });
             out.push_str(",\"semantics\":");

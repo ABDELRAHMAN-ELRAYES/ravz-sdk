@@ -102,12 +102,18 @@ pub fn fuzz_build(data: &[u8]) {
             3 => (builtin::NUMBERED_LIST_ITEM, PropertyMap::new()),
             4 => {
                 let mut m = PropertyMap::new();
-                m.insert("checked".to_owned(), PropertyValue::Bool(cur.next_u8() & 1 == 1));
+                m.insert(
+                    "checked".to_owned(),
+                    PropertyValue::Bool(cur.next_u8() & 1 == 1),
+                );
                 (builtin::TODO_ITEM, m)
             }
             _ => {
                 let mut m = PropertyMap::new();
-                m.insert("collapsed_default".to_owned(), PropertyValue::Bool(cur.next_u8() & 1 == 1));
+                m.insert(
+                    "collapsed_default".to_owned(),
+                    PropertyValue::Bool(cur.next_u8() & 1 == 1),
+                );
                 (builtin::TOGGLE, m)
             }
         };
@@ -223,7 +229,9 @@ pub fn fuzz_apply_patch(data: &[u8]) {
             _ => BlockId::new(999_999).expect("bogus"),
         };
         let op = match cur.next_u8() % 4 {
-            0 => PatchOp::BlockRemove { block_id: target_id },
+            0 => PatchOp::BlockRemove {
+                block_id: target_id,
+            },
             1 => PatchOp::BlockMove {
                 block_id: target_id,
                 new_parent: if cur.next_u8() & 1 == 0 {
@@ -383,9 +391,8 @@ pub fn fuzz_selection_fragments(data: &[u8]) {
             .expect("iter")
             .collect::<Result<Vec<_>, _>>()
             .expect("collect");
-        let naive =
-            ravz_render::testing::naive_selection_fragments(&doc, &views, &view, unit)
-                .expect("naive");
+        let naive = ravz_render::testing::naive_selection_fragments(&doc, &views, &view, unit)
+            .expect("naive");
         assert_eq!(fast, naive);
     }
 }
@@ -417,9 +424,7 @@ pub fn fuzz_semantics(data: &[u8]) {
     } else {
         BlockTypeId::from_static(builtin::ALL[usize::from(cur.next_u8()) % builtin::ALL.len()])
     };
-    let def_props = schema
-        .get(&kind)
-        .map(|d| d.validator.default_properties());
+    let def_props = schema.get(&kind).map(|d| d.validator.default_properties());
     let text_cap = schema
         .get(&kind)
         .map_or(ravz_doc::TextCapability::None, |d| d.text_capability);

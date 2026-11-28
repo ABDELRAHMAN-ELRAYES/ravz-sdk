@@ -24,6 +24,7 @@ pub const TOKEN_CONTRACT_VERSION: u32 = 1;
 
 pub const SUPPORTED_TOKEN_MODES: &[&str] = &["light", "dark", "high-contrast"];
 
+#[rustfmt::skip]
 pub const GENERATED_TOKENS: &[GeneratedTokenEntry] = &[
     GeneratedTokenEntry { mode: "light", key: "blockGap", category: "spacing", value: RawTokenValue::FixedPx64(512) },
     GeneratedTokenEntry { mode: "light", key: "bodyFontSize", category: "typography", value: RawTokenValue::FixedPx64(1024) },

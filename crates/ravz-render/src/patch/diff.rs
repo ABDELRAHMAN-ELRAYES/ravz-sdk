@@ -163,7 +163,13 @@ pub fn diff_trees(prev: &RenderTree, next: &RenderTree) -> Vec<PatchOp> {
                                 subtree: Arc::clone(next_handle),
                             });
                             mark_subtree_inserted(next_handle, &mut inserted_whole_subtree);
-                            insert_into_working(&mut working_children, &mut working_parent, parent, i, cid);
+                            insert_into_working(
+                                &mut working_children,
+                                &mut working_parent,
+                                parent,
+                                i,
+                                cid,
+                            );
                             continue;
                         }
                         // Composite case: newly created parent contains moved existing descendant(s).
@@ -175,7 +181,13 @@ pub fn diff_trees(prev: &RenderTree, next: &RenderTree) -> Vec<PatchOp> {
                             subtree: Arc::new(shallow),
                         });
                         inserted_whole_subtree.insert(cid);
-                        insert_into_working(&mut working_children, &mut working_parent, parent, i, cid);
+                        insert_into_working(
+                            &mut working_children,
+                            &mut working_parent,
+                            parent,
+                            i,
+                            cid,
+                        );
                     } else if !stationary.contains(&cid) {
                         ops.push(PatchOp::BlockMove {
                             block_id: cid,
@@ -187,7 +199,13 @@ pub fn diff_trees(prev: &RenderTree, next: &RenderTree) -> Vec<PatchOp> {
                                 sibs.retain(|x| *x != cid);
                             }
                         }
-                        insert_into_working(&mut working_children, &mut working_parent, parent, i, cid);
+                        insert_into_working(
+                            &mut working_children,
+                            &mut working_parent,
+                            parent,
+                            i,
+                            cid,
+                        );
                     }
                 }
             }
@@ -510,7 +528,10 @@ fn insert_into_working(
 }
 
 /// Computes the Longest Increasing Subsequence (`O(m log m)`) of `cur_sibs` indices appearing in `next_sibs`.
-pub(crate) fn compute_stationary_lis(cur_sibs: &[BlockId], next_sibs: &[BlockId]) -> BTreeSet<BlockId> {
+pub(crate) fn compute_stationary_lis(
+    cur_sibs: &[BlockId],
+    next_sibs: &[BlockId],
+) -> BTreeSet<BlockId> {
     if cur_sibs.is_empty() || next_sibs.is_empty() {
         return BTreeSet::new();
     }

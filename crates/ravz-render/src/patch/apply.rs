@@ -11,9 +11,7 @@ use crate::config::OffsetUnit;
 use crate::error::RenderError;
 use crate::patch::op::{DecorationPatchOp, PatchOp, SiblingAnchor};
 use crate::style::{InlineRole, StyleRef, StyleSet};
-use crate::tree::{
-    BlockNode, BlockNodeHandle, Content, ProjectedDecorationSet, RenderTree, Run,
-};
+use crate::tree::{BlockNode, BlockNodeHandle, Content, ProjectedDecorationSet, RenderTree, Run};
 
 /// Flat normalized map used internally during atomic patch validation/execution (`O(1)` lookup,
 /// zero call-stack recursion, all-or-nothing commit onto `RenderTree`).
@@ -61,7 +59,11 @@ impl FlatTreeState {
         }
     }
 
-    fn into_tree(mut self, epoch: crate::session::RenderEpoch, context: crate::tree::TreeContext) -> RenderTree {
+    fn into_tree(
+        mut self,
+        epoch: crate::session::RenderEpoch,
+        context: crate::tree::TreeContext,
+    ) -> RenderTree {
         // Post-order iterative rebuild of BlockNodeHandles.
         let root_ids = self.children_of.remove(&ParentId::Root).unwrap_or_default();
         let mut order: Vec<BlockId> = Vec::with_capacity(self.nodes.len());
@@ -425,11 +427,12 @@ pub fn apply_content_op(current: &Content, op: &PatchOp) -> Result<Content, Rend
             unit,
             ..
         } => {
-            let end_unit = offset.checked_add(*deleted_len).ok_or_else(|| {
-                RenderError::PatchInvalid {
-                    detail: "text.edit offset + deleted_len overflows u32".to_owned(),
-                }
-            })?;
+            let end_unit =
+                offset
+                    .checked_add(*deleted_len)
+                    .ok_or_else(|| RenderError::PatchInvalid {
+                        detail: "text.edit offset + deleted_len overflows u32".to_owned(),
+                    })?;
             match current {
                 Content::None => Err(RenderError::PatchInvalid {
                     detail: "cannot apply text.edit to Content::None".to_owned(),
@@ -444,16 +447,16 @@ pub fn apply_content_op(current: &Content, op: &PatchOp) -> Result<Content, Rend
                                 .to_owned(),
                         });
                     }
-                    let u8_start = unit.to_utf8(old_str, *offset).map_err(|e| {
-                        RenderError::PatchInvalid {
-                            detail: format!("text.edit start invalid: {e}"),
-                        }
-                    })?;
-                    let u8_end = unit.to_utf8(old_str, end_unit).map_err(|e| {
-                        RenderError::PatchInvalid {
-                            detail: format!("text.edit end invalid: {e}"),
-                        }
-                    })?;
+                    let u8_start =
+                        unit.to_utf8(old_str, *offset)
+                            .map_err(|e| RenderError::PatchInvalid {
+                                detail: format!("text.edit start invalid: {e}"),
+                            })?;
+                    let u8_end =
+                        unit.to_utf8(old_str, end_unit)
+                            .map_err(|e| RenderError::PatchInvalid {
+                                detail: format!("text.edit end invalid: {e}"),
+                            })?;
                     let mut next = String::new();
                     next.push_str(&old_str[..u8_start]);
                     for r in inserted_runs {
@@ -464,21 +467,20 @@ pub fn apply_content_op(current: &Content, op: &PatchOp) -> Result<Content, Rend
                 }
                 Content::Rich(old_runs) => {
                     let plain = current.to_canonical_text();
-                    let u8_start = unit.to_utf8(&plain, *offset).map_err(|e| {
-                        RenderError::PatchInvalid {
-                            detail: format!("text.edit start invalid: {e}"),
-                        }
-                    })?;
-                    let u8_end = unit.to_utf8(&plain, end_unit).map_err(|e| {
-                        RenderError::PatchInvalid {
-                            detail: format!("text.edit end invalid: {e}"),
-                        }
-                    })?;
+                    let u8_start =
+                        unit.to_utf8(&plain, *offset)
+                            .map_err(|e| RenderError::PatchInvalid {
+                                detail: format!("text.edit start invalid: {e}"),
+                            })?;
+                    let u8_end =
+                        unit.to_utf8(&plain, end_unit)
+                            .map_err(|e| RenderError::PatchInvalid {
+                                detail: format!("text.edit end invalid: {e}"),
+                            })?;
                     let (prefix, _) = split_runs_at_utf8(old_runs, u8_start)?;
                     let (_, suffix) = split_runs_at_utf8(old_runs, u8_end)?;
-                    let mut combined = Vec::with_capacity(
-                        prefix.len() + inserted_runs.len() + suffix.len(),
-                    );
+                    let mut combined =
+                        Vec::with_capacity(prefix.len() + inserted_runs.len() + suffix.len());
                     combined.extend(prefix);
                     combined.extend(inserted_runs.iter().cloned());
                     combined.extend(suffix);
@@ -506,16 +508,16 @@ pub fn apply_content_op(current: &Content, op: &PatchOp) -> Result<Content, Rend
                 });
             };
             let plain = current.to_canonical_text();
-            let u8_start = unit.to_utf8(&plain, *start).map_err(|e| {
-                RenderError::PatchInvalid {
+            let u8_start = unit
+                .to_utf8(&plain, *start)
+                .map_err(|e| RenderError::PatchInvalid {
                     detail: format!("text.restyle start invalid: {e}"),
-                }
-            })?;
-            let u8_end = unit.to_utf8(&plain, *end).map_err(|e| {
-                RenderError::PatchInvalid {
+                })?;
+            let u8_end = unit
+                .to_utf8(&plain, *end)
+                .map_err(|e| RenderError::PatchInvalid {
                     detail: format!("text.restyle end invalid: {e}"),
-                }
-            })?;
+                })?;
             if u8_start == u8_end {
                 return Ok(current.clone());
             }

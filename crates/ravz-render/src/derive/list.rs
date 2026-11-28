@@ -29,8 +29,8 @@ impl MarkerStyle {
             Self::Circle => "circle",
             Self::Square => "square",
             Self::Decimal => "decimal",
-            Self::LowerAlpha => "lower-alpha",
-            Self::LowerRoman => "lower-roman",
+            Self::LowerAlpha => "lowerAlpha",
+            Self::LowerRoman => "lowerRoman",
             Self::Checkbox => "checkbox",
         }
     }
@@ -156,15 +156,17 @@ pub fn derive_list_item_local(
     let block = doc.block(block_id)?;
     let (family, _) = block_list_info(doc, views, block_id)?;
     let siblings = doc.children_of(block.parent_id);
-    let pos = siblings.binary_search_by(|probe| {
-        if *probe == block_id {
-            std::cmp::Ordering::Equal
-        } else if let Some(pb) = doc.block(*probe) {
-            (&pb.position, *probe).cmp(&(&block.position, block_id))
-        } else {
-            std::cmp::Ordering::Less
-        }
-    }).ok()?;
+    let pos = siblings
+        .binary_search_by(|probe| {
+            if *probe == block_id {
+                std::cmp::Ordering::Equal
+            } else if let Some(pb) = doc.block(*probe) {
+                (&pb.position, *probe).cmp(&(&block.position, block_id))
+            } else {
+                std::cmp::Ordering::Less
+            }
+        })
+        .ok()?;
 
     let mut run_start = pos;
     while run_start > 0 {

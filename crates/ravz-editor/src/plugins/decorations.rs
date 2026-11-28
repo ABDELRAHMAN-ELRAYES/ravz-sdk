@@ -115,16 +115,14 @@ impl DecorationSet {
                 block_id,
                 offset,
                 bias,
-            } => {
-                match map.map_position(TextPosition::new(*block_id, *offset), *bias, doc) {
-                    MappedPosition::Alive(mapped) => {
-                        *block_id = mapped.block_id;
-                        *offset = mapped.offset;
-                        true
-                    }
-                    MappedPosition::Deleted { .. } => false,
+            } => match map.map_position(TextPosition::new(*block_id, *offset), *bias, doc) {
+                MappedPosition::Alive(mapped) => {
+                    *block_id = mapped.block_id;
+                    *offset = mapped.offset;
+                    true
                 }
-            }
+                MappedPosition::Deleted { .. } => false,
+            },
             DecorationTarget::InlineRange {
                 block_id,
                 start,

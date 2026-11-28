@@ -54,7 +54,7 @@
       {
         "id": 3,
         "text": "Block Three (pulled)",
-        "role": "block.heading_2"
+        "role": "block.heading.2"
       }
     ]
   }

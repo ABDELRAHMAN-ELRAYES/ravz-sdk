@@ -17,7 +17,7 @@ use ravz_doc::richtext::{
 use ravz_doc::{
     builtin, decode_document, encode_document, parse_json_bounded, BlockDefinition, BlockId,
     BlockRegistry, BlockTypeId, CancellationHook, ChildConstraint, ChildConversionPolicy,
-    CodecLimits, Document, JsonValue, Meter, NewBlock, ParentId, PropertyMap, PropertyValidator,
+    CodecLimits, Document, JsonValue, Meter, NewBlock, PropertyMap, PropertyValidator,
     SeededIdGenerator, TextCapability, UnknownBlockPolicy,
 };
 use ravz_editor::history::Clock;
@@ -33,13 +33,12 @@ use ravz_render::{
     encode_render_tree_canonical, encode_reset_update_canonical, encode_update_canonical,
     format_marker_ascii, project_decorations, project_selection, resolve_role, segments_for_block,
     A11yRole, AttrKey, AttrMapping, AttrTransform, BlockMetricsCache, BlockMetricsReport,
-    BlockRole, CaretAffinity, CaretRectQuery, ChildrenLayoutHint, Content, ContentMapping,
-    FixedPx, GeometryPort, HitTestQuery, IslandFallback, IslandInteraction, IslandSpec,
-    OffsetUnit, PatchOp, PlatformCapabilities, ReferenceRenderer, RenderConfig, RenderEpoch,
-    RenderError, RenderInput, RenderSession, RoleSelector, Run, ScrollPolicy, ScrollRequest,
-    ScrollTarget, SelectionEndpoint, SelectionRectsQuery, SelectionView, SiblingAnchor,
-    SizePolicy, StyleSet, ThemeMode, ToggleExpansionMap, ViewClass, ViewRegistry,
-    ViewRegistryBuilder, ViewSpec,
+    BlockRole, CaretAffinity, CaretRectQuery, ChildrenLayoutHint, Content, ContentMapping, FixedPx,
+    GeometryPort, HitTestQuery, IslandFallback, IslandInteraction, IslandSpec, OffsetUnit, PatchOp,
+    PlatformCapabilities, ReferenceRenderer, RenderConfig, RenderEpoch, RenderError, RenderInput,
+    RenderSession, RoleSelector, Run, ScrollPolicy, ScrollRequest, ScrollTarget, SelectionEndpoint,
+    SelectionRectsQuery, SelectionView, SiblingAnchor, SizePolicy, StyleSet, ThemeMode,
+    ToggleExpansionMap, ViewClass, ViewRegistry, ViewRegistryBuilder, ViewSpec,
 };
 
 use crate::conformance::{
@@ -113,9 +112,9 @@ pub fn run_render_vector_file(path: &Path) -> usize {
 
     if let Some(expected_err) = vec_obj.get("expected_error").and_then(JsonValue::as_str) {
         match outcome {
-            Ok(val) => panic!(
-                "vector {id} ({call}): expected error '{expected_err}', got Ok({val:?})"
-            ),
+            Ok(val) => {
+                panic!("vector {id} ({call}): expected error '{expected_err}', got Ok({val:?})")
+            }
             Err(err) => {
                 let primary = err.code().as_str();
                 let inv = err.invariant_code().as_str();
@@ -175,7 +174,7 @@ struct EnvFixture {
     theme_mode: ThemeMode,
     decorations: DecorationSet,
     toggle_states: ToggleExpansionMap,
-    unknown_marks: BTreeMap<BlockId, Vec<String>>,
+    unknown_marks: BTreeMap<(BlockId, usize), Vec<String>>,
 }
 
 fn parse_theme_mode(raw: &str) -> Result<ThemeMode, RenderError> {
@@ -204,13 +203,22 @@ fn parse_config(input: &BTreeMap<String, JsonValue>) -> Result<RenderConfig, Ren
         if let Some(v) = lim_obj.get("maxRunsPerBlock").and_then(JsonValue::as_i64) {
             cfg.limits.max_runs_per_block = usize::try_from(v).unwrap_or(0);
         }
-        if let Some(v) = lim_obj.get("maxDecorationsPerSet").and_then(JsonValue::as_i64) {
+        if let Some(v) = lim_obj
+            .get("maxDecorationsPerSet")
+            .and_then(JsonValue::as_i64)
+        {
             cfg.limits.max_decorations_per_set = usize::try_from(v).unwrap_or(0);
         }
-        if let Some(v) = lim_obj.get("maxDecorationsPerBlock").and_then(JsonValue::as_i64) {
+        if let Some(v) = lim_obj
+            .get("maxDecorationsPerBlock")
+            .and_then(JsonValue::as_i64)
+        {
             cfg.limits.max_decorations_per_block = usize::try_from(v).unwrap_or(0);
         }
-        if let Some(v) = lim_obj.get("maxSegmentsPerBlock").and_then(JsonValue::as_i64) {
+        if let Some(v) = lim_obj
+            .get("maxSegmentsPerBlock")
+            .and_then(JsonValue::as_i64)
+        {
             cfg.limits.max_segments_per_block = usize::try_from(v).unwrap_or(0);
         }
         if let Some(v) = lim_obj.get("maxOpsPerUpdate").and_then(JsonValue::as_i64) {
@@ -222,7 +230,10 @@ fn parse_config(input: &BTreeMap<String, JsonValue>) -> Result<RenderConfig, Ren
         if let Some(v) = lim_obj.get("maxAttrBytes").and_then(JsonValue::as_i64) {
             cfg.limits.max_attr_bytes = usize::try_from(v).unwrap_or(0);
         }
-        if let Some(v) = lim_obj.get("maxIslandPropBytes").and_then(JsonValue::as_i64) {
+        if let Some(v) = lim_obj
+            .get("maxIslandPropBytes")
+            .and_then(JsonValue::as_i64)
+        {
             cfg.limits.max_island_prop_bytes = usize::try_from(v).unwrap_or(0);
         }
         if let Some(v) = lim_obj.get("maxDiagnostics").and_then(JsonValue::as_i64) {
@@ -276,7 +287,10 @@ fn build_env_fixture(input: &BTreeMap<String, JsonValue>) -> Result<EnvFixture, 
     }
     let mut writer_schema = BlockRegistry::with_builtins();
 
-    if let Some(custom_arr) = input.get("customSchemaBlocks").and_then(JsonValue::as_array) {
+    if let Some(custom_arr) = input
+        .get("customSchemaBlocks")
+        .and_then(JsonValue::as_array)
+    {
         for item in custom_arr {
             let obj = item.as_object().expect("customSchemaBlocks item");
             let type_str = obj.get("type").and_then(JsonValue::as_str).expect("type");
@@ -306,16 +320,17 @@ fn build_env_fixture(input: &BTreeMap<String, JsonValue>) -> Result<EnvFixture, 
                 } else {
                     ChildConstraint::Disallowed
                 },
-                property_validator: Box::new(AnyPropsValidator),
+                convertible_to: Vec::new(),
+                validator: Box::new(AnyPropsValidator),
             };
-            writer_schema.register(def_fn()).expect("register writer");
+            writer_schema.register(def_fn());
             if !writer_only {
-                reader_schema.register(def_fn()).expect("register reader");
+                reader_schema.register(def_fn());
             }
         }
     }
 
-    let mut vbuilder = ViewRegistryBuilder::with_builtins();
+    let mut vbuilder = ViewRegistryBuilder::with_builtins()?;
     if let Some(views_arr) = input.get("customViews").and_then(JsonValue::as_array) {
         for item in views_arr {
             vbuilder.register(parse_view_spec(item.as_object().expect("view spec obj")))?;
@@ -403,7 +418,7 @@ fn build_env_fixture(input: &BTreeMap<String, JsonValue>) -> Result<EnvFixture, 
                 .iter()
                 .map(|s| s.as_str().expect("mark str").to_owned())
                 .collect();
-            unknown_marks.insert(bid, list);
+            unknown_marks.insert((bid, 0), list);
         }
     }
 
@@ -454,7 +469,10 @@ fn parse_rich_text_field(b_obj: &BTreeMap<String, JsonValue>) -> RichText {
                         .and_then(JsonValue::as_str)
                         .unwrap_or("@user");
                     attrs.insert("id".to_owned(), InlineAttrValue::String(uid.to_owned()));
-                    attrs.insert("label".to_owned(), InlineAttrValue::String(label.to_owned()));
+                    attrs.insert(
+                        "label".to_owned(),
+                        InlineAttrValue::String(label.to_owned()),
+                    );
                     out.push(InlineSegment::InlineNode {
                         kind: builtin::INLINE_MENTION.to_owned(),
                         attrs,
@@ -499,7 +517,10 @@ fn parse_mark_set(val: Option<&JsonValue>) -> MarkSet {
                 other => panic!("unknown string mark {other}"),
             },
             JsonValue::Object(o) => {
-                let kind = o.get("kind").and_then(JsonValue::as_str).expect("mark kind");
+                let kind = o
+                    .get("kind")
+                    .and_then(JsonValue::as_str)
+                    .expect("mark kind");
                 match kind {
                     "link" => {
                         let href = o.get("href").and_then(JsonValue::as_str).expect("href");
@@ -518,15 +539,21 @@ fn parse_mark_set(val: Option<&JsonValue>) -> MarkSet {
             other => panic!("invalid mark {other:?}"),
         }
     }
-    MarkSet::from_marks(marks).expect("MarkSet")
+    MarkSet::from_vec_normalized(marks)
 }
 
 fn parse_editor_selection(obj: &BTreeMap<String, JsonValue>) -> Selection {
-    match obj.get("kind").and_then(JsonValue::as_str).expect("sel kind") {
+    match obj
+        .get("kind")
+        .and_then(JsonValue::as_str)
+        .expect("sel kind")
+    {
         "none" => Selection::None,
         "collapsed" => Selection::Collapsed(TextPosition::new(
             parse_req_block_id(obj.get("blockId")),
-            obj.get("offset").and_then(JsonValue::as_i64).expect("offset") as usize,
+            obj.get("offset")
+                .and_then(JsonValue::as_i64)
+                .expect("offset") as usize,
         )),
         "range" => {
             let dir = match obj.get("direction").and_then(JsonValue::as_str) {
@@ -591,8 +618,8 @@ fn parse_decoration(obj: &BTreeMap<String, JsonValue>) -> Decoration {
                 .get("end")
                 .and_then(JsonValue::as_i64)
                 .expect("end") as usize,
-            start_bias: Bias::Right,
-            end_bias: Bias::Left,
+            start_bias: Bias::After,
+            end_bias: Bias::Before,
         },
         "block" => DecorationTarget::Block { block_id },
         "widget" => DecorationTarget::Widget {
@@ -601,7 +628,7 @@ fn parse_decoration(obj: &BTreeMap<String, JsonValue>) -> Decoration {
                 .get("offset")
                 .and_then(JsonValue::as_i64)
                 .expect("offset") as usize,
-            bias: Bias::Right,
+            bias: Bias::After,
         },
         other => panic!("unknown decoration target kind {other}"),
     };
@@ -636,7 +663,7 @@ fn parse_view_spec(obj: &BTreeMap<String, JsonValue>) -> ViewSpec {
         .get("role")
         .and_then(JsonValue::as_str)
         .unwrap_or("block.island_frame");
-    let role = BlockRole::from_wire_str(role_str).unwrap_or(BlockRole::Generic);
+    let role = BlockRole::from_wire_str(role_str).unwrap_or(BlockRole::GenericBlock);
     let content_mapping = match obj
         .get("contentMapping")
         .and_then(JsonValue::as_str)
@@ -659,8 +686,10 @@ fn parse_view_spec(obj: &BTreeMap<String, JsonValue>) -> ViewSpec {
             {
                 "copyBool" => AttrTransform::CopyBool { default: None },
                 "boundedString" => AttrTransform::BoundedString {
-                    max_bytes: mo.get("maxBytes").and_then(JsonValue::as_i64).unwrap_or(256)
-                        as usize,
+                    max_bytes: mo
+                        .get("maxBytes")
+                        .and_then(JsonValue::as_i64)
+                        .unwrap_or(256) as usize,
                 },
                 "clampInt" => AttrTransform::ClampInt {
                     min: mo.get("min").and_then(JsonValue::as_i64).unwrap_or(1),
@@ -709,7 +738,7 @@ fn parse_view_spec(obj: &BTreeMap<String, JsonValue>) -> ViewSpec {
                 .map(str::to_owned),
             fallback: IslandFallback {
                 placeholder_text,
-                role: BlockRole::Placeholder,
+                role: BlockRole::UnsupportedPlaceholder,
             },
         }
     });
@@ -718,7 +747,7 @@ fn parse_view_spec(obj: &BTreeMap<String, JsonValue>) -> ViewSpec {
         kind: BlockTypeId::new(kind_str).expect("BlockTypeId"),
         view_class,
         role_selector: RoleSelector::Fixed(role),
-        semantics_role: A11yRole::Figure,
+        semantics_role: A11yRole::Island,
         content_mapping,
         children_layout: ChildrenLayoutHint::None,
         attr_mappings,
@@ -732,17 +761,8 @@ fn parse_view_spec(obj: &BTreeMap<String, JsonValue>) -> ViewSpec {
 }
 
 fn parse_json_str(raw: &str) -> JsonValue {
-    parse_json_bounded(
-        raw,
-        &CodecLimits {
-            max_input_bytes: 64 * 1024 * 1024,
-            max_nesting_depth: 256,
-            max_string_bytes: 16 * 1024 * 1024,
-            max_array_entries: 1_000_000,
-            max_object_entries: 1_000_000,
-        },
-    )
-    .expect("canonical JSON output must parse cleanly")
+    parse_json_bounded(raw, &CodecLimits::default())
+        .expect("canonical JSON output must parse cleanly")
 }
 
 fn exec_build(
@@ -810,9 +830,9 @@ fn exec_build(
 
     let tree_json = parse_json_str(&encode_render_tree_canonical(&tree));
     let preorder_ids: Vec<JsonValue> = tree
-        .preorder_ids()
+        .preorder_nodes()
         .into_iter()
-        .map(|b| JsonValue::Int(b.as_u128() as i64))
+        .map(|n| JsonValue::Int(n.id.as_u128() as i64))
         .collect();
     let diag_codes: Vec<JsonValue> = diagnostics
         .iter()
@@ -836,8 +856,14 @@ fn exec_update(
     is_oracle: bool,
 ) -> Result<JsonValue, RenderError> {
     if let Some(seed_obj) = input.get("seedSession").and_then(JsonValue::as_object) {
-        let seed = seed_obj.get("seed").and_then(JsonValue::as_i64).expect("seed") as u64;
-        let steps = seed_obj.get("steps").and_then(JsonValue::as_i64).expect("steps") as usize;
+        let seed = seed_obj
+            .get("seed")
+            .and_then(JsonValue::as_i64)
+            .expect("seed") as u64;
+        let steps = seed_obj
+            .get("steps")
+            .and_then(JsonValue::as_i64)
+            .expect("steps") as usize;
         let unit = OffsetUnit::from_wire_str(
             input
                 .get("offsetUnit")
@@ -858,7 +884,7 @@ fn exec_update(
     let env = build_env_fixture(input)?;
     let mut engine = EditorEngine::new(
         env.doc,
-        env.schema.clone(),
+        env.schema,
         SeededIdGenerator::new(500, 600),
         ZeroClock,
         EditorConfig::default(),
@@ -884,8 +910,8 @@ fn exec_update(
         toggles: &'a ToggleExpansionMap,
     ) -> RenderInput<'a> {
         RenderInput {
-            doc: st.document(),
-            schema: st.schema(),
+            doc: &st.doc,
+            schema: &st.registry,
             views,
             selection: &st.selection,
             editor_mode: st.mode,
@@ -928,7 +954,10 @@ fn exec_update(
     if let Some(steps) = input.get("steps").and_then(JsonValue::as_array) {
         for s_val in steps {
             let s_obj = s_val.as_object().expect("step obj");
-            let action = s_obj.get("action").and_then(JsonValue::as_str).expect("action");
+            let action = s_obj
+                .get("action")
+                .and_then(JsonValue::as_str)
+                .expect("action");
             let mut cs_vec: Vec<ravz_doc::kernel::ChangeSet> = Vec::new();
 
             match action {
@@ -1014,7 +1043,7 @@ fn exec_update(
                             properties: None,
                         })
                         .expect("InsertBlock temp");
-                    let created_id = cs_ins.created_blocks[0];
+                    let created_id = cs_ins.inserted_blocks[0];
                     let cs_del = engine
                         .dispatch_command(Command::DeleteBlocks {
                             block_ids: vec![created_id],
@@ -1087,10 +1116,9 @@ fn exec_update(
                 let mut meter = Meter::new(env.cfg.limits.to_doc_limits());
                 let cur_in = mk_input(engine.state(), &env.views, theme, &decs, &toggle_states);
                 let (fresh_tree, _) = build_full(&cur_in, &env.cfg, &mut meter)?;
-                let (fresh_decs, _) =
-                    project_decorations(engine.state().document(), &decs, &env.cfg)?;
+                let (fresh_decs, _) = project_decorations(&engine.state().doc, &decs, &env.cfg)?;
                 let fresh_sel = project_selection(
-                    engine.state().document(),
+                    &engine.state().doc,
                     &env.views,
                     &engine.state().selection,
                     env.cfg.offset_unit,
@@ -1098,10 +1126,9 @@ fn exec_update(
                 )?;
                 let fresh_proj =
                     build_projection(&fresh_tree, &fresh_decs, &fresh_sel, &env.cfg.capabilities)?;
-                let mut inc_proj = renderer.project()?;
+                let inc_proj = renderer.project()?;
                 let mut norm_fresh_proj = fresh_proj;
                 norm_fresh_proj.epoch = inc_proj.epoch;
-                inc_proj.epoch = norm_fresh_proj.epoch;
                 assert_eq!(
                     encode_projection_canonical(&inc_proj),
                     encode_projection_canonical(&norm_fresh_proj),
@@ -1171,9 +1198,9 @@ fn exec_apply(input: &BTreeMap<String, JsonValue>) -> Result<JsonValue, RenderEr
     match apply_patches(&initial_tree, &ops, next_epoch, None) {
         Ok(next_tree) => {
             let preorder: Vec<JsonValue> = next_tree
-                .preorder_ids()
+                .preorder_nodes()
                 .into_iter()
-                .map(|b| JsonValue::Int(b.as_u128() as i64))
+                .map(|n| JsonValue::Int(n.id.as_u128() as i64))
                 .collect();
             let mut out = BTreeMap::new();
             out.insert(
@@ -1232,6 +1259,7 @@ fn parse_patch_op_fixture(
                     styles: StyleSet::new(),
                     link: None,
                     atom: None,
+                    is_hard_break: false,
                 }]);
             }
             PatchOp::BlockInsert {
@@ -1258,11 +1286,15 @@ fn parse_patch_op_fixture(
                     styles: StyleSet::new(),
                     link: None,
                     atom: None,
+                    is_hard_break: false,
                 }]
             };
             PatchOp::TextEdit {
                 block_id: parse_req_block_id(obj.get("blockId")),
-                offset: obj.get("offset").and_then(JsonValue::as_i64).expect("offset") as u32,
+                offset: obj
+                    .get("offset")
+                    .and_then(JsonValue::as_i64)
+                    .expect("offset") as u32,
                 deleted_len: obj
                     .get("deletedLen")
                     .and_then(JsonValue::as_i64)
@@ -1355,7 +1387,10 @@ fn exec_project(
             let mut bo = BTreeMap::new();
             bo.insert("id".to_owned(), JsonValue::Int(pb.id.as_u128() as i64));
             bo.insert("text".to_owned(), JsonValue::String(pb.text));
-            bo.insert("role".to_owned(), JsonValue::String(pb.role.as_str().to_owned()));
+            bo.insert(
+                "role".to_owned(),
+                JsonValue::String(pb.role.as_str().to_owned()),
+            );
             partial_blocks.push(JsonValue::Object(bo));
         }
         let mut out = BTreeMap::new();
@@ -1417,7 +1452,7 @@ fn exec_derive_list(
             o.insert("depth".to_owned(), JsonValue::Int(i64::from(m.depth)));
             o.insert(
                 "asciiMarker".to_owned(),
-                JsonValue::String(format_marker_ascii(&m)),
+                JsonValue::String(format_marker_ascii(m, node.semantics.state.checked)),
             );
             o.insert(
                 "posInSet".to_owned(),
@@ -1625,7 +1660,10 @@ fn parse_raw_selection_view(obj: &BTreeMap<String, JsonValue>) -> SelectionView 
         "none" => SelectionView::None,
         "caret" => SelectionView::Caret {
             block_id: parse_req_block_id(obj.get("blockId")),
-            offset: obj.get("offset").and_then(JsonValue::as_i64).expect("offset") as u32,
+            offset: obj
+                .get("offset")
+                .and_then(JsonValue::as_i64)
+                .expect("offset") as u32,
             affinity: CaretAffinity::Downstream,
         },
         "node" => SelectionView::Node {
@@ -1923,7 +1961,10 @@ fn exec_geometry_fake(input: &BTreeMap<String, JsonValue>) -> Result<JsonValue, 
     let mut out = BTreeMap::new();
     if let Some(cr) = input.get("caretQuery").and_then(JsonValue::as_object) {
         let bid = parse_req_block_id(cr.get("blockId"));
-        let offset = cr.get("offset").and_then(JsonValue::as_i64).expect("offset") as u32;
+        let offset = cr
+            .get("offset")
+            .and_then(JsonValue::as_i64)
+            .expect("offset") as u32;
         let affinity = match cr
             .get("affinity")
             .and_then(JsonValue::as_str)
@@ -1949,8 +1990,14 @@ fn exec_geometry_fake(input: &BTreeMap<String, JsonValue>) -> Result<JsonValue, 
         hit.validate(tree.epoch, &env.doc)?;
 
         let mut r_obj = BTreeMap::new();
-        r_obj.insert("x64".to_owned(), JsonValue::Int(i64::from(rect.x.raw_64ths())));
-        r_obj.insert("y64".to_owned(), JsonValue::Int(i64::from(rect.y.raw_64ths())));
+        r_obj.insert(
+            "x64".to_owned(),
+            JsonValue::Int(i64::from(rect.x.raw_64ths())),
+        );
+        r_obj.insert(
+            "y64".to_owned(),
+            JsonValue::Int(i64::from(rect.y.raw_64ths())),
+        );
         r_obj.insert(
             "width64".to_owned(),
             JsonValue::Int(i64::from(rect.width.raw_64ths())),
@@ -2041,11 +2088,8 @@ fn exec_geometry_fake(input: &BTreeMap<String, JsonValue>) -> Result<JsonValue, 
             policy: ScrollPolicy::Nearest,
             margin: FixedPx::from_raw_64ths(64 * 8),
         };
-        let scroll_y = layout.resolve_scroll_offset(
-            &req,
-            FixedPx::ZERO,
-            FixedPx::from_raw_64ths(64 * 100),
-        )?;
+        let scroll_y =
+            layout.resolve_scroll_offset(&req, FixedPx::ZERO, FixedPx::from_raw_64ths(64 * 100))?;
         out.insert(
             "resolvedScrollY64".to_owned(),
             JsonValue::Int(i64::from(scroll_y.raw_64ths())),

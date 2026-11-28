@@ -16,6 +16,4 @@ render-target = ["dep:ravz-render"]
 [dependencies]
 ravz-doc = { path = "../ravz-doc" }
 ravz-editor = { path = "../ravz-editor" }
-ravz-render = { path = "../ravz-render", features = [
-    "testing",
-], optional = true }
+ravz-render = { path = "../ravz-render", features = ["testing"], optional = true }

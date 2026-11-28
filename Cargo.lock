@@ -26,6 +26,7 @@ dependencies = [
  "ravz-conformance",
  "ravz-doc",
  "ravz-editor",
+ "ravz-render",
 ]
 
 [[package]]

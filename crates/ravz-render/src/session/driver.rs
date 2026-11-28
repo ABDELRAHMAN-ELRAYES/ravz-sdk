@@ -22,26 +22,50 @@ use crate::style::TOKEN_CONTRACT_VERSION;
 use crate::tree::build::{
     build_full_at_epoch, build_subtree_with_reuse, project_composition_annotation, RenderInput,
 };
-use crate::tree::{
-    project_decorations, BlockNodeHandle, ProjectedDecorationSet, RenderTree,
-};
+use crate::tree::{project_decorations, BlockNodeHandle, ProjectedDecorationSet, RenderTree};
 use crate::views::ViewRegistry;
 
+enum TreeUpdate {
+    InPlaceRoots {
+        epoch: RenderEpoch,
+        context: crate::tree::TreeContext,
+        root_replacements: BTreeMap<BlockId, BlockNodeHandle>,
+    },
+    Full(RenderTree),
+}
+
+enum IndexUpdate {
+    Unchanged,
+    Patch(BTreeMap<BlockId, BlockNodeHandle>),
+    Full(BTreeMap<BlockId, BlockNodeHandle>),
+}
+
 type IncrementalBuildOutput = (
-    RenderTree,
-    BTreeMap<BlockId, BlockNodeHandle>,
+    TreeUpdate,
+    IndexUpdate,
     Vec<PatchOp>,
     Vec<ravz_doc::Diagnostic>,
+    bool, // needs_doc_snapshot_refresh
 );
+
 #[derive(Clone, Debug)]
 struct SessionState {
     epoch: RenderEpoch,
     last_seen_revision: Option<u64>,
     doc_snapshot: DocumentSnapshot,
     tree: RenderTree,
+    root_pos: BTreeMap<BlockId, usize>,
     node_index: BTreeMap<BlockId, BlockNodeHandle>,
     decorations: ProjectedDecorationSet,
     selection: SelectionView,
+}
+
+fn index_root_positions(tree: &RenderTree) -> BTreeMap<BlockId, usize> {
+    tree.root
+        .iter()
+        .enumerate()
+        .map(|(i, h)| (h.id, i))
+        .collect()
 }
 
 /// Stateful per-consumer render session (`§9.1`).
@@ -127,7 +151,10 @@ impl RenderSession {
             .get(&block_id)
             .cloned()
             .ok_or_else(|| RenderError::InvalidArgument {
-                detail: format!("block {block_id} not present in session at epoch {}", state.epoch),
+                detail: format!(
+                    "block {block_id} not present in session at epoch {}",
+                    state.epoch
+                ),
             })
     }
 
@@ -150,16 +177,21 @@ impl RenderSession {
     ) -> Result<ResetUpdate, RenderError> {
         let next_epoch = match &self.committed {
             None => RenderEpoch::new(1),
-            Some(prev) => prev.epoch.next().ok_or_else(|| RenderError::InternalInvariant {
-                detail: "RenderEpoch overflowed u64::MAX".to_owned(),
-            })?,
+            Some(prev) => prev
+                .epoch
+                .next()
+                .ok_or_else(|| RenderError::InternalInvariant {
+                    detail: "RenderEpoch overflowed u64::MAX".to_owned(),
+                })?,
         };
 
         let mut doc_meter = Meter::new(self.cfg.limits.to_doc_limits());
         let (tree, mut diagnostics) =
             build_full_at_epoch(input, &self.cfg, next_epoch, None, &mut doc_meter)?;
-        let (decorations, dec_diags) = project_decorations(input.doc, input.decorations, &self.cfg)?;
-        diagnostics = merge_diagnostics_bounded(diagnostics, dec_diags, self.cfg.limits.max_diagnostics)?;
+        let (decorations, dec_diags) =
+            project_decorations(input.doc, input.decorations, &self.cfg)?;
+        diagnostics =
+            merge_diagnostics_bounded(diagnostics, dec_diags, self.cfg.limits.max_diagnostics)?;
         let selection = project_selection(
             input.doc,
             input.views,
@@ -169,6 +201,7 @@ impl RenderSession {
         )?;
 
         let signals = build_context_signals(self.committed.as_ref(), &tree, diagnostics);
+        let root_pos = index_root_positions(&tree);
         let node_index = index_tree_handles(&tree);
         let doc_snapshot = DocumentSnapshot::capture(input.doc);
 
@@ -177,6 +210,7 @@ impl RenderSession {
             last_seen_revision: None,
             doc_snapshot,
             tree: tree.clone(),
+            root_pos,
             node_index,
             decorations: decorations.clone(),
             selection: selection.clone(),
@@ -230,12 +264,22 @@ impl RenderSession {
 
         let compacted = CompactedChanges::from_changesets(changes);
         if compacted.has_document_replace {
-            return self.emit_auto_reset(from_epoch, to_epoch, input, ResetReason::DocumentReplaced);
+            return self.emit_auto_reset(
+                from_epoch,
+                to_epoch,
+                input,
+                ResetReason::DocumentReplaced,
+            );
         }
 
         let prev_doc = prev.doc_snapshot.as_document();
         if prev_doc.id != input.doc.id {
-            return self.emit_auto_reset(from_epoch, to_epoch, input, ResetReason::DocumentReplaced);
+            return self.emit_auto_reset(
+                from_epoch,
+                to_epoch,
+                input,
+                ResetReason::DocumentReplaced,
+            );
         }
 
         // Check revision continuity against `prev.last_seen_revision` and across `changes` (`§9.3`).
@@ -262,8 +306,10 @@ impl RenderSession {
             }
         }
 
-        // Detect unannounced document mutations when caller passed empty/incomplete `changes`!
-        if !compacted.has_any_structural_or_content_change() && prev_doc != input.doc {
+        // Detect unannounced structural mutations when caller passed empty `changes` (`O(1)` check).
+        if !compacted.has_any_structural_or_content_change()
+            && prev_doc.block_count() != input.doc.block_count()
+        {
             return self.emit_auto_reset(
                 from_epoch,
                 to_epoch,
@@ -276,17 +322,25 @@ impl RenderSession {
         let toggle_override_active = input.toggle_states.is_some_and(|m| !m.is_empty());
 
         // 2. Fast path: ZERO document changes, mode unchanged, and no custom toggle override map!
-        let (next_tree, next_node_index, content_ops, mut diagnostics) =
+        let (tree_update, index_update, content_ops, mut diagnostics, needs_doc_refresh) =
             if !compacted.has_any_structural_or_content_change()
                 && !editor_mode_changed
                 && !toggle_override_active
             {
-                let mut cloned_tree = prev.tree.clone();
-                cloned_tree.epoch = to_epoch;
-                cloned_tree.context.theme_mode = input.theme_mode;
-                cloned_tree.context.composition =
-                    project_composition_annotation(input, self.cfg.offset_unit);
-                (cloned_tree, prev.node_index.clone(), Vec::new(), Vec::new())
+                let mut next_ctx = prev.tree.context.clone();
+                next_ctx.theme_mode = input.theme_mode;
+                next_ctx.composition = project_composition_annotation(input, self.cfg.offset_unit);
+                (
+                    TreeUpdate::InPlaceRoots {
+                        epoch: to_epoch,
+                        context: next_ctx,
+                        root_replacements: BTreeMap::new(),
+                    },
+                    IndexUpdate::Unchanged,
+                    Vec::new(),
+                    Vec::new(),
+                    false,
+                )
             } else {
                 self.generate_incremental_tree_and_ops(
                     prev,
@@ -329,18 +383,85 @@ impl RenderSession {
         let mut rmeter = RenderMeter::new(&mut base_meter, self.cfg.limits)?;
         rmeter.check_ops(content_ops.len().saturating_add(decoration_ops.len()))?;
 
-        let signals = build_context_signals(Some(prev), &next_tree, diagnostics);
+        let next_ctx_ref = match &tree_update {
+            TreeUpdate::InPlaceRoots { context, .. } => context,
+            TreeUpdate::Full(t) => &t.context,
+        };
+        let signals = build_context_signals_from_ctx(Some(prev), next_ctx_ref, diagnostics);
 
-        let body = if should_emit_economy_reset(&content_ops, &decoration_ops, &next_tree) {
-            UpdateBody::Reset {
-                reason: ResetReason::EconomyRule,
-                tree: next_tree.clone(),
-                decorations: next_decorations.clone(),
+        // Evaluate economy rule without cloning 100k root handles unless a reset is actually plausible!
+        let (tree_update, body) = match tree_update {
+            TreeUpdate::Full(t) => {
+                if should_emit_economy_reset(&content_ops, &decoration_ops, &t) {
+                    let body = UpdateBody::Reset {
+                        reason: ResetReason::EconomyRule,
+                        tree: t.clone(),
+                        decorations: next_decorations.clone(),
+                    };
+                    (TreeUpdate::Full(t), body)
+                } else {
+                    (
+                        TreeUpdate::Full(t),
+                        UpdateBody::Incremental {
+                            content_ops,
+                            decoration_ops,
+                        },
+                    )
+                }
             }
-        } else {
-            UpdateBody::Incremental {
-                content_ops,
-                decoration_ops,
+            TreeUpdate::InPlaceRoots {
+                epoch,
+                context,
+                root_replacements,
+            } => {
+                // O(1) short-circuit: only materialize full tree for economy check if patches could
+                // realistically rival full-tree bytes (small docs or huge edits).
+                let need_exact_check = !content_ops.is_empty() && prev.tree.root.len() <= 128;
+                if need_exact_check {
+                    let mut next_root = prev.tree.root.clone();
+                    for (rid, h) in &root_replacements {
+                        if let Some(&idx) = prev.root_pos.get(rid) {
+                            next_root[idx] = Arc::clone(h);
+                        }
+                    }
+                    let mat_tree = RenderTree {
+                        epoch,
+                        root: next_root,
+                        context: context.clone(),
+                    };
+                    if should_emit_economy_reset(&content_ops, &decoration_ops, &mat_tree) {
+                        let body = UpdateBody::Reset {
+                            reason: ResetReason::EconomyRule,
+                            tree: mat_tree.clone(),
+                            decorations: next_decorations.clone(),
+                        };
+                        (TreeUpdate::Full(mat_tree), body)
+                    } else {
+                        (
+                            TreeUpdate::InPlaceRoots {
+                                epoch,
+                                context,
+                                root_replacements,
+                            },
+                            UpdateBody::Incremental {
+                                content_ops,
+                                decoration_ops,
+                            },
+                        )
+                    }
+                } else {
+                    (
+                        TreeUpdate::InPlaceRoots {
+                            epoch,
+                            context,
+                            root_replacements,
+                        },
+                        UpdateBody::Incremental {
+                            content_ops,
+                            decoration_ops,
+                        },
+                    )
+                }
             }
         };
 
@@ -356,25 +477,55 @@ impl RenderSession {
         let encoded_len = encode_update_canonical(&candidate_update).len();
         rmeter.check_update_bytes(encoded_len)?;
 
-        // 6. Commit new session state atomically!
-        let next_doc_snap = if !compacted.has_any_structural_or_content_change() {
-            prev.doc_snapshot.clone()
-        } else {
-            DocumentSnapshot::capture(input.doc)
-        };
+        // 6. Commit new session state atomically (in-place O(touched) root, index & snapshot updates)!
         let next_seen_rev = changes
             .last()
             .map(|c| c.revision)
             .or(prev.last_seen_revision);
-        self.committed = Some(SessionState {
-            epoch: to_epoch,
-            last_seen_revision: next_seen_rev,
-            doc_snapshot: next_doc_snap,
-            tree: next_tree,
-            node_index: next_node_index,
-            decorations: next_decorations,
-            selection: next_selection,
-        });
+        let next_doc_snap_opt = if needs_doc_refresh {
+            Some(DocumentSnapshot::capture(input.doc))
+        } else {
+            None
+        };
+        if let Some(state) = self.committed.as_mut() {
+            state.epoch = to_epoch;
+            state.last_seen_revision = next_seen_rev;
+            if let Some(snap) = next_doc_snap_opt {
+                state.doc_snapshot = snap;
+            }
+            match tree_update {
+                TreeUpdate::InPlaceRoots {
+                    epoch,
+                    context,
+                    root_replacements,
+                } => {
+                    state.tree.epoch = epoch;
+                    state.tree.context = context;
+                    for (rid, handle) in root_replacements {
+                        if let Some(&idx) = state.root_pos.get(&rid) {
+                            state.tree.root[idx] = handle;
+                        }
+                    }
+                }
+                TreeUpdate::Full(full_tree) => {
+                    state.root_pos = index_root_positions(&full_tree);
+                    state.tree = full_tree;
+                }
+            }
+            match index_update {
+                IndexUpdate::Unchanged => {}
+                IndexUpdate::Patch(delta) => {
+                    for (k, v) in delta {
+                        state.node_index.insert(k, v);
+                    }
+                }
+                IndexUpdate::Full(full) => {
+                    state.node_index = full;
+                }
+            }
+            state.decorations = next_decorations;
+            state.selection = next_selection;
+        }
 
         Ok(candidate_update)
     }
@@ -389,7 +540,8 @@ impl RenderSession {
         let mut doc_meter = Meter::new(self.cfg.limits.to_doc_limits());
         let (tree, mut diagnostics) =
             build_full_at_epoch(input, &self.cfg, to_epoch, None, &mut doc_meter)?;
-        let (decorations, dec_diags) = project_decorations(input.doc, input.decorations, &self.cfg)?;
+        let (decorations, dec_diags) =
+            project_decorations(input.doc, input.decorations, &self.cfg)?;
         diagnostics =
             merge_diagnostics_bounded(diagnostics, dec_diags, self.cfg.limits.max_diagnostics)?;
         let next_selection = project_selection(
@@ -425,6 +577,7 @@ impl RenderSession {
             epoch: to_epoch,
             last_seen_revision: None,
             doc_snapshot: DocumentSnapshot::capture(input.doc),
+            root_pos: index_root_positions(&tree),
             node_index: index_tree_handles(&tree),
             tree,
             decorations,
@@ -457,6 +610,17 @@ impl RenderSession {
             dirty_self.extend(closure);
         }
 
+        // Special ultra-fast O(|dirty_self| * depth) path for localized in-place edits (e.g. typing
+        // in a 100k-block document!) — executed BEFORE walking `prev.tree.root` for `reuse_pool`!
+        if !global_attr_invalidate
+            && compacted.inserted_blocks.is_empty()
+            && compacted.deleted_blocks.is_empty()
+            && compacted.moved_blocks.is_empty()
+            && compacted.affected_parents.is_empty()
+        {
+            return self.fast_in_place_path_update(prev, input, &dirty_self, to_epoch);
+        }
+
         // Any block that has a dirty/inserted/moved/deleted descendant cannot reuse its old `Arc<BlockNode>`
         // verbatim because `BlockNode.children` changed; mark its ancestors in `cannot_reuse`.
         let mut cannot_reuse = dirty_self.clone();
@@ -474,8 +638,7 @@ impl RenderSession {
             }
         }
 
-        // Fast O(touched * depth) structural-sharing rebuild when only a single root subtree or small set changed!
-        // Build `reuse_pool` of clean top-most subtrees from `prev.node_index`.
+        // Build `reuse_pool` of clean top-most subtrees from `prev.tree.root`.
         let reuse_pool: BTreeMap<BlockId, BlockNodeHandle> = if cannot_reuse.is_empty() {
             prev.node_index.clone()
         } else {
@@ -493,29 +656,17 @@ impl RenderSession {
             pool
         };
 
-        // Special ultra-fast O(depth) path for localized edits (e.g. typing in a 100k-block document!):
-        // When `ParentId::Root` was NOT structurally modified and only `<= 8` root subtrees are in `cannot_reuse`,
-        // rebuild ONLY those dirty root subtrees and clone the remaining 99,999 root `Arc<BlockNode>` handles in O(roots) / O(touched)!
-        // Even better: when `compacted.inserted_blocks`, `deleted_blocks`, `moved_blocks`, `affected_parents` are ALL empty
-        // and `!global_attr_invalidate`, ONLY `dirty_self` blocks changed content/attrs! We can splice those updated
-        // `BlockNode`s up their ancestor paths in `O(dirty_self.len() * depth)` WITHOUT even scanning `next_doc.root_block_ids()`!!
-        if !global_attr_invalidate
-            && compacted.inserted_blocks.is_empty()
-            && compacted.deleted_blocks.is_empty()
-            && compacted.moved_blocks.is_empty()
-            && compacted.affected_parents.is_empty()
-        {
-            return self.fast_in_place_path_update(prev, input, &dirty_self, &reuse_pool, to_epoch);
-        }
-
         // General structural change path: build `next_tree` reusing `reuse_pool` for untouched subtrees,
         // then emit structural + dirty block operations!
         let mut doc_meter = Meter::new(self.cfg.limits.to_doc_limits());
-        let (next_tree, diagnostics) =
-            build_full_at_epoch(input, &self.cfg, to_epoch, Some(&reuse_pool), &mut doc_meter)?;
+        let (next_tree, diagnostics) = build_full_at_epoch(
+            input,
+            &self.cfg,
+            to_epoch,
+            Some(&reuse_pool),
+            &mut doc_meter,
+        )?;
 
-        // Verify caller's `changes` were complete: if a block outside `dirty_self` changed local fields
-        // (meaning caller omitted a ChangeSet!), fall back cleanly to `diff_trees` (`§9.3`).
         let next_index = index_tree_handles(&next_tree);
         let ops = build_structural_and_dirty_ops(
             &prev.tree,
@@ -526,7 +677,13 @@ impl RenderSession {
             self.cfg.offset_unit,
         );
 
-        Ok((next_tree, next_index, ops, diagnostics))
+        Ok((
+            TreeUpdate::Full(next_tree),
+            IndexUpdate::Full(next_index),
+            ops,
+            diagnostics,
+            true,
+        ))
     }
 
     /// `O(|dirty_self| * depth)` surgical path rebuild for pure in-place updates (typing, mark toggle,
@@ -536,44 +693,76 @@ impl RenderSession {
         prev: &SessionState,
         input: &RenderInput<'_>,
         dirty_self: &BTreeSet<BlockId>,
-        reuse_pool: &BTreeMap<BlockId, BlockNodeHandle>,
         to_epoch: RenderEpoch,
     ) -> Result<IncrementalBuildOutput, RenderError> {
-        let mut next_index = prev.node_index.clone();
+        let mut staged_index: BTreeMap<BlockId, BlockNodeHandle> = BTreeMap::new();
         let mut diagnostics = Vec::new();
         let mut ops = Vec::new();
+        let mut needs_doc_refresh = false;
+        let prev_doc = prev.doc_snapshot.as_document();
 
         // Sort `dirty_self` by descending depth so dirty children update before dirty ancestors!
         let mut by_depth: Vec<(usize, BlockId)> = Vec::with_capacity(dirty_self.len());
         for &id in dirty_self {
-            if input.doc.block(id).is_none() || !prev.node_index.contains_key(&id) {
-                // Caller passed stale/incomplete ChangeSets -> fall back to full diff!
+            let Some(nb) = input.doc.block(id) else {
                 let mut dm = Meter::new(self.cfg.limits.to_doc_limits());
                 let (full_tree, diags) =
                     build_full_at_epoch(input, &self.cfg, to_epoch, None, &mut dm)?;
                 let full_idx = index_tree_handles(&full_tree);
                 let full_ops = diff_trees(&prev.tree, &full_tree);
-                return Ok((full_tree, full_idx, full_ops, diags));
+                return Ok((
+                    TreeUpdate::Full(full_tree),
+                    IndexUpdate::Full(full_idx),
+                    full_ops,
+                    diags,
+                    true,
+                ));
+            };
+            if !prev.node_index.contains_key(&id) {
+                let mut dm = Meter::new(self.cfg.limits.to_doc_limits());
+                let (full_tree, diags) =
+                    build_full_at_epoch(input, &self.cfg, to_epoch, None, &mut dm)?;
+                let full_idx = index_tree_handles(&full_tree);
+                let full_ops = diff_trees(&prev.tree, &full_tree);
+                return Ok((
+                    TreeUpdate::Full(full_tree),
+                    IndexUpdate::Full(full_idx),
+                    full_ops,
+                    diags,
+                    true,
+                ));
+            }
+            if let Some(pb) = prev_doc.block(id) {
+                if pb.block_type != nb.block_type
+                    || pb.parent_id != nb.parent_id
+                    || pb.properties != nb.properties
+                {
+                    needs_doc_refresh = true;
+                }
+            } else {
+                needs_doc_refresh = true;
             }
             let d = input.doc.nesting_depth(id).unwrap_or(1);
             by_depth.push((d, id));
         }
         by_depth.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
 
-        // Build each dirty block using `next_index` as reuse pool for its children, then bubble up ancestors!
+        // Build each dirty block using a tiny O(children_of(id)) child reuse pool, then bubble up ancestors!
         let mut dirty_roots_updated: BTreeMap<BlockId, BlockNodeHandle> = BTreeMap::new();
         let mut op_candidates: Vec<(BlockId, PatchOp)> = Vec::new();
 
         for (_, id) in by_depth {
-            next_index.remove(&id);
+            let mut local_reuse: BTreeMap<BlockId, BlockNodeHandle> = BTreeMap::new();
+            for &cid in input.doc.children_of(ParentId::Block(id)) {
+                if let Some(h) = staged_index.get(&cid).or_else(|| prev.node_index.get(&cid)) {
+                    local_reuse.insert(cid, Arc::clone(h));
+                }
+            }
             let mut dm = Meter::new(self.cfg.limits.to_doc_limits());
             let (rebuilt_handle, sub_diags) =
-                build_subtree_with_reuse(input, id, &self.cfg, Some(&next_index), &mut dm)?;
-            diagnostics = merge_diagnostics_bounded(
-                diagnostics,
-                sub_diags,
-                self.cfg.limits.max_diagnostics,
-            )?;
+                build_subtree_with_reuse(input, id, &self.cfg, Some(&local_reuse), &mut dm)?;
+            diagnostics =
+                merge_diagnostics_bounded(diagnostics, sub_diags, self.cfg.limits.max_diagnostics)?;
 
             let prev_handle = &prev.node_index[&id];
             let mut local_ops = Vec::new();
@@ -587,31 +776,23 @@ impl RenderSession {
                 op_candidates.push((id, lop));
             }
 
-            next_index.insert(id, Arc::clone(&rebuilt_handle));
-            bubble_up_ancestors(input.doc, id, rebuilt_handle, &mut next_index, &mut dirty_roots_updated);
+            staged_index.insert(id, Arc::clone(&rebuilt_handle));
+            bubble_up_ancestors(
+                input.doc,
+                id,
+                rebuilt_handle,
+                &prev.node_index,
+                &mut staged_index,
+                &mut dirty_roots_updated,
+            );
         }
 
         // Order emitted ops in canonical document order (`order_endpoints_preorder` LCA comparator, O(k log k * depth))!
-        op_candidates.sort_by(|(a_id, _), (b_id, _)| compare_blocks_preorder(input.doc, *a_id, *b_id));
+        op_candidates
+            .sort_by(|(a_id, _), (b_id, _)| compare_blocks_preorder(input.doc, *a_id, *b_id));
         for (_, op) in op_candidates {
             ops.push(op);
         }
-
-        let _ = reuse_pool;
-        let next_root: Vec<BlockNodeHandle> = if dirty_roots_updated.is_empty() {
-            prev.tree.root.clone()
-        } else {
-            prev.tree
-                .root
-                .iter()
-                .map(|h| {
-                    dirty_roots_updated
-                        .get(&h.id)
-                        .cloned()
-                        .unwrap_or_else(|| Arc::clone(h))
-                })
-                .collect()
-        };
 
         let mut next_context = prev.tree.context.clone();
         next_context.theme_mode = input.theme_mode;
@@ -619,12 +800,17 @@ impl RenderSession {
         next_context.editable = matches!(input.editor_mode, ravz_editor::EditorMode::Editable);
         next_context.composition = project_composition_annotation(input, self.cfg.offset_unit);
 
-        let next_tree = RenderTree {
-            epoch: to_epoch,
-            root: next_root,
-            context: next_context,
-        };
-        Ok((next_tree, next_index, ops, diagnostics))
+        Ok((
+            TreeUpdate::InPlaceRoots {
+                epoch: to_epoch,
+                context: next_context,
+                root_replacements: dirty_roots_updated,
+            },
+            IndexUpdate::Patch(staged_index),
+            ops,
+            diagnostics,
+            needs_doc_refresh,
+        ))
     }
 }
 
@@ -632,7 +818,8 @@ fn bubble_up_ancestors(
     doc: &ravz_doc::Document,
     mut child_id: BlockId,
     mut child_handle: BlockNodeHandle,
-    next_index: &mut BTreeMap<BlockId, BlockNodeHandle>,
+    prev_index: &BTreeMap<BlockId, BlockNodeHandle>,
+    staged_index: &mut BTreeMap<BlockId, BlockNodeHandle>,
     dirty_roots_updated: &mut BTreeMap<BlockId, BlockNodeHandle>,
 ) {
     while let Some(cblock) = doc.block(child_id) {
@@ -642,7 +829,8 @@ fn bubble_up_ancestors(
                 break;
             }
             ParentId::Block(pid) => {
-                let Some(prev_parent) = next_index.get(&pid) else {
+                let Some(prev_parent) = staged_index.get(&pid).or_else(|| prev_index.get(&pid))
+                else {
                     break;
                 };
                 let mut cloned_parent = prev_parent.as_ref().clone();
@@ -653,7 +841,7 @@ fn bubble_up_ancestors(
                     }
                 }
                 let new_parent_handle = Arc::new(cloned_parent);
-                next_index.insert(pid, Arc::clone(&new_parent_handle));
+                staged_index.insert(pid, Arc::clone(&new_parent_handle));
                 child_id = pid;
                 child_handle = new_parent_handle;
             }
@@ -698,11 +886,7 @@ fn mark_ancestors(doc: &ravz_doc::Document, mut cur: BlockId, set: &mut BTreeSet
     }
 }
 
-fn compare_blocks_preorder(
-    doc: &ravz_doc::Document,
-    a: BlockId,
-    b: BlockId,
-) -> std::cmp::Ordering {
+fn compare_blocks_preorder(doc: &ravz_doc::Document, a: BlockId, b: BlockId) -> std::cmp::Ordering {
     if a == b {
         return std::cmp::Ordering::Equal;
     }
@@ -756,28 +940,33 @@ fn build_context_signals(
     next_tree: &RenderTree,
     diagnostics: Vec<ravz_doc::Diagnostic>,
 ) -> ContextSignals {
+    build_context_signals_from_ctx(prev, &next_tree.context, diagnostics)
+}
+
+fn build_context_signals_from_ctx(
+    prev: Option<&SessionState>,
+    next_ctx: &crate::tree::TreeContext,
+    diagnostics: Vec<ravz_doc::Diagnostic>,
+) -> ContextSignals {
     let theme_changed = match prev {
-        Some(p) if p.tree.context.theme_mode != next_tree.context.theme_mode => Some((
-            next_tree.context.theme_mode,
-            TOKEN_CONTRACT_VERSION,
-        )),
-        _ => None,
-    };
-    let editor_mode_changed = match prev {
-        Some(p) if p.tree.context.editor_mode != next_tree.context.editor_mode => {
-            Some(next_tree.context.editor_mode)
+        Some(p) if p.tree.context.theme_mode != next_ctx.theme_mode => {
+            Some((next_ctx.theme_mode, TOKEN_CONTRACT_VERSION))
         }
         _ => None,
     };
+    let editor_mode_changed = match prev {
+        Some(p) if p.tree.context.editor_mode != next_ctx.editor_mode => Some(next_ctx.editor_mode),
+        _ => None,
+    };
     let composition_changed = match prev {
-        Some(p) => p.tree.context.composition != next_tree.context.composition,
-        None => next_tree.context.composition.is_some(),
+        Some(p) => p.tree.context.composition != next_ctx.composition,
+        None => next_ctx.composition.is_some(),
     };
     ContextSignals {
         theme_changed,
         editor_mode_changed,
         composition_changed,
-        composition: next_tree.context.composition.clone(),
+        composition: next_ctx.composition.clone(),
         diagnostics,
     }
 }

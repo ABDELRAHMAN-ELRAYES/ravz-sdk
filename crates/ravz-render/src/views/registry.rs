@@ -12,7 +12,9 @@ use crate::config::{LinkClassification, LinkPolicy, RenderMeter};
 use crate::error::RenderError;
 use crate::ports::a11y::A11yRole;
 use crate::style::BlockRole;
-use crate::views::island::{push_escaped_json_str, IslandFallback, IslandInteraction, IslandSpec, SizePolicy};
+use crate::views::island::{
+    push_escaped_json_str, IslandFallback, IslandInteraction, IslandSpec, SizePolicy,
+};
 
 /// High-level render structural class for a block node (`§6.1`, `§10.2`).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -236,8 +238,12 @@ pub type Attrs = BTreeMap<AttrKey, AttrValue>;
 /// Closed, pure, total transform vocabulary mapping document properties into [`Attrs`] (`§10.2`).
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum AttrTransform {
-    CopyBool { default: Option<bool> },
-    CopyInt { default: Option<i64> },
+    CopyBool {
+        default: Option<bool>,
+    },
+    CopyInt {
+        default: Option<i64>,
+    },
     ClampInt {
         min: i64,
         max: i64,
@@ -247,8 +253,12 @@ pub enum AttrTransform {
         allowed: Vec<String>,
         fallback: String,
     },
-    BoundedString { max_bytes: usize },
-    MediaAssetRef { max_bytes: usize },
+    BoundedString {
+        max_bytes: usize,
+    },
+    MediaAssetRef {
+        max_bytes: usize,
+    },
     ClassifiedUrl,
     PositiveAspectRatio,
 }
@@ -468,7 +478,10 @@ impl ViewSpec {
         match (&self.children_layout, &def.child_constraint) {
             (ChildrenLayoutHint::None, _) => {}
             (_, ChildConstraint::Disallowed)
-                if !matches!(self.table_semantics, Some(TableSemanticsKind::PropertyMatrix)) =>
+                if !matches!(
+                    self.table_semantics,
+                    Some(TableSemanticsKind::PropertyMatrix)
+                ) =>
             {
                 return Err(RenderError::InvalidViewRegistry {
                     detail: format!(
@@ -558,7 +571,10 @@ impl ViewRegistryBuilder {
                 return Ok(());
             }
             return Err(RenderError::InvalidViewRegistry {
-                detail: format!("conflicting duplicate ViewSpec for {:?}", spec.kind.as_str()),
+                detail: format!(
+                    "conflicting duplicate ViewSpec for {:?}",
+                    spec.kind.as_str()
+                ),
             });
         }
         self.specs.insert(spec.kind.clone(), spec);
