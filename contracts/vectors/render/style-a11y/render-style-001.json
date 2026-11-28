@@ -3,7 +3,7 @@
   "contract_version": 1,
   "area": "render",
   "provenance": "spec",
-  "description": "Style role block.heading_1 resolves exact Q26.6 token dimensions and mode-specific foreground/background colors.",
+  "description": "Style role block.heading.1 resolves exact Q26.6 token dimensions and mode-specific foreground/background colors.",
   "covers": [
     "REN-012"
   ],
@@ -12,19 +12,19 @@
     "tokens",
     "high-contrast"
   ],
-  "citation": "contracts/tokens/tokens.json v1 (bodyFontSize=16px=1024 Q26.6, heading1=32px=2048 Q26.6 across light/dark/high-contrast)",
+  "citation": "contracts/tokens/tokens.json v1 (bodyFontSize=16px=1024 Q26.6, heading1FontSize=28px=1792 Q26.6, bodyLineHeight=24px=1536 Q26.6 across light/dark/high-contrast)",
   "input": {
     "call": "style.resolve",
-    "role": "block.heading_1",
+    "role": "block.heading.1",
     "themeMode": "high-contrast"
   },
   "expected": {
-    "requestedRole": "block.heading_1",
-    "resolvedRole": "block.heading_1",
+    "requestedRole": "block.heading.1",
+    "resolvedRole": "block.heading.1",
     "themeMode": "high-contrast",
     "usedFallback": false,
-    "fontSize64": 2048,
-    "lineHeight64": 2560,
+    "fontSize64": 1792,
+    "lineHeight64": 1536,
     "diagnosticCode": null
   }
 }

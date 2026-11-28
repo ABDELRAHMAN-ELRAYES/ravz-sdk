@@ -82,7 +82,10 @@
         "mode": "incremental",
         "contentOps": [],
         "signals": {
-          "themeChanged": "dark"
+          "themeChanged": {
+            "mode": "dark",
+            "tokenContractVersion": 1
+          }
         }
       }
     ]

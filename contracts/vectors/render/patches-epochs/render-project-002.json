@@ -56,10 +56,11 @@
       {
         "id": 1,
         "class": "island",
+        "text": "",
         "island": {
           "kind": "ext.chart",
-          "usedFallback": true,
-          "fallbackText": "[Chart Fallback]"
+          "supported": false,
+          "fallbackRole": "block.unsupported"
         }
       }
     ]

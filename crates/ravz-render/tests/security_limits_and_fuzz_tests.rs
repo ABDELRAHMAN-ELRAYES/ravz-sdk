@@ -111,7 +111,9 @@ fn iterative_drop_of_deep_render_tree_succeeds_on_small_256kib_stack() {
             drop(deep_tree);
         })
         .unwrap();
-    handle.join().expect("deep RenderTree drop must not overflow 256 KiB stack");
+    handle
+        .join()
+        .expect("deep RenderTree drop must not overflow 256 KiB stack");
 }
 
 #[test]
@@ -184,7 +186,8 @@ fn fault_injection_mid_update_leaves_render_session_completely_unchanged_and_res
 }
 
 #[test]
-fn every_render_limit_ren_019_through_ren_028_and_cancellation_trips_cleanly_without_partial_state() {
+fn every_render_limit_ren_019_through_ren_028_and_cancellation_trips_cleanly_without_partial_state()
+{
     let mut schema = BlockRegistry::with_builtins();
     let isl_kind = BlockTypeId::new("vendor.big_island").unwrap();
     schema
@@ -272,10 +275,7 @@ fn every_render_limit_ren_019_through_ren_028_and_cancellation_trips_cleanly_wit
                 content: RichText::empty(),
                 properties: Some({
                     let mut m = PropertyMap::new();
-                    m.insert(
-                        "payload".to_owned(),
-                        PropertyValue::String("x".repeat(200)),
-                    );
+                    m.insert("payload".to_owned(), PropertyValue::String("x".repeat(200)));
                     m
                 }),
             },
@@ -529,7 +529,10 @@ fn every_render_limit_ren_019_through_ren_028_and_cancellation_trips_cleanly_wit
         .fragments(&doc, &views, OffsetUnit::Utf16, &frag_limits)
         .unwrap()
         .collect();
-    assert_eq!(frag_results.last().unwrap().as_ref().unwrap_err().code(), codes::REN_028);
+    assert_eq!(
+        frag_results.last().unwrap().as_ref().unwrap_err().code(),
+        codes::REN_028
+    );
 
     // Cooperative cancellation (`SER-CANCELLED`): pre-cancelled token cancels cleanly on >=64 blocks!
     let mut big_ids = SeededIdGenerator::new(70, 80);
@@ -612,7 +615,10 @@ fn hostile_render_corpus_and_all_seven_structured_fuzz_targets_execute_cleanly()
                     )
                     .unwrap();
                 let mut cprops = PropertyMap::new();
-                cprops.insert("language".to_owned(), PropertyValue::String(lang.to_owned()));
+                cprops.insert(
+                    "language".to_owned(),
+                    PropertyValue::String(lang.to_owned()),
+                );
                 let b_c = doc
                     .insert_block(
                         ParentId::Root,
@@ -648,7 +654,10 @@ fn hostile_render_corpus_and_all_seven_structured_fuzz_targets_execute_cleanly()
                     &mut m,
                 )
                 .unwrap();
-                assert_eq!(tree.find_block(b_p).unwrap().content.to_canonical_text(), text);
+                assert_eq!(
+                    tree.find_block(b_p).unwrap().content.to_canonical_text(),
+                    text
+                );
                 assert_eq!(tree.find_block(b_c).unwrap().role.as_str(), "block.code");
             }
             "link-classification" => {
@@ -869,7 +878,10 @@ fn hostile_render_corpus_and_all_seven_structured_fuzz_targets_execute_cleanly()
                     )
                     .unwrap();
                 r.apply_update(&u).unwrap();
-                assert_eq!(r.apply_update(&u).unwrap_err().code().as_str(), "RESYNC_REQUIRED");
+                assert_eq!(
+                    r.apply_update(&u).unwrap_err().code().as_str(),
+                    "RESYNC_REQUIRED"
+                );
             }
             "geometry" => {
                 let stale = inp.get("staleEpoch").unwrap().as_i64().unwrap() as u64;
@@ -896,7 +908,10 @@ fn hostile_render_corpus_and_all_seven_structured_fuzz_targets_execute_cleanly()
                     height: FixedPx(64),
                     direction: VisualDirection::Ltr,
                 };
-                assert_eq!(bad_rect.validate().unwrap_err().code(), codes::INVALID_ARGUMENT);
+                assert_eq!(
+                    bad_rect.validate().unwrap_err().code(),
+                    codes::INVALID_ARGUMENT
+                );
             }
             "limits" => {
                 let max_n = inp.get("maxNodes").unwrap().as_i64().unwrap() as usize;

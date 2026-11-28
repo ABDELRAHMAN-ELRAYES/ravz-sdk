@@ -14,9 +14,7 @@ use ravz_editor::history::Clock;
 use ravz_editor::plugins::{Decoration, DecorationId, DecorationTarget};
 use ravz_editor::{EditorConfig, EditorEngine, InputIntent};
 
-use ravz_render::testing::{
-    run_random_editor_render_session, FakeLayout, FakeLayoutConfig,
-};
+use ravz_render::testing::{run_random_editor_render_session, FakeLayout, FakeLayoutConfig};
 use ravz_render::{
     apply_patches, build_full, encode_render_tree_canonical, pretty_print_projection,
     BlockMetricsCache, CaretAffinity, CaretRectQuery, GeometryPort, HitRegion, HitTestQuery,
@@ -56,7 +54,8 @@ fn model_based_random_editor_sessions_hold_across_utf8_utf16_and_scalar_units() 
 }
 
 #[test]
-fn one_char_edit_in_large_document_emits_single_text_edit_and_selection_or_theme_emits_zero_content_ops() {
+fn one_char_edit_in_large_document_emits_single_text_edit_and_selection_or_theme_emits_zero_content_ops(
+) {
     let schema = BlockRegistry::with_builtins();
     let views = Arc::new(ViewRegistry::with_builtins(&schema).unwrap());
     let mut ids = SeededIdGenerator::new(11, 22);
@@ -302,9 +301,10 @@ fn coalescing_create_then_delete_cancels_and_epoch_protocol_recovers_on_reset() 
         .unwrap();
     // Create-then-delete cancelled: zero BlockInsert/BlockRemove emitted!
     if let UpdateBody::Incremental { content_ops, .. } = &u_c.body {
-        assert!(!content_ops
-            .iter()
-            .any(|op| matches!(op, PatchOp::BlockInsert { .. } | PatchOp::BlockRemove { .. })));
+        assert!(!content_ops.iter().any(|op| matches!(
+            op,
+            PatchOp::BlockInsert { .. } | PatchOp::BlockRemove { .. }
+        )));
     }
     ren_coalesced.apply_update(&u_c).unwrap();
 
@@ -356,7 +356,10 @@ fn atomic_patch_apply_rejects_cycles_duplicates_and_bad_offsets_leaving_tree_byt
                 content: ravz_doc::richtext::RichText::plain("Parent"),
                 properties: Some({
                     let mut m = PropertyMap::new();
-                    m.insert("collapsed_default".to_owned(), ravz_doc::PropertyValue::Bool(false));
+                    m.insert(
+                        "collapsed_default".to_owned(),
+                        ravz_doc::PropertyValue::Bool(false),
+                    );
                     m
                 }),
             },
@@ -508,14 +511,7 @@ fn fake_layout_geometry_satisfies_caret_hit_test_inversion_rtl_affinity_and_stal
         columns_per_line: 10,
         ..FakeLayoutConfig::default()
     };
-    let layout = FakeLayout::from_tree(
-        &doc,
-        &views,
-        &tree,
-        fake_cfg,
-        BTreeSet::new(),
-        unavailable,
-    );
+    let layout = FakeLayout::from_tree(&doc, &views, &tree, fake_cfg, BTreeSet::new(), unavailable);
 
     // Push metrics cache (`ADR R04`): accepts epoch 5, rejects stale epoch 4, reports unavailable on `b_unavail`
     let mut cache = BlockMetricsCache::new(RenderEpoch::new(5));
@@ -557,7 +553,10 @@ fn fake_layout_geometry_satisfies_caret_hit_test_inversion_rtl_affinity_and_stal
                 .unwrap();
             hit.validate(RenderEpoch::new(5), &doc).unwrap();
             assert_eq!(hit.block_id, b_ltr);
-            assert_eq!(hit.offset, off, "inversion mismatch at off={off} affinity={affinity:?}");
+            assert_eq!(
+                hit.offset, off,
+                "inversion mismatch at off={off} affinity={affinity:?}"
+            );
         }
     }
 

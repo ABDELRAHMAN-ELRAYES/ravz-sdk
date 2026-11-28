@@ -3,7 +3,7 @@
   "contract_version": 1,
   "area": "render",
   "provenance": "spec",
-  "description": "Hostile javascript: link mark is classified unsafe with REN-015 diagnostic while https: link is classified safe.",
+  "description": "Link outside configured LinkPolicy allowlist classifies as unknown and inert while https: link classifies as safe.",
   "covers": [
     "REN-015",
     "REN-012"
@@ -12,9 +12,15 @@
     "security",
     "links"
   ],
-  "citation": "ADR R12 & OWASP XSS Prevention (javascript: classified unsafe and rendered inert without inline.link style)",
+  "citation": "ADR R12 & REN-015 (links outside configured LinkPolicy.allowedSchemes classify as unknown and render inert without inline.link style)",
   "input": {
     "call": "build",
+    "linkPolicy": {
+      "allowedSchemes": [
+        "https"
+      ],
+      "allowRelative": false
+    },
     "blocks": [
       {
         "id": 1,
@@ -36,11 +42,11 @@
           },
           {
             "kind": "text",
-            "text": "Trap",
+            "text": "Legacy",
             "marks": [
               {
                 "kind": "link",
-                "href": "javascript:alert(1)"
+                "href": "http://legacy.example"
               }
             ]
           }
@@ -58,7 +64,7 @@
         {
           "id": 1,
           "content": {
-            "kind": "rich",
+            "mode": "rich",
             "runs": [
               {
                 "text": "Safe",
@@ -67,7 +73,7 @@
                 ],
                 "link": {
                   "href": "https://ravz.dev",
-                  "safety": "safe"
+                  "classification": "safe"
                 }
               },
               {
@@ -75,11 +81,13 @@
                 "styles": []
               },
               {
-                "text": "Trap",
-                "styles": [],
+                "text": "Legacy",
+                "styles": [
+                  "inline.link"
+                ],
                 "link": {
-                  "href": "javascript:alert(1)",
-                  "safety": "unsafe"
+                  "href": "http://legacy.example",
+                  "classification": "unknown"
                 }
               }
             ]

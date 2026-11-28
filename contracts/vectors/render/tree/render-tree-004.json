@@ -54,7 +54,7 @@
           "id": 10,
           "kind": "future_ext.timeline",
           "class": "placeholder",
-          "role": "block.placeholder",
+          "role": "block.unsupported",
           "editable": false
         }
       ]

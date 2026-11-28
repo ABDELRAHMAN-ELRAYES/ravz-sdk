@@ -79,7 +79,9 @@ pub fn naive_list_ordinals(
                 doc.block(sid)
                     .and_then(|b| b.properties.get("start"))
                     .and_then(|v| match v {
-                        PropertyValue::Int(n) if *n >= 1 => Some(u32::try_from(*n).unwrap_or(u32::MAX)),
+                        PropertyValue::Int(n) if *n >= 1 => {
+                            Some(u32::try_from(*n).unwrap_or(u32::MAX))
+                        }
                         _ => None,
                     })
             } else {
@@ -199,7 +201,11 @@ pub fn naive_per_scalar_segments(
             && slots[idx].decs == slots[seg_start_idx].decs;
         if !same {
             let text: String = slots[seg_start_idx..idx].iter().map(|s| s.ch).collect();
-            let decoration_ids = slots[seg_start_idx].decs.iter().map(|(_, id)| *id).collect();
+            let decoration_ids = slots[seg_start_idx]
+                .decs
+                .iter()
+                .map(|(_, id)| *id)
+                .collect();
             out.push(DecorationSegment {
                 start: unit_at_scalar[seg_start_idx],
                 end: unit_at_scalar[idx],
@@ -228,10 +234,12 @@ pub fn naive_selection_fragments(
         };
         match views.get(&b.block_type) {
             None => true,
-            Some(spec) => matches!(
-                spec.view_class,
-                ViewClass::Island | ViewClass::Leaf | ViewClass::Placeholder
-            ) || spec.content_mapping == ContentMapping::None,
+            Some(spec) => {
+                matches!(
+                    spec.view_class,
+                    ViewClass::Island | ViewClass::Leaf | ViewClass::Placeholder
+                ) || spec.content_mapping == ContentMapping::None
+            }
         }
     };
 
@@ -255,11 +263,9 @@ pub fn naive_selection_fragments(
         SelectionView::Blocks(ids) => {
             let mut out = Vec::new();
             for &id in ids {
-                let b = doc
-                    .block(id)
-                    .ok_or_else(|| RenderError::InvalidSelection {
-                        detail: "missing block".to_owned(),
-                    })?;
+                let b = doc.block(id).ok_or_else(|| RenderError::InvalidSelection {
+                    detail: "missing block".to_owned(),
+                })?;
                 let end = unit.measure_text(&b.content.to_plain_text())?;
                 out.push(SelectionFragment {
                     block_id: id,
@@ -286,18 +292,24 @@ pub fn naive_selection_fragments(
                     detail: "missing focus".to_owned(),
                 })?;
 
-            let (start_ep, end_ep, s_idx, e_idx): (SelectionEndpoint, SelectionEndpoint, usize, usize) =
-                if a_pos < f_pos || (a_pos == f_pos && anchor.offset <= focus.offset) {
-                    (*anchor, *focus, a_pos, f_pos)
-                } else {
-                    (*focus, *anchor, f_pos, a_pos)
-                };
+            let (start_ep, end_ep, s_idx, e_idx): (
+                SelectionEndpoint,
+                SelectionEndpoint,
+                usize,
+                usize,
+            ) = if a_pos < f_pos || (a_pos == f_pos && anchor.offset <= focus.offset) {
+                (*anchor, *focus, a_pos, f_pos)
+            } else {
+                (*focus, *anchor, f_pos, a_pos)
+            };
 
             let mut out = Vec::new();
             for &bid in &preorder[s_idx..=e_idx] {
-                let b = doc.block(bid).ok_or_else(|| RenderError::InvalidSelection {
-                    detail: "missing block".to_owned(),
-                })?;
+                let b = doc
+                    .block(bid)
+                    .ok_or_else(|| RenderError::InvalidSelection {
+                        detail: "missing block".to_owned(),
+                    })?;
                 let plain = b.content.to_plain_text();
                 let full_end = unit.measure_text(&plain)?;
                 let s = if bid == start_ep.block_id {
