@@ -12,4 +12,5 @@ workspace = true
 [dependencies]
 ravz-doc = { path = "../../../../crates/ravz-doc" }
 ravz-editor = { path = "../../../../crates/ravz-editor" }
+ravz-render = { path = "../../../../crates/ravz-render", features = ["testing"] }
 ravz-conformance = { path = "../../../../crates/ravz-conformance" }
