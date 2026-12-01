@@ -26,8 +26,8 @@ pub use commands::{
     compute_capabilities_uncached, Capabilities, CapabilitiesCache, Command, CommandRegistry,
 };
 pub use dispatch::{
-    ChangeSubscriber, DeferredCommandQueue, EditorEngine, PendingCommit, RemoteBatchError,
-    RevertReport, SubscriberTopics,
+    ChangeSubscriber, DeferredCommandQueue, EditorCheckpoint, EditorEngine, PendingCommit,
+    RemoteBatchError, RevertReport, SubscriberTopics,
 };
 pub use error::EditorError;
 pub use input::composition::{minimal_common_diff, CompositionConflictPolicy, CompositionState};

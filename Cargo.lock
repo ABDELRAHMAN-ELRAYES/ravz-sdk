@@ -3,6 +3,16 @@
 version = 3
 
 [[package]]
+name = "ravz-api"
+version = "0.1.0"
+dependencies = [
+ "ravz-api",
+ "ravz-doc",
+ "ravz-editor",
+ "ravz-render",
+]
+
+[[package]]
 name = "ravz-architecture-tests"
 version = "0.1.0"
 dependencies = [
@@ -14,6 +24,7 @@ dependencies = [
 name = "ravz-conformance"
 version = "0.1.0"
 dependencies = [
+ "ravz-api",
  "ravz-doc",
  "ravz-editor",
  "ravz-render",
@@ -44,8 +55,7 @@ dependencies = [
 name = "ravz-ffi"
 version = "0.1.0"
 dependencies = [
- "ravz-doc",
- "ravz-editor",
+ "ravz-api",
 ]
 
 [[package]]
@@ -75,4 +85,18 @@ dependencies = [
  "ravz-doc",
  "ravz-editor",
  "ravz-ffi",
+]
+
+[[package]]
+name = "ravz-uniffi"
+version = "0.1.0"
+dependencies = [
+ "ravz-api",
+]
+
+[[package]]
+name = "ravz-wasm"
+version = "0.1.0"
+dependencies = [
+ "ravz-api",
 ]

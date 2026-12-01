@@ -1,0 +1,23 @@
+[package]
+name = "ravz-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Ravz SDK Phase 4 public runtime facade: protocol envelope, generational handles, fault containment, event sequencing, and host-service seams."
+
+[lints]
+workspace = true
+
+[features]
+default = []
+testing = ["ravz-render/testing"]
+
+[dependencies]
+ravz-doc = { path = "../ravz-doc" }
+ravz-editor = { path = "../ravz-editor" }
+ravz-render = { path = "../ravz-render" }
+
+[dev-dependencies]
+ravz-api = { path = ".", features = ["testing"] }

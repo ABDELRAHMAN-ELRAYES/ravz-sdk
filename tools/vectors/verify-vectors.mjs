@@ -85,19 +85,24 @@ export function validateProvenanceRecord(obj, label, registeredCodes) {
     `${label}: missing or invalid provenance '${obj.provenance}' (expected one of oracle, hand-derived, spec)`,
   );
 
-  // Phase 3+ strict provenance metadata & float-free enforcement on render vectors
-  if (obj.area === 'render' || label.includes('vectors/render/')) {
+  // Phase 3+ strict provenance metadata & float-free enforcement on render & api vectors
+  if (
+    obj.area === 'render' ||
+    obj.area === 'api' ||
+    label.includes('vectors/render/') ||
+    label.includes('vectors/api/')
+  ) {
     assertFloatFreeJson(obj, label);
     if (obj.provenance === 'hand-derived') {
       assert.ok(
         typeof obj.rationale === 'string' && obj.rationale.trim().length >= 8,
-        `${label}: hand-derived render vector requires non-empty 'rationale'`,
+        `${label}: hand-derived render/api vector requires non-empty 'rationale'`,
       );
     }
     if (obj.provenance === 'spec') {
       assert.ok(
         typeof obj.citation === 'string' && obj.citation.trim().length >= 4,
-        `${label}: spec render vector requires non-empty 'citation'`,
+        `${label}: spec render/api vector requires non-empty 'citation'`,
       );
     }
   }
@@ -189,7 +194,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const rel = path.relative(ROOT, file);
     const raw = fs.readFileSync(file, 'utf8');
     const parsed = JSON.parse(raw);
-    if (parsed.area === 'render' || rel.includes('vectors/render/')) {
+    if (
+      parsed.area === 'render' ||
+      parsed.area === 'api' ||
+      rel.includes('vectors/render/') ||
+      rel.includes('vectors/api/')
+    ) {
       assertNoFloatLiteralsInJsonText(raw, rel);
     }
     validateProvenanceRecord(parsed, rel, registeredCodes);

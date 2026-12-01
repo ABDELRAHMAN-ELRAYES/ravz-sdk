@@ -25,7 +25,7 @@ use crate::state::ports::{
 use crate::state::snapshot::RecentChangeLog;
 use crate::state::{EditorConfig, EditorMode, EditorState};
 
-pub use seams::{PendingCommit, RemoteBatchError, RevertReport};
+pub use seams::{EditorCheckpoint, PendingCommit, RemoteBatchError, RevertReport};
 pub use subscribers::{ChangeSubscriber, DeferredCommandQueue, SubscriberTopics};
 
 /// Headless pure-Rust `std` Editor Engine facade (`Stage 2`).

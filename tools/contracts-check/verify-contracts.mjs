@@ -124,9 +124,18 @@ const RENDER_SCHEMAS = [
   'contracts/schemas/v1/render/geometry.schema.json',
   'contracts/schemas/v1/render/projection.schema.json',
 ];
+const BOUNDARY_SCHEMAS = [
+  'contracts/schemas/v1/boundary/negotiate.schema.json',
+  'contracts/schemas/v1/boundary/config.schema.json',
+  'contracts/schemas/v1/boundary/envelope.schema.json',
+  'contracts/schemas/v1/boundary/request.schema.json',
+  'contracts/schemas/v1/boundary/result.schema.json',
+  'contracts/schemas/v1/boundary/event.schema.json',
+  'contracts/schemas/v1/boundary/error.schema.json',
+];
 
 const loadedSchemas = new Map();
-for (const rel of [...META_SCHEMAS, ...RENDER_SCHEMAS]) {
+for (const rel of [...META_SCHEMAS, ...RENDER_SCHEMAS, ...BOUNDARY_SCHEMAS]) {
   const s = readJson(rel);
   assert.equal(s.$schema, 'https://json-schema.org/draft/2020-12/schema', `${rel}: pinned draft`);
   assert.ok(typeof s.$id === 'string' && s.$id.startsWith('https://ravz-sdk.dev/'), `${rel}: $id`);
@@ -171,17 +180,28 @@ for (const seed of [
   'DISPOSED',
   'LIMIT_EXCEEDED',
   'UNSUPPORTED_VERSION',
+  'CANCELLED',
   'RESYNC_REQUIRED',
   'PATCH_INVALID',
   'STALE_GEOMETRY',
   'GEOMETRY_UNAVAILABLE',
   'INTERNAL_RENDER_INVARIANT',
+  'EDITOR_FAULTED',
+  'REENTRANT_CALL',
+  'HOST_CALLBACK_FAILED',
+  'BUILD_IDENTITY_MISMATCH',
+  'UNSUPPORTED_CAPABILITY',
+  'CONCURRENT_ACCESS',
 ]) {
   assert.ok(codeSet.has(seed), `missing required runtime code: ${seed}`);
 }
 for (let n = 1; n <= 28; n++) {
   const ren = `REN-${String(n).padStart(3, '0')}`;
   assert.ok(codeSet.has(ren), `missing render invariant code: ${ren}`);
+}
+for (let n = 1; n <= 20; n++) {
+  const bnd = `BND-${String(n).padStart(3, '0')}`;
+  assert.ok(codeSet.has(bnd), `missing boundary invariant code: ${bnd}`);
 }
 
 // 4. Validate contracts/style/roles.json and contracts/a11y/semantics.json + positive/negative schema checks
@@ -374,6 +394,100 @@ const validProjFixture = {
 validateAgainstSchema(validProjFixture, projSchema, projSchema, 'posProjection');
 assert.throws(() => validateAgainstSchema({ ...validProjFixture, themeMode: 'sepia' }, projSchema, projSchema), /not in enum/);
 
+// Positive & negative validation for all 7 Phase 4 boundary schemas
+const negSchema = loadedSchemas.get('contracts/schemas/v1/boundary/negotiate.schema.json');
+validateAgainstSchema(
+  {
+    direction: 'host_hello',
+    payload: { supportedProtocols: ['1.0'], contractBuildHash: '0123456789abcdef', hostPlatform: 'wasm' },
+  },
+  negSchema,
+  negSchema,
+  'posNegotiate',
+);
+validateAgainstSchema(
+  { supportedProtocols: ['1.0'], contractBuildHash: '0123456789abcdef', hostPlatform: 'wasm' },
+  negSchema.$defs.HostHello,
+  negSchema,
+  'posHostHello',
+);
+assert.throws(
+  () =>
+    validateAgainstSchema(
+      { supportedProtocols: ['v1'], contractBuildHash: '0123456789abcdef', hostPlatform: 'wasm' },
+      negSchema.$defs.HostHello,
+      negSchema,
+    ),
+  /pattern mismatch/,
+);
+
+const cfgSchema = loadedSchemas.get('contracts/schemas/v1/boundary/config.schema.json');
+validateAgainstSchema(
+  { protocol: '1.0', loadMode: 'strict', offsetUnit: 'utf16', seed: '42', initialClockMs: '1000' },
+  cfgSchema,
+  cfgSchema,
+  'posCreateConfig',
+);
+assert.throws(
+  () => validateAgainstSchema({ protocol: '1.0', seed: 42 }, cfgSchema, cfgSchema),
+  /expected type string/,
+);
+
+const envSchema = loadedSchemas.get('contracts/schemas/v1/boundary/envelope.schema.json');
+validateAgainstSchema(
+  { protocol: '1.0', batchId: 'b-001', onError: 'stop', requests: [{ kind: 'query_state' }] },
+  envSchema,
+  envSchema,
+  'posEnvelope',
+);
+assert.throws(
+  () => validateAgainstSchema({ protocol: '1.0', batchId: 'b-001', onError: 'abort', requests: [] }, envSchema, envSchema),
+  /not in enum/,
+);
+
+const reqSchema = loadedSchemas.get('contracts/schemas/v1/boundary/request.schema.json');
+validateAgainstSchema({ kind: 'command', payload: { name: 'Undo' } }, reqSchema, reqSchema, 'posRequest');
+assert.throws(() => validateAgainstSchema({ kind: 'raw_sql' }, reqSchema, reqSchema), /not in enum/);
+
+const resSchema = loadedSchemas.get('contracts/schemas/v1/boundary/result.schema.json');
+const validBatchResult = {
+  protocol: '1.0',
+  batchId: 'b-001',
+  replayed: false,
+  results: [{ status: 'ok', data: {} }],
+  events: [],
+  sliceFlags: { selection: false, mode: false, capabilities: false, metadata: false, composition: false, history: false },
+};
+validateAgainstSchema(validBatchResult, resSchema, resSchema, 'posBatchResult');
+assert.throws(
+  () => validateAgainstSchema({ ...validBatchResult, results: [{ status: 'crashed' }] }, resSchema, resSchema),
+  /not in enum/,
+);
+
+const evtSchema = loadedSchemas.get('contracts/schemas/v1/boundary/event.schema.json');
+validateAgainstSchema(
+  { epoch: '1', seq: '1', revision: '0', kind: 'snapshot', payload: {} },
+  evtSchema,
+  evtSchema,
+  'posEvent',
+);
+assert.throws(
+  () => validateAgainstSchema({ epoch: 1, seq: '1', revision: '0', kind: 'snapshot', payload: {} }, evtSchema, evtSchema),
+  /expected type string/,
+);
+
+const errSchema = loadedSchemas.get('contracts/schemas/v1/boundary/error.schema.json');
+validateAgainstSchema(
+  { code: 'EDITOR_FAULTED', errorClass: 'internal', context: { handle: '1' } },
+  errSchema,
+  errSchema,
+  'posBoundaryError',
+);
+assert.throws(
+  () => validateAgainstSchema({ code: 'bad_lower', errorClass: 'internal', context: {} }, errSchema, errSchema),
+  /pattern mismatch/,
+);
+
 // 5. Validate skeleton & render vectors against vector.schema.json rules & error registry
 const vectorSchema = loadedSchemas.get('contracts/schemas/v1/vector.schema.json');
 
@@ -425,6 +539,16 @@ for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/render'))) {
   renderVecCount++;
 }
 
+let apiVecCount = 0;
+for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/api'))) {
+  const vec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  validateVectorObject(vec, codeSet);
+  assert.equal(vec.area, 'api', `${file}: area must be api`);
+  assert.ok(!seenIds.has(vec.id), `duplicate vector id ${vec.id}`);
+  seenIds.add(vec.id);
+  apiVecCount++;
+}
+
 console.log(
-  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, and ${renderVecCount} render vectors validated.`,
+  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, and ${apiVecCount} api vectors validated.`,
 );

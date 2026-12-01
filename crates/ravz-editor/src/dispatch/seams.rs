@@ -14,8 +14,8 @@ use crate::error::EditorError;
 use crate::history::rebase::{rebase_history_stack, rebase_operation};
 use crate::history::Clock;
 use crate::selection::anchors::{
-    normalize_selection_grapheme, summarize_selection, AnchorId, AnchorRecord, SelectionSummary,
-    SnapDirection,
+    normalize_selection_grapheme, summarize_selection, AnchorId, AnchorRecord, AnchorTable,
+    SelectionSummary, SnapDirection,
 };
 use crate::selection::validate_selection;
 use crate::state::ports::{
@@ -41,6 +41,26 @@ pub struct RevertReport {
     pub skipped_tx_ids: Vec<(u64, &'static str)>,
 }
 
+/// All-or-nothing state checkpoint for multi-request boundary `group` rollback (`Phase 4 §7.8` Gap G-01).
+#[derive(Clone, Debug)]
+pub struct EditorCheckpoint<G: Clone> {
+    doc: ravz_doc::Document,
+    selection: Selection,
+    stored_marks: ravz_doc::richtext::MarkSet,
+    composition: Option<crate::input::composition::CompositionState>,
+    decorations: crate::plugins::DecorationSet,
+    history: crate::history::HistoryStack,
+    mode: crate::state::EditorMode,
+    revision: u64,
+    id_gen: G,
+    anchors: AnchorTable,
+    change_log: crate::state::snapshot::RecentChangeLog,
+    goal_column: Option<crate::state::ports::GoalColumn>,
+    queued_remote_txs: Vec<TransactionPlan>,
+    pending_commits: Vec<PendingCommit>,
+    next_tx_id: u64,
+}
+
 /// Error returned when a batch in [`EditorEngine::apply_remote`] halts at `failed_index` after
 /// atomically applying the prefix `applied_prefix`.
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -61,6 +81,54 @@ impl<G: IdGenerator, C: Clock> EditorEngine<G, C> {
     /// selection, marks, anchors, decorations, history counts/bytes, composition, mode, revision).
     pub fn state_dump(&self) -> Result<EditorStateDump, EditorError> {
         EditorStateDump::capture(&self.state, &self.anchors)
+    }
+
+    /// Captures a full rollback checkpoint before executing an atomic boundary `group` (`Gap G-01`).
+    #[must_use]
+    pub fn capture_checkpoint(&self) -> EditorCheckpoint<G>
+    where
+        G: Clone,
+    {
+        EditorCheckpoint {
+            doc: self.state.doc.clone(),
+            selection: self.state.selection.clone(),
+            stored_marks: self.state.stored_marks.clone(),
+            composition: self.state.composition.clone(),
+            decorations: self.state.decorations.clone(),
+            history: self.state.history.clone(),
+            mode: self.state.mode,
+            revision: self.state.revision,
+            id_gen: self.id_gen.clone(),
+            anchors: self.anchors.clone(),
+            change_log: self.change_log.clone(),
+            goal_column: self.goal_column,
+            queued_remote_txs: self.queued_remote_txs.clone(),
+            pending_commits: self.pending_commits.clone(),
+            next_tx_id: self.next_tx_id,
+        }
+    }
+
+    /// Restores all mutable editor state from a previously captured [`EditorCheckpoint`] (`Gap G-01`).
+    pub fn restore_checkpoint(&mut self, cp: EditorCheckpoint<G>)
+    where
+        G: Clone,
+    {
+        self.state.doc = cp.doc;
+        self.state.selection = cp.selection;
+        self.state.stored_marks = cp.stored_marks;
+        self.state.composition = cp.composition;
+        self.state.decorations = cp.decorations;
+        self.state.history = cp.history;
+        self.state.mode = cp.mode;
+        self.state.revision = cp.revision;
+        self.id_gen = cp.id_gen;
+        self.anchors = cp.anchors;
+        self.change_log = cp.change_log;
+        self.goal_column = cp.goal_column;
+        self.queued_remote_txs = cp.queued_remote_txs;
+        self.pending_commits = cp.pending_commits;
+        self.next_tx_id = cp.next_tx_id;
+        self.capabilities_cache = crate::commands::capabilities::CapabilitiesCache::new();
     }
 
     /// Returns toolbar/menu [`Capabilities`], using an exactness-preserving cache invalidated by

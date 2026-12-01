@@ -27,11 +27,6 @@ jobs:
       - name: Install Rust stable toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Run Rust-native toy engine skeleton + negative target proof
+      - name: Run re-targeted skeleton vectors + negative wrong-target proof on production ravz-api
         run: |
-          cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet
-          cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet -- --test-panic
-          if cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet -- --wrong-target; then
-            echo "ERROR: wrong-target must fail" >&2
-            exit 1
-          fi
+          cargo test -p ravz-conformance --test conformance

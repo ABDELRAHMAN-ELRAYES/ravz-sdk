@@ -6,11 +6,12 @@ cd "$ROOT_DIR"
 
 echo "[architecture] Verifying crate boundaries, safety attributes, and forbidden APIs..."
 
-# 1. Enforce #![forbid(unsafe_code)] in every core crate root.
+# 1. Enforce #![forbid(unsafe_code)] in every core crate root (including ravz-api).
 for crate_root in \
     "crates/ravz-doc/src/lib.rs" \
     "crates/ravz-editor/src/lib.rs" \
     "crates/ravz-render/src/lib.rs" \
+    "crates/ravz-api/src/lib.rs" \
     "crates/ravz-conformance/src/lib.rs"
 do
     if ! grep -q '^#!\[forbid(unsafe_code)\]' "$crate_root"; then
@@ -49,31 +50,53 @@ if [[ "$REN_TREE" != "$EXPECTED_REN" ]]; then
     exit 1
 fi
 
-if echo "$DOC_TREE $ED_TREE $REN_TREE" | grep -q 'ravz-conformance'; then
-    echo "ERROR: ravz-conformance must never be a runtime dependency of ravz-doc, ravz-editor, or ravz-render." >&2
+API_TREE="$(cargo tree -p ravz-api --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
+EXPECTED_API=$'ravz-api v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-api)\nravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
+if [[ "$API_TREE" != "$EXPECTED_API" ]]; then
+    echo "ERROR: ravz-api normal dependencies must be exclusively ravz-doc, ravz-editor, and ravz-render:" >&2
+    echo "$API_TREE" >&2
     exit 1
 fi
 
-if grep -q 'ravz-conformance' crates/ravz-doc/Cargo.toml crates/ravz-editor/Cargo.toml; then
-    echo "ERROR: ravz-conformance must never be referenced by ravz-doc or ravz-editor manifests." >&2
+if echo "$DOC_TREE $ED_TREE $REN_TREE $API_TREE" | grep -q 'ravz-conformance'; then
+    echo "ERROR: ravz-conformance must never be a runtime dependency of core or ravz-api crates." >&2
     exit 1
 fi
 
-# 4. Enforce forbidden OS/time/IO/env/net imports in core domain crates.
+if grep -q 'ravz-conformance' crates/ravz-doc/Cargo.toml crates/ravz-editor/Cargo.toml crates/ravz-api/Cargo.toml; then
+    echo "ERROR: ravz-conformance must never be referenced by ravz-doc, ravz-editor, or ravz-api manifests." >&2
+    exit 1
+fi
+
+# 3b. Enforce Phase 4 §3.2 Rule 1: every crate in bindings/* depends ONLY on ravz-api.
+for bind_toml in bindings/wasm/Cargo.toml bindings/uniffi/Cargo.toml bindings/ffi/Cargo.toml; do
+    if grep -E '^\s*ravz-(doc|editor|render|conformance)\s*=' "$bind_toml"; then
+        echo "ERROR: Binding crate $bind_toml bypasses ravz-api!" >&2
+        exit 1
+    fi
+done
+
+# 4. Enforce forbidden OS/time/IO/env/net imports in core domain & facade crates.
 FORBIDDEN_REGEX='std::(fs|net|env|process)|SystemTime|Instant'
-if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src crates/ravz-render/src
+if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src crates/ravz-render/src crates/ravz-api/src
 then
-    echo "ERROR: Forbidden OS/time/IO/network/env symbol imported in core domain crates!" >&2
+    echo "ERROR: Forbidden OS/time/IO/network/env symbol imported in core domain or facade crates!" >&2
     exit 1
 fi
 
-# 5. Enforce bindings/ffi safety fence & header parity.
-if ! grep -q '^#!\[deny(unsafe_op_in_unsafe_fn)\]' bindings/ffi/src/lib.rs; then
-    echo "ERROR: Missing #![deny(unsafe_op_in_unsafe_fn)] in bindings/ffi/src/lib.rs" >&2
-    exit 1
-fi
+# 5. Enforce safety fences & C-ABI header parity across bindings/{wasm,uniffi,ffi}.
+for bind_lib in bindings/wasm/src/lib.rs bindings/uniffi/src/lib.rs bindings/ffi/src/lib.rs; do
+    if ! grep -q '^#!\[deny(unsafe_op_in_unsafe_fn)\]' "$bind_lib"; then
+        echo "ERROR: Missing #![deny(unsafe_op_in_unsafe_fn)] in $bind_lib" >&2
+        exit 1
+    fi
+done
 if ! grep -rq 'catch_unwind' bindings/ffi/src; then
     echo "ERROR: Missing std::panic::catch_unwind panic fence in bindings/ffi/src" >&2
+    exit 1
+fi
+if ! grep -rq 'catch_panic' bindings/wasm/src || ! grep -rq 'catch_panic' bindings/uniffi/src; then
+    echo "ERROR: Missing catch_panic fence in bindings/wasm or bindings/uniffi" >&2
     exit 1
 fi
 
@@ -82,6 +105,14 @@ HEADER_FFI_SYMS="$(grep -oE 'ravz_[a-z0-9_]+\(' bindings/ffi/include/ravz_ffi.h 
 if [[ "$RUST_FFI_SYMS" != "$HEADER_FFI_SYMS" ]]; then
     echo "ERROR: C-ABI symbol mismatch between bindings/ffi/src/lib.rs and include/ravz_ffi.h!" >&2
     diff -u <(echo "$RUST_FFI_SYMS") <(echo "$HEADER_FFI_SYMS") || true
+    exit 1
+fi
+
+RUST_UNIFFI_SYMS="$(grep -rohE 'pub (unsafe )?extern "C" fn [a-zA-Z0-9_]+' bindings/uniffi/src | awk '{print $NF}' | sort -u)"
+HEADER_UNIFFI_SYMS="$(grep -oE 'ravz_uniffi_[a-z0-9_]+\(' bindings/uniffi/include/ravz_uniffi.h | sed 's/($//' | sort -u)"
+if [[ "$RUST_UNIFFI_SYMS" != "$HEADER_UNIFFI_SYMS" ]]; then
+    echo "ERROR: C-ABI symbol mismatch between bindings/uniffi/src/lib.rs and include/ravz_uniffi.h!" >&2
+    diff -u <(echo "$RUST_UNIFFI_SYMS") <(echo "$HEADER_UNIFFI_SYMS") || true
     exit 1
 fi
 
@@ -108,15 +139,25 @@ for pkg_dir in packages/react-native packages/react; do
   fi
 done
 
-# 7. Ensure deferred Part 6 directories have not been scaffolded prematurely.
+# 7. Ensure deferred UI / future-phase directories have not been scaffolded prematurely (§2.3).
 for deferred in \
     "bindings/kotlin" "bindings/swift" "bindings/dart" \
-    "native/android" "native/ios" "native/flutter"
+    "native/flutter" "native/ios/Sources/RavzUI" "native/android/ravz-ui"
 do
     if [[ -e "$deferred" ]]; then
-        echo "ERROR: Out-of-scope Part 6 directory '$deferred' exists in Part 3!" >&2
+        echo "ERROR: Out-of-scope future-phase directory '$deferred' exists in Phase 4!" >&2
         exit 1
     fi
 done
 
-echo "[architecture] OK — inward crate graph, core #![forbid(unsafe_code)], FFI catch_unwind + header parity, and pure std isolation verified."
+# 8. Ensure native/ios/Sources/RavzCore and native/android/ravz-core stay UI-framework-free (§14.2).
+if grep -rnE 'import[[:space:]]+(UIKit|SwiftUI|AppKit|Combine)' native/ios/Sources/RavzCore/; then
+    echo "ERROR: Forbidden UI/Combine import in headless native/ios/Sources/RavzCore!" >&2
+    exit 1
+fi
+if grep -rnE 'import[[:space:]]+(android\.view\.|androidx\.compose\.|kotlinx\.coroutines\.flow\.)' native/android/ravz-core/src/; then
+    echo "ERROR: Forbidden Android UI/Flow import in headless native/android/ravz-core!" >&2
+    exit 1
+fi
+
+echo "[architecture] OK — inward crate graph, core/ravz-api #![forbid(unsafe_code)], bindings->ravz-api isolation, C-ABI header parity, and pure std isolation verified."

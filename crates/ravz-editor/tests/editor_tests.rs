@@ -8,8 +8,9 @@ use ravz_doc::{
 use ravz_editor::history::Clock;
 use ravz_editor::plugins::parse_extension_manifest;
 use ravz_editor::*;
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 struct SeqIds(u128);
 impl IdGenerator for SeqIds {
@@ -43,14 +44,14 @@ impl Clock for TestClock {
 
 struct RecordingSub {
     topics: SubscriberTopics,
-    events: Rc<RefCell<Vec<ChangeSet>>>,
+    events: Arc<Mutex<Vec<ChangeSet>>>,
 }
 impl ChangeSubscriber for RecordingSub {
     fn topics(&self) -> SubscriberTopics {
         self.topics
     }
     fn on_change(&mut self, change_set: &ChangeSet) {
-        self.events.borrow_mut().push(change_set.clone());
+        self.events.lock().unwrap().push(change_set.clone());
     }
 }
 
@@ -328,7 +329,7 @@ fn cross_block_formatting_stored_marks_and_code_can_execute() {
 #[test]
 fn ime_composition_grapheme_delete_readonly_and_subscribers() {
     let (mut eng, clock) = setup_engine();
-    let events = Rc::new(RefCell::new(Vec::new()));
+    let events = Arc::new(Mutex::new(Vec::new()));
     eng.subscribe(Box::new(RecordingSub {
         topics: SubscriberTopics {
             blocks: true,
@@ -338,7 +339,7 @@ fn ime_composition_grapheme_delete_readonly_and_subscribers() {
             history: false,
             composition: false,
         },
-        events: Rc::clone(&events),
+        events: Arc::clone(&events),
     }));
 
     eng.dispatch_command(Command::InsertBlockAfter {
@@ -370,7 +371,7 @@ fn ime_composition_grapheme_delete_readonly_and_subscribers() {
     // Start -> Update (x3) -> Commit composition: zero intermediate doc/history mutations
     let rev_pre_comp = eng.state().revision;
     let hist_pre_comp = eng.state().history.undo_len();
-    let block_events_before = events.borrow().len();
+    let block_events_before = events.lock().unwrap().len();
 
     let utf16_end = eng.document().block(b1).unwrap().content.len_utf16();
     eng.dispatch_intent(InputIntent::StartComposition {
@@ -387,7 +388,7 @@ fn ime_composition_grapheme_delete_readonly_and_subscribers() {
     }
     assert_eq!(eng.state().revision, rev_pre_comp);
     assert_eq!(eng.state().history.undo_len(), hist_pre_comp);
-    assert_eq!(events.borrow().len(), block_events_before);
+    assert_eq!(events.lock().unwrap().len(), block_events_before);
 
     // External structural command during active composition -> CMP-ACTIVE-CONFLICT
     let conflict = eng
