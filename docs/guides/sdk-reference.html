@@ -1,1006 +1,1340 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ravz SDK — Developer Documentation (Web &amp; Mobile)</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ravz SDK Docs</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
   <style>
     :root {
-      --bg: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-code: #0f172a;
-      --fg: #0f172a;
-      --fg-muted: #475569;
-      --fg-code: #e2e8f0;
-      --border: #e2e8f0;
-      --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --accent-fg: #ffffff;
-      --badge-bg: #f1f5f9;
-      --callout-bg: #f0fdfa;
-      --callout-border: #14b8a6;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --sb: #33333a;
+      --bg: #0a0a0b;
+      --side: #0d0d0e;
+      --card: #18181a;
+      --bd: #232326;
+      --fg: #ededee;
+      --mu: #9a9aa1;
+      --dim: #6b6b72;
+      --code: #121214;
+      --chip: #202023;
+      --acc: #2dd4bf;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
     }
 
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-subtle: #111827;
-      --bg-code: #020617;
-      --fg: #f1f5f9;
-      --fg-muted: #94a3b8;
-      --fg-code: #e2e8f0;
-      --border: #1e293b;
-      --accent: #2dd4bf;
-      --accent-soft: rgba(45, 212, 191, 0.14);
-      --accent-fg: #042f2e;
-      --badge-bg: #1e293b;
-      --callout-bg: rgba(20, 184, 166, 0.08);
-      --callout-border: #2dd4bf;
-      --warn-bg: rgba(245, 158, 11, 0.1);
-      --warn-border: #fbbf24;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    :root[data-theme="light"] {
+      --sb: #d4d4d8;
+      --bg: #fff;
+      --side: #fafafa;
+      --card: #f1f1f3;
+      --bd: #e4e4e7;
+      --fg: #18181b;
+      --mu: #52525b;
+      --dim: #8b8b93;
+      --code: #f6f6f7;
+      --chip: #ececef;
+      --acc: #0f766e;
+      color-scheme: light
+    }
+
+    @media(prefers-color-scheme:light) {
+      :root:not([data-theme="dark"]):not([data-theme="light"]) {
+        --sb: #d4d4d8;
+        --bg: #fff;
+        --side: #fafafa;
+        --card: #f1f1f3;
+        --bd: #e4e4e7;
+        --fg: #18181b;
+        --mu: #52525b;
+        --dim: #8b8b93;
+        --code: #f6f6f7;
+        --chip: #ececef;
+        --acc: #0f766e;
+        color-scheme: light
+      }
     }
 
     * {
       box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb) transparent
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--sb);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--dim);
+      background-clip: content-box
     }
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 72px;
+      height: 100%
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      height: 100%;
       background: var(--bg);
       color: var(--fg);
-      line-height: 1.65;
-      font-size: 15px;
+      font: 14.5px/1.7 Inter, -apple-system, "Segoe UI", Roboto, sans-serif
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+      z-index: 60
     }
 
     a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
+      color: inherit;
+      text-decoration: none
     }
 
-    /* Top Header */
-    .topbar {
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    code,
+    pre,
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      min-height: 100%
+    }
+
+    .side {
       position: sticky;
-      top: 0;
-      z-index: 50;
+      top: env(safe-area-inset-top, 0px);
+      height: calc(100vh - env(safe-area-inset-top, 0px));
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 24px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 12px;
+      background: var(--side);
+      border-right: 1px solid var(--bd);
+      overflow: hidden
     }
 
     .brand {
       display: flex;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
+      padding: 2px 6px;
+      font-weight: 600
     }
 
-    .brand-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .brand span {
+      color: var(--mu);
+      font-weight: 400
     }
 
-    .topbar-actions {
+    .search {
       display: flex;
       align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      outline: 0;
+      color: var(--fg);
+      font: inherit
+    }
+
+    kbd {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--chip);
+      color: var(--mu)
+    }
+
+    .prod {
+      display: flex;
       gap: 10px;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent
+    }
+
+    .prod.on {
+      background: var(--card);
+      border-color: var(--bd)
+    }
+
+    .prod i {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--chip);
+      font: 12px ui-monospace, monospace;
+      font-style: normal
+    }
+
+    .prod b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.3
+    }
+
+    .prod small {
+      color: var(--mu);
+      font-size: 11.5px
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--bd);
+      margin: 2px 6px
+    }
+
+    #nav {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      margin: 0 -6px;
+      padding: 0 6px;
+      font-size: 13.5px
+    }
+
+    .gh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 7px;
+      color: var(--mu)
+    }
+
+    .gh:hover,
+    .sub a:hover {
+      color: var(--fg)
+    }
+
+    .gh.act,
+    .sub a.act {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 500
+    }
+
+    .chev {
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+      margin-right: 2px;
+      transition: .15s
+    }
+
+    .grp.open .chev {
+      transform: rotate(-135deg)
+    }
+
+    .sub {
+      display: none;
+      margin: 2px 0 4px 14px;
+      padding-left: 8px;
+      border-left: 1px solid var(--bd)
+    }
+
+    .grp.open .sub {
+      display: block
+    }
+
+    .sub a {
+      display: block;
+      padding: 5px 10px;
+      margin: 1px 0;
+      border-radius: 7px;
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 6px 0;
+      border-top: 1px solid var(--bd);
+      color: var(--mu);
+      font-size: 12px
     }
 
     .btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--fg);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
+      padding: 5px 10px;
+      border: 1px solid var(--bd);
+      border-radius: 7px;
+      background: transparent;
+      font-size: 12.5px
     }
+
     .btn:hover {
-      border-color: var(--accent);
+      background: var(--card)
     }
 
-    /* Layout */
-    .layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    .sidebar {
+    .top {
       position: sticky;
-      top: 57px;
-      height: calc(100vh - 57px);
-      overflow-y: auto;
-      padding: 24px 18px;
-      border-right: 1px solid var(--border);
-      background: var(--bg-subtle);
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--bd);
+      font-size: 12.5px;
+      color: var(--mu)
     }
 
-    .sidebar-section {
-      margin-bottom: 20px;
+    .top .cur {
+      color: var(--fg);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
     }
 
-    .sidebar-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--fg-muted);
-      margin-bottom: 8px;
+    .top .sp {
+      flex: 1
     }
 
-    .sidebar a {
-      display: block;
-      padding: 5px 8px;
-      border-radius: 6px;
-      color: var(--fg-muted);
-      font-size: 13.5px;
+    .menu {
+      display: none
     }
 
-    .sidebar a:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-      text-decoration: none;
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 720px) 210px;
+      justify-content: center;
+      gap: 56px;
+      padding: 44px 32px 96px
     }
 
-    .content {
-      padding: 36px 48px 80px;
-      min-width: 0;
+    .meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--mu)
+    }
+
+    .chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--fg);
+      font-weight: 500
     }
 
     h1 {
       font-size: 32px;
       line-height: 1.2;
-      margin: 0 0 12px;
+      letter-spacing: -.02em;
+      font-weight: 600;
+      margin: 0 0 14px
     }
 
     h2 {
-      font-size: 23px;
-      margin: 44px 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      scroll-margin-top: 76px;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      margin: 56px 0 14px
     }
 
     h3 {
-      font-size: 17px;
-      margin: 26px 0 10px;
-      scroll-margin-top: 76px;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 32px 0 10px
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--mu)
     }
 
     p {
       margin: 0 0 14px;
+      color: var(--mu)
     }
 
-    .lead {
-      font-size: 16.5px;
-      color: var(--fg-muted);
-      margin-bottom: 24px;
+    p strong,
+    li strong {
+      color: var(--fg);
+      font-weight: 600
     }
 
-    /* Callouts */
-    .callout {
-      padding: 14px 16px;
-      border-left: 4px solid var(--callout-border);
-      background: var(--callout-bg);
-      border-radius: 0 8px 8px 0;
-      margin: 18px 0;
-      font-size: 14px;
+    li {
+      margin-bottom: 6px;
+      color: var(--mu)
     }
 
-    .callout.warn {
-      border-left-color: var(--warn-border);
-      background: var(--warn-bg);
+    ul {
+      padding-left: 20px
     }
 
-    /* Cards & Grids */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin: 18px 0;
+    p code,
+    li code,
+    td code,
+    .note code {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--chip);
+      color: var(--fg);
+      font-size: .86em
     }
 
-    .card {
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      box-shadow: var(--shadow);
-    }
-
-    .card h4 {
-      margin: 0 0 8px;
-      font-size: 15px;
-    }
-
-    /* Code blocks */
-    .code-wrap {
+    .cw {
       position: relative;
-      margin: 14px 0 18px;
+      margin: 14px 0 20px
     }
 
     pre {
       margin: 0;
       padding: 16px 18px;
+      border: 1px solid var(--bd);
       border-radius: 10px;
-      background: var(--bg-code);
-      color: var(--fg-code);
+      background: var(--code);
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 12.8px;
+      line-height: 1.6;
+      color: var(--fg)
     }
 
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9em;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: var(--badge-bg);
-    }
-
-    pre code {
-      padding: 0;
-      background: transparent;
-      font-size: inherit;
-    }
-
-    .copy-btn {
+    .cp {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      padding: 4px 9px;
+      top: 8px;
+      right: 8px;
+      padding: 2px 8px;
+      border: 1px solid var(--bd);
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-    .copy-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: var(--card);
+      font-size: 11px;
+      color: var(--mu)
     }
 
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
+    .tw {
       margin: 16px 0 22px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--bd);
       border-radius: 10px;
+      overflow-x: auto
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13.5px
     }
 
-    th, td {
+    th,
+    td {
       text-align: left;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
       vertical-align: top;
-    }
-
-    th {
-      background: var(--bg-subtle);
-      font-weight: 600;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--bd)
     }
 
     tr:last-child td {
-      border-bottom: none;
+      border-bottom: 0
     }
 
-    /* Tabs */
+    th {
+      color: var(--mu);
+      font-weight: 500;
+      font-size: 12.5px;
+      background: var(--side)
+    }
+
+    td:first-child {
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    td {
+      color: var(--mu)
+    }
+
+    td:first-child code {
+      font-weight: 500
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 20px 0
+    }
+
+    .card {
+      padding: 16px 18px;
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      background: var(--side)
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      font-size: 13.5px
+    }
+
+    .note {
+      padding: 12px 16px;
+      margin: 18px 0;
+      border: 1px solid var(--bd);
+      border-left: 3px solid var(--acc);
+      border-radius: 10px;
+      background: var(--side);
+      font-size: 13.5px;
+      color: var(--mu)
+    }
+
+    .note strong {
+      color: var(--fg)
+    }
+
     .tabs {
       display: flex;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      margin: 18px 0 14px;
+      gap: 4px;
+      margin: 16px 0 4px;
+      border-bottom: 1px solid var(--bd)
     }
 
-    .tab-btn {
-      padding: 8px 14px;
-      border: none;
+    .tabs button {
+      padding: 7px 12px;
+      border: 0;
       border-bottom: 2px solid transparent;
-      background: transparent;
-      color: var(--fg-muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
+      background: none;
+      color: var(--mu);
+      font-size: 13px;
+      font-weight: 500
     }
 
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+    .tabs button.on {
+      color: var(--fg);
+      border-color: var(--fg)
     }
 
-    .tab-panel {
-      display: none;
+    .pn {
+      display: none
     }
 
-    .tab-panel.active {
+    .pn.on {
+      display: block
+    }
+
+    .toc {
+      position: sticky;
+      top: 76px;
+      align-self: start;
+      font-size: 13px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto
+    }
+
+    .toc b {
       display: block;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 500
     }
 
-    ul, ol {
-      padding-left: 22px;
-      margin: 0 0 14px;
+    .toc div {
+      border-left: 1px solid var(--bd)
     }
 
-    li {
-      margin-bottom: 6px;
+    .toc a {
+      display: block;
+      padding: 4px 14px;
+      margin-left: -1px;
+      border-left: 2px solid transparent;
+      color: var(--mu)
     }
 
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .toc a.s {
+      padding-left: 28px
     }
 
-    @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
+    .toc a.act {
+      color: var(--fg);
+      border-color: var(--fg)
+    }
+
+    .toc a:hover {
+      color: var(--fg)
+    }
+
+    @media(max-width:1100px) {
+      .wrap {
+        grid-template-columns: minmax(0, 720px)
       }
-      .sidebar {
-        position: static;
+
+      .toc {
+        display: none
+      }
+    }
+
+    @media(max-width:900px) {
+      .app {
+        grid-template-columns: 1fr
+      }
+
+      .menu {
+        display: block
+      }
+
+      .side {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
         height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
+        width: 272px;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: .2s;
+        padding-top: calc(14px + env(safe-area-inset-top, 0px))
       }
-      .content {
-        padding: 24px 20px 60px;
+
+      .side.open {
+        transform: none
       }
+
+      .wrap {
+        padding: 28px 18px 72px
+      }
+
+      h1 {
+        font-size: 26px
+      }
+    }
+
+    .side>* {
+      flex: none
+    }
+
+    :root {
+      --h-kw: #ff7b72;
+      --h-s: #a5d6ff;
+      --h-f: #d2a8ff;
+      --h-n: #79c0ff;
+      --h-c: #7d8590;
+      --h-ty: #ffa657;
+      --h-tg: #7ee787;
+      --h-p: #7aa2f7
+    }
+
+    :root[data-theme="light"] {
+      --h-kw: #cf222e;
+      --h-s: #0a3069;
+      --h-f: #8250df;
+      --h-n: #0550ae;
+      --h-c: #6e7781;
+      --h-ty: #953800;
+      --h-tg: #116329;
+      --h-p: #0969da
+    }
+
+    @media(prefers-color-scheme:light) {
+      :root:not([data-theme="dark"]):not([data-theme="light"]) {
+        --h-kw: #cf222e;
+        --h-s: #0a3069;
+        --h-f: #8250df;
+        --h-n: #0550ae;
+        --h-c: #6e7781;
+        --h-ty: #953800;
+        --h-tg: #116329;
+        --h-p: #0969da
+      }
+    }
+
+    .t-k {
+      color: var(--h-kw)
+    }
+
+    .t-s {
+      color: var(--h-s)
+    }
+
+    .t-f {
+      color: var(--h-f)
+    }
+
+    .t-n {
+      color: var(--h-n)
+    }
+
+    .t-cm {
+      color: var(--h-c);
+      font-style: italic
+    }
+
+    .t-ty {
+      color: var(--h-ty)
+    }
+
+    .t-tg {
+      color: var(--h-tg)
+    }
+
+    .t-p {
+      color: var(--h-p)
     }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span>Ravz SDK</span>
-      <span class="brand-badge">Public API v1 · Schema v1</span>
-    </div>
-    <div class="topbar-actions">
-      <button class="btn" id="theme-toggle" type="button">Toggle Dark Mode</button>
-    </div>
-  </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <div class="sidebar-title">Overview</div>
-        <a href="#overview">Introduction</a>
-        <a href="#architecture">Architecture &amp; Boundary</a>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title">Web Integration</div>
-        <a href="#web-install">Install @ravz/react</a>
-        <a href="#web-wasm">Serving ravz_ffi.wasm</a>
-        <a href="#web-quickstart">React Web Quick Start</a>
-        <a href="#web-headless">Headless / SSR Usage</a>
-        <a href="#expo-web">Running Expo Demo on Web</a>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title">Mobile Integration</div>
-        <a href="#mobile-install">Install @ravz/react-native</a>
-        <a href="#mobile-native-build">Android &amp; iOS Native Build</a>
-        <a href="#mobile-jsi">JSI Host Installation</a>
-        <a href="#mobile-quickstart">React Native Quick Start</a>
-        <a href="#mobile-readonly">Read-Only Preview</a>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title">Core &amp; API Reference</div>
-        <a href="#api-reference">Public API &amp; Hooks</a>
-        <a href="#blocks-marks">Built-in Blocks &amp; Marks</a>
-        <a href="#extensions">Custom Extensions</a>
-        <a href="#theming">Theming &amp; Dark Mode</a>
-        <a href="#persistence">Host Persistence</a>
-        <a href="#shortcuts">Shortcuts &amp; Triggers</a>
-        <a href="#errors">Error Codes &amp; Compatibility</a>
-      </div>
+<body>
+  <div class="app">
+    <aside class="side" id="side">
+      <div class="brand">◆ Ravz <span>Docs</span></div>
+      <label class="search">⌕<input id="q" placeholder="Search docs" autocomplete="off"><kbd>⌘K</kbd></label>
+      <a class="prod on" href="#web-install"><i>&lt;/&gt;</i><span><b>React Web</b><small>@ravz/react</small></span></a>
+      <a class="prod" href="#mobile-install"><i>▢</i><span><b>React
+            Native</b><small>@ravz/react-native</small></span></a>
+      <hr>
+      <nav id="nav"></nav>
+      <div class="foot"><span>Public API v1 · Schema v1</span><button class="btn" id="theme"
+          type="button">Theme</button></div>
     </aside>
 
-    <main class="content">
-      <section id="overview">
-        <h1>Ravz SDK Developer Documentation</h1>
-        <p class="lead">
-          Standalone, cross-platform, embeddable Notion-style block document editor powered by a shared
-          pure-Rust core (<code>std</code>-only, zero external crates) with WebAssembly bindings for React Web
-          and C++17 JSI bindings for React Native.
-        </p>
+    <div class="main">
+      <header class="top">
+        <button class="btn menu" id="menu" type="button" aria-label="Menu">☰</button>
+        <span>Ravz SDK</span><span>/</span><span>Docs</span><span>/</span><span class="cur" id="cur">Overview</span>
+        <span class="sp"></span>
+        <button class="btn" id="copypage" type="button">Copy page</button>
+      </header>
 
-        <div class="grid-2">
-          <div class="card">
-            <h4>React Web (<code>@ravz/react</code>)</h4>
-            <p>
-              Runs the pure-Rust engine via <code>wasm32-unknown-unknown</code> (<code>ravz_ffi.wasm</code>, zero host imports)
-              and renders an interactive <code>contentEditable</code> DOM surface with zero npm runtime dependencies.
+      <div class="wrap">
+        <article id="doc">
+
+          <section data-n="Overview">
+            <div class="meta"><span class="chip">›_ Ravz SDK</span><span>Public API v1</span><span>Schema v1</span>
+            </div>
+            <h1 id="overview">Ravz SDK: one Rust core, Web and Mobile editors</h1>
+            <p class="lead">A standalone, embeddable Notion-style block editor. A shared pure-Rust core ships to React
+              Web via WebAssembly and to React Native via C++17 JSI.</p>
+            <p>The core is <code>std</code>-only with zero external crates. Both packages have zero npm runtime
+              dependencies and run the same engine, so documents behave identically everywhere.</p>
+            <div class="g2">
+              <div class="card">
+                <h4>React Web · <code>@ravz/react</code></h4>
+                <p>Runs <code>ravz_ffi.wasm</code> (zero host imports) behind an interactive
+                  <code>contentEditable</code> surface.
+                </p><span class="chip">Production-ready</span>
+              </div>
+              <div class="card">
+                <h4>React Native · <code>@ravz/react-native</code></h4>
+                <p>Runs the same core via C++17 JSI: <code>libravz_ffi.so</code> on Android,
+                  <code>RavzFfi.xcframework</code> on iOS.
+                </p><span class="chip">Production-ready</span>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="architecture">Architecture</h2>
+            <p>Ravz owns document editing semantics. Your host app owns application lifecycle.</p>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Layer</th>
+                    <th>Responsibility</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Host application</td>
+                    <td>Database, autosave debounce, backend APIs, auth, permissions. Exchanges serialized JSON and
+                      <code>onDocumentChange</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Platform UI</td>
+                    <td><code>@ravz/react</code> or <code>@ravz/react-native</code>: <code>EditorSurface</code>, IME,
+                      selection, toolbar, slash and mention menus, drag handles.</td>
+                  </tr>
+                  <tr>
+                    <td>Binding</td>
+                    <td><code>ravz_ffi</code> over WASM or JSI, with UTF-16 sync. Carries delta JSON, commands and
+                      intents.</td>
+                  </tr>
+                  <tr>
+                    <td>Rust core</td>
+                    <td>Rich text, document model, transactions, history, extensions, engine.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Owned by Ravz SDK</th>
+                    <th>Owned by your host app</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight:400">Document tree and fractional base-62 ordering. UTF-8, UTF-16 and
+                      grapheme coordinates. Validated transactions with rollback. Grouped undo/redo. Sanitized clipboard
+                      and schema validation.</td>
+                    <td>Local or cloud storage. Autosave and network transport. Authentication and permissions.
+                      Collaboration and sync protocols.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="web-install">Web integration</h2>
+            <p><strong>Peers:</strong> <code>react &gt;= 18.2.0</code>, <code>react-dom &gt;= 18.2.0</code>.
+              <strong>Runtime dependencies:</strong> 0.
             </p>
-            <span class="pill">Production-ready</span>
-          </div>
-          <div class="card">
-            <h4>React Native (<code>@ravz/react-native</code>)</h4>
-            <p>
-              Runs the exact same Rust core via C++17 JSI (<code>libravz_ffi.so</code> on Android,
-              <code>RavzFfi.xcframework</code> on iOS) with zero npm runtime dependencies.
-            </p>
-            <span class="pill">Production-ready</span>
-          </div>
-        </div>
-      </section>
+            <pre><code>npm install @ravz/react</code></pre>
+            <h3 id="web-wasm">Serve the WASM binary</h3>
+            <p>The package bundles <code>wasm/ravz_ffi.wasm</code> (about 1.0 MiB). Serve it as a static asset and pass
+              its URL to <code>useEditor({ wasmUrl })</code> or <code>initRavzWasm(url)</code>.</p>
+            <pre><code>cp node_modules/@ravz/react/wasm/ravz_ffi.wasm public/ravz_ffi.wasm</code></pre>
+            <h3 id="web-quickstart">React Web quick start</h3>
+            <pre><code>import { EditorSurface, lightTheme, useEditor } from '@ravz/react';
 
-      <section id="architecture">
-        <h2>Architecture &amp; Ownership Boundary</h2>
-        <p>
-          Ravz SDK enforces a strict separation between document editing semantics (owned by the Rust core)
-          and application lifecycle concerns (owned by your host app).
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>┌────────────────────────────────────────────────────────────────────────────┐
-│                        Host Application (Your App)                         │
-│   Database • Autosave Debounce • Backend APIs • Auth • Permissions         │
-└────────────────────────────────────┬───────────────────────────────────────┘
-                                     │ serialized JSON + onDocumentChange
-┌────────────────────────────────────▼───────────────────────────────────────┐
-│              Platform UI Layer (@ravz/react | react-native)        │
-│   Unified EditorSurface • DOM/TextInput IME • Selection • Floating Toolbar │
-│   Slash (/) &amp; Mention (@) Menus • Block Handles &amp; Drag-Drop • Builtins     │
-└────────────────────────────────────┬───────────────────────────────────────┘
-                                     │ Delta JSON + Commands + Intents
-┌────────────────────────────────────▼───────────────────────────────────────┐
-│              Native / WASM Binding (ravz_ffi — C-ABI / JSI / WASM)         │
-│   ravz_ffi.wasm (zero host imports) • C++17 JSI HostObject • UTF-16 Sync   │
-└────────────────────────────────────┬───────────────────────────────────────┘
-                                     │
-┌────────────────────────────────────▼───────────────────────────────────────┐
-│                    Pure Rust Shared Core (zero external crates)            │
-│   rich-text • document-model • transactions • history • extensions • engine│
-└────────────────────────────────────────────────────────────────────────────┘</code></pre>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h4>Owned by Ravz SDK</h4>
-            <ul>
-              <li>Canonical document tree &amp; fractional base-62 ordering</li>
-              <li>UTF-8 / UTF-16 / extended grapheme cluster coordinates</li>
-              <li>Two-phase validated transactions &amp; rollback</li>
-              <li>Grouped undo/redo history</li>
-              <li>Sanitized HTML/slice clipboard &amp; schema validation</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4>Owned by Your Host App</h4>
-            <ul>
-              <li>Local or cloud database &amp; file storage</li>
-              <li>Autosave debouncing &amp; network transport</li>
-              <li>User authentication &amp; permissions</li>
-              <li>Collaboration / sync protocols</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="web-install">
-        <h2>Web App Integration (<code>@ravz/react</code>)</h2>
-        <p>
-          <strong>Peer dependencies:</strong> <code>react &gt;= 18.2.0</code>, <code>react-dom &gt;= 18.2.0</code>.
-          <strong>Runtime dependencies:</strong> 0.
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>npm install @ravz/react</code></pre>
-        </div>
-
-        <h3 id="web-wasm">Serving <code>ravz_ffi.wasm</code></h3>
-        <p>
-          The package bundles <code>wasm/ravz_ffi.wasm</code> (~1.0 MiB, pure Rust <code>std</code>, zero host imports).
-          Copy or serve it as a static asset from your web server (for example <code>public/ravz_ffi.wasm</code>)
-          and pass its URL to <code>useEditor({ wasmUrl })</code> or <code>initRavzWasm(url)</code>.
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>cp node_modules/@ravz/react/wasm/ravz_ffi.wasm public/ravz_ffi.wasm</code></pre>
-        </div>
-
-        <h3 id="web-quickstart">React Web Quick Start</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import { EditorSurface, lightTheme, useEditor } from '@ravz/react';
-
-export function DocumentPage({
-  initialDocument,
-  onSave,
-}: {
-  initialDocument?: string;
-  onSave: (serializedJson: string, revision: number) => void;
-}) {
+export function DocumentPage({ initialDocument, onSave }) {
   const editor = useEditor({
     wasmUrl: '/ravz_ffi.wasm',
     initialDocument,
     onDocumentChange(event) {
-      // Fires ONLY when canonical document content, structure, or metadata changes
+      // Fires only when content, structure or metadata changes
       onSave(event.exportSerialized(), event.revision);
     },
   });
-
-  if (!editor) {
-    return &lt;div&gt;Initializing Ravz WASM engine...&lt;/div&gt;;
-  }
-
-  return (
-    &lt;EditorSurface
-      editor={editor}
-      theme={lightTheme}
-      showDocumentTitle={true}
-      virtualization="auto"
-    /&gt;
-  );
+  if (!editor) return &lt;div&gt;Initializing Ravz WASM engine...&lt;/div&gt;;
+  return &lt;EditorSurface editor={editor} theme={lightTheme}
+    showDocumentTitle virtualization="auto" /&gt;;
 }</code></pre>
-        </div>
-
-        <h3 id="web-headless">Headless / Non-React / Node Usage</h3>
-        <p>
-          You can initialize the WASM module once and manipulate documents without mounting React UI:
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import { initRavzWasm, createEditor } from '@ravz/react';
+            <h3 id="web-headless">Headless usage</h3>
+            <p>Initialize WASM once and edit documents without mounting any UI.</p>
+            <pre><code>import { initRavzWasm, createEditor } from '@ravz/react';
 
 await initRavzWasm('/ravz_ffi.wasm');
 const editor = createEditor({ initialDocumentJson });
 editor.dispatchIntent({ type: 'InsertText', text: 'Hello Ravz' });
-const exportedJson = editor.exportSerialized();
+const json = editor.exportSerialized();
 editor.destroy();</code></pre>
-        </div>
-
-        <h3 id="expo-web">Running the Monorepo Expo Demo on Web</h3>
-        <p>
-          In <code>apps/example-react-native</code>, Metro automatically resolves <code>src/app/App.web.tsx</code> when bundling for web:
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>cd apps/example-react-native
+            <h3 id="expo-web">Run the Expo demo on web</h3>
+            <p>In <code>apps/example-react-native</code>, Metro resolves <code>src/app/App.web.tsx</code> for web.
+              <code>web:live</code> copies the latest WASM into <code>public/</code> and starts
+              <code>expo start --web</code>.
+            </p>
+            <pre><code>cd apps/example-react-native
 npm run web:live</code></pre>
-        </div>
-        <p>
-          <code>npm run web:live</code> copies the latest <code>packages/react/wasm/ravz_ffi.wasm</code> into
-          <code>apps/example-react-native/public/ravz_ffi.wasm</code> and launches <code>npx expo start --web</code>.
-        </p>
-      </section>
+          </section>
 
-      <section id="mobile-install">
-        <h2>Mobile App Integration (<code>@ravz/react-native</code>)</h2>
-        <p>
-          <strong>Peer dependencies:</strong> <code>react &gt;= 18.2.0</code>, <code>react-native &gt;= 0.74.0</code>.
-          <strong>Runtime dependencies:</strong> 0.
-        </p>
-        <div class="callout warn">
-          <strong>Development Client Required:</strong> <code>@ravz/react-native</code> executes the Rust core
-          via a C++17 JSI native module (Android CMake / iOS CocoaPods via <code>RavzSdk.podspec</code>).
-          Stock Expo Go does not include the native binary — build a custom Expo Development Client or bare React Native app.
-        </div>
-
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>npm install @ravz/react-native</code></pre>
-        </div>
-
-        <h3 id="mobile-native-build">Building Native Binaries (Monorepo / Custom Dev Client)</h3>
-        <div class="tabs" data-tab-group="mobile-os">
-          <button class="tab-btn active" type="button" data-tab="android">Android (NDK r26+)</button>
-          <button class="tab-btn" type="button" data-tab="ios">iOS (macOS + Xcode 15+)</button>
-        </div>
-
-        <div class="tab-panel active" data-tab-panel="android">
-          <p>Cross-compile <code>libravz_ffi.so</code> for Android ABIs and run the Expo Development Client:</p>
-          <div class="code-wrap">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code># 1. Add Rust Android targets
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-
-# 2. Build prebuilt .so libraries
+          <section>
+            <h2 id="mobile-install">Mobile integration</h2>
+            <p><strong>Peers:</strong> <code>react &gt;= 18.2.0</code>, <code>react-native &gt;= 0.74.0</code>.
+              <strong>Runtime dependencies:</strong> 0.
+            </p>
+            <div class="note"><strong>Development client required.</strong> The Rust core runs through a C++17 JSI
+              module (Android CMake, iOS CocoaPods via <code>RavzSdk.podspec</code>). Stock Expo Go does not include it,
+              so use a custom Expo Development Client or a bare React Native app.</div>
+            <pre><code>npm install @ravz/react-native</code></pre>
+            <h3 id="mobile-native-build">Build native binaries</h3>
+            <div class="tabs"><button class="on" data-t="android" type="button">Android (NDK r26+)</button><button
+                data-t="ios" type="button">iOS (Xcode 15+)</button></div>
+            <div class="pn on" id="android">
+              <pre><code>rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/&lt;version&gt;"
 ./tools/build/build-android.sh
-
-# 3. Launch Expo Development Client on Android emulator or USB device
-cd apps/example-react-native
-npx expo run:android</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" data-tab-panel="ios">
-          <p>Build <code>RavzFfi.xcframework</code> on macOS, install Pods, and run on iOS:</p>
-          <div class="code-wrap">
-            <button class="copy-btn" type="button">Copy</button>
-            <pre><code># 1. Add Rust iOS targets
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-
-# 2. Build XCFramework
+cd apps/example-react-native &amp;&amp; npx expo run:android</code></pre>
+            </div>
+            <div class="pn" id="ios">
+              <pre><code>rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
 ./tools/build/build-ios.sh
-
-# 3. Install CocoaPods and launch iOS Simulator / device
-cd apps/example-react-native
-npx expo run:ios</code></pre>
-          </div>
-        </div>
-
-        <h3 id="mobile-jsi">Installing the JSI Host Binding</h3>
-        <p>
-          Before creating an editor on mobile, ensure <code>NativeModules.RavzSdkModule.install()</code> has bound
-          <code>globalThis.__ravzNative</code>:
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import { NativeModules } from 'react-native';
+cd apps/example-react-native &amp;&amp; npx expo run:ios</code></pre>
+            </div>
+            <h3 id="mobile-jsi">Install the JSI host binding</h3>
+            <p>Before creating an editor, make sure <code>RavzSdkModule.install()</code> has bound
+              <code>globalThis.__ravzNative</code>.
+            </p>
+            <pre><code>import { NativeModules } from 'react-native';
 
 export function ensureNativeJsiInstalled(): boolean {
   const g = globalThis as { __ravzNative?: unknown };
   if (g.__ravzNative) return true;
-
-  const mod = NativeModules.RavzSdkModule as { install?: () =&gt; boolean } | undefined;
+  const mod = NativeModules.RavzSdkModule;
   return Boolean(mod?.install?.() &amp;&amp; g.__ravzNative);
 }</code></pre>
-        </div>
-
-        <h3 id="mobile-quickstart">React Native Quick Start</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import { useEffect, useMemo } from 'react';
+            <h3 id="mobile-quickstart">React Native quick start</h3>
+            <pre><code>import { useEffect, useMemo } from 'react';
 import { SafeAreaView } from 'react-native';
-import {
-  EditorSurface,
-  createEditor,
-  lightTheme,
-} from '@ravz/react-native';
+import { EditorSurface, createEditor, lightTheme } from '@ravz/react-native';
 
-export function MobileDocumentScreen({ initialDocumentJson }: { initialDocumentJson?: string }) {
-  const editor = useMemo(
-    () =&gt;
-      createEditor({
-        initialDocumentJson,
-        onDocumentChange(event) {
-          // Persist event.exportSerialized() at event.revision
-        },
-      }),
-    [initialDocumentJson],
-  );
-
+export function MobileDocumentScreen({ initialDocumentJson }) {
+  const editor = useMemo(() =&gt; createEditor({
+    initialDocumentJson,
+    onDocumentChange(event) { /* persist event.exportSerialized() */ },
+  }), [initialDocumentJson]);
   useEffect(() =&gt; () =&gt; editor.destroy(), [editor]);
 
   return (
-    &lt;SafeAreaView style={{ flex: 1, backgroundColor: lightTheme.colors.background }}&gt;
-      &lt;EditorSurface
-        editor={editor}
-        theme={lightTheme}
-        showDocumentTitle={true}
-        virtualization="tier1"
-      /&gt;
+    &lt;SafeAreaView style={{ flex: 1 }}&gt;
+      &lt;EditorSurface editor={editor} theme={lightTheme}
+        showDocumentTitle virtualization="tier1" /&gt;
     &lt;/SafeAreaView&gt;
   );
 }</code></pre>
-        </div>
+            <h3 id="mobile-readonly">Read-only preview</h3>
+            <p>Pass <code>readOnly</code> to <code>&lt;EditorSurface /&gt;</code> or render
+              <code>&lt;DocumentView /&gt;</code>. Both use the same engine, block registry and rendering tree.
+            </p>
+          </section>
 
-        <h3 id="mobile-readonly">Read-Only Preview Mode</h3>
-        <p>
-          Pass <code>readOnly={true}</code> to <code>&lt;EditorSurface /&gt;</code> or render <code>&lt;DocumentView /&gt;</code>.
-          Both execute the exact same Rust engine, block registry, and rendering tree.
-        </p>
-      </section>
+          <section>
+            <h2 id="api-reference">API reference</h2>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Platform</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>initRavzWasm(source?)</code></td>
+                    <td>Web</td>
+                    <td>Fetches and instantiates <code>ravz_ffi.wasm</code> once per tab.</td>
+                  </tr>
+                  <tr>
+                    <td><code>initRavzWasmSync(bytes)</code></td>
+                    <td>Web, Node</td>
+                    <td>Instantiates synchronously from bytes or a <code>WebAssembly.Module</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>createEditor(options)</code></td>
+                    <td>Web, RN</td>
+                    <td>Creates a sealed <code>RavzEditor</code> that owns a Rust <code>EditorEngine</code> handle.</td>
+                  </tr>
+                  <tr>
+                    <td><code>useEditor(options, deps)</code></td>
+                    <td>Web, RN</td>
+                    <td>Hook that initializes WASM (Web), builds the editor and destroys it on unmount.</td>
+                  </tr>
+                  <tr>
+                    <td><code>&lt;EditorSurface /&gt;</code></td>
+                    <td>Web, RN</td>
+                    <td>Main editor. Props: <code>readOnly</code>, <code>theme</code>, <code>toolbarItems</code>,
+                      <code>slashCommands</code>, <code>keymap</code>, <code>virtualization</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>&lt;DocumentView /&gt;</code></td>
+                    <td>Web, RN</td>
+                    <td>Read-only wrapper over the same <code>EditorSurface</code> pipeline.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="api-options">CreateEditorOptions</h3>
+            <ul>
+              <li><code>initialDocument</code> / <code>initialDocumentJson</code>: schema v1 JSON string or object.</li>
+              <li><code>readOnly?</code>: start read-only (default <code>false</code>).</li>
+              <li><code>extensions?</code>: custom blocks, inline nodes and commands, sealed before document load.</li>
+              <li><code>keymap?</code>: highest-precedence shortcut overrides.</li>
+              <li><code>strictSchema?</code>: <code>true</code> rejects unknown <code>vendor.*</code> blocks; default
+                keeps them losslessly.</li>
+              <li><code>onTransaction?</code>: fires on every committed transaction, including selection and mode
+                updates.</li>
+              <li><code>onDocumentChange?</code>: fires <strong>only</strong> when content, structure or metadata
+                changes (<code>docChanged === true</code>).</li>
+            </ul>
+            <h3 id="api-methods">RavzEditor methods</h3>
+            <ul>
+              <li><strong>Queries:</strong> <code>getSnapshot</code>, <code>getDocument</code>,
+                <code>getDocumentMetadata</code>, <code>getRevision</code>, <code>getRootIds</code>,
+                <code>getBlock</code>, <code>getSelection</code>, <code>getToolbarState</code>,
+                <code>getConvertibleTargets</code>, <code>canUndo</code>, <code>canRedo</code>
+              </li>
+              <li><strong>Mutations:</strong> <code>dispatchCommand</code>, <code>dispatchIntent</code>,
+                <code>canExecute</code>, <code>setSelection</code>, <code>setMode</code>, <code>setReadOnly</code>,
+                <code>undo</code>, <code>redo</code>
+              </li>
+              <li><strong>Serialization:</strong> <code>exportSerialized</code>, <code>exportDocument</code>,
+                <code>loadSerialized</code>, <code>replaceDocument</code>, <code>validateDocument</code>,
+                <code>extractSlice</code>
+              </li>
+              <li><strong>Lifecycle:</strong> <code>subscribe</code>, <code>subscribeDocumentChange</code>,
+                <code>destroy</code>, <code>isDestroyed</code>
+              </li>
+            </ul>
+          </section>
 
-      <section id="api-reference">
-        <h2>Public API Reference</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Symbol</th>
-                <th>Platform</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>initRavzWasm(source?)</code></td>
-                <td>Web</td>
-                <td>Asynchronously fetches and instantiates <code>ravz_ffi.wasm</code> once per tab.</td>
-              </tr>
-              <tr>
-                <td><code>initRavzWasmSync(bytes)</code></td>
-                <td>Web / Node</td>
-                <td>Synchronously instantiates <code>ravz_ffi.wasm</code> from bytes or a <code>WebAssembly.Module</code>.</td>
-              </tr>
-              <tr>
-                <td><code>createEditor(options)</code></td>
-                <td>Web &amp; RN</td>
-                <td>Creates a sealed <code>RavzEditor</code> instance owning a Rust <code>EditorEngine</code> handle.</td>
-              </tr>
-              <tr>
-                <td><code>useEditor(options, deps)</code></td>
-                <td>Web &amp; RN</td>
-                <td>React hook that initializes WASM (on Web), constructs <code>RavzEditor</code>, and destroys it on unmount.</td>
-              </tr>
-              <tr>
-                <td><code>&lt;EditorSurface /&gt;</code></td>
-                <td>Web &amp; RN</td>
-                <td>Primary unified block editor surface (<code>readOnly</code>, <code>theme</code>, <code>toolbarItems</code>, <code>slashCommands</code>, <code>keymap</code>, <code>virtualization</code>).</td>
-              </tr>
-              <tr>
-                <td><code>&lt;DocumentView /&gt;</code></td>
-                <td>Web &amp; RN</td>
-                <td>Convenience read-only wrapper rendering through the unified <code>EditorSurface</code> pipeline.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <section>
+            <h2 id="blocks-marks">Blocks and marks</h2>
+            <p>14 built-in block types and 1 inline node, all validated in Rust (<code>crates/ravz-doc</code>).</p>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type ID</th>
+                    <th>Content</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>core.paragraph</code></td>
+                    <td>RichText</td>
+                    <td>Default block; Markdown prefix triggers.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.heading</code></td>
+                    <td>RichText</td>
+                    <td><code>level</code> 1, 2 or 3 (default 1).</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.bullet_list_item</code></td>
+                    <td>RichText + children</td>
+                    <td>Nest with <code>Tab</code> / <code>Shift+Tab</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.numbered_list_item</code></td>
+                    <td>RichText + children</td>
+                    <td>Auto-numbered siblings; optional <code>start</code> &gt;= 1.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.todo_item</code></td>
+                    <td>RichText + children</td>
+                    <td><code>checked</code>: boolean.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.quote</code></td>
+                    <td>RichText + children</td>
+                    <td>Logical start border for LTR and RTL.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.callout</code></td>
+                    <td>RichText + children</td>
+                    <td><code>tone</code>, <code>icon</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.toggle</code></td>
+                    <td>RichText + children</td>
+                    <td><code>collapsed_default</code>: boolean.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.divider</code></td>
+                    <td>None</td>
+                    <td>Horizontal separator.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.code</code></td>
+                    <td>PlainText</td>
+                    <td><code>language</code>, <code>caption</code>; <code>Enter</code> keeps newlines.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.image</code></td>
+                    <td>None</td>
+                    <td><code>asset_id</code>, <code>uri</code> (http/https), <code>alt</code>, <code>caption</code>,
+                      size fields.</td>
+                  </tr>
+                  <tr>
+                    <td><code>core.file</code></td>
+                    <td>None</td>
+                    <td><code>asset_id</code>, <code>file_name</code>, <code>mime</code>, <code>byte_size</code>,
+                      <code>uri</code>, <code>caption</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>core.bookmark</code></td>
+                    <td>None</td>
+                    <td>Validated <code>url</code>, <code>title</code>, <code>description</code>,
+                      <code>site_name</code>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>core.table</code></td>
+                    <td>None</td>
+                    <td><code>columns</code> 1..=32, <code>has_header_row</code>, <code>rows</code> 1..=512.</td>
+                  </tr>
+                  <tr>
+                    <td><code>inline.mention</code></td>
+                    <td>Atomic (1 UTF-16 unit)</td>
+                    <td><code>id</code>, <code>label</code>, <code>entity_type</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Marks:</strong> <code>bold</code>, <code>italic</code>, <code>underline</code>,
+              <code>strikethrough</code>, <code>code</code>, <code>link</code> (https, http, mailto, tel),
+              <code>textColor</code>, <code>highlight</code>.
+            </p>
+          </section>
 
-        <h3><code>CreateEditorOptions</code></h3>
-        <ul>
-          <li><code>initialDocument</code> / <code>initialDocumentJson</code>: Canonical schema v1 JSON string or serialized object.</li>
-          <li><code>readOnly?: boolean</code>: Starts editor in read-only mode (<code>false</code> by default).</li>
-          <li><code>extensions?: EditorExtensionsInput</code>: Custom blocks, inline nodes, and declarative commands sealed before document load.</li>
-          <li><code>keymap?: readonly KeyBinding[]</code>: Highest-precedence keyboard shortcut overrides.</li>
-          <li><code>strictSchema?: boolean</code>: When <code>true</code>, rejects unknown <code>vendor.*</code> blocks; default <code>false</code> preserves unknown blocks losslessly.</li>
-          <li><code>onTransaction?: (event: EditorTransactionEvent) =&gt; void</code>: Fires on every committed transaction (including selection/mode updates).</li>
-          <li><code>onDocumentChange?: (event: DocumentChangeEvent) =&gt; void</code>: Fires <strong>only</strong> when canonical document content, structure, or metadata changes (<code>docChanged === true</code>).</li>
-        </ul>
-
-        <h3><code>RavzEditor</code> Instance Methods</h3>
-        <ul>
-          <li><strong>Queries:</strong> <code>getSnapshot()</code>, <code>getDocument()</code>, <code>getDocumentMetadata()</code>, <code>getRevision()</code>, <code>getRootIds()</code>, <code>getBlock(id)</code>, <code>getSelection()</code>, <code>getToolbarState()</code>, <code>getConvertibleTargets(blockType)</code>, <code>canUndo()</code>, <code>canRedo()</code>.</li>
-          <li><strong>Mutations:</strong> <code>dispatchCommand(cmd)</code>, <code>dispatchIntent(intent)</code>, <code>canExecute(cmd)</code>, <code>setSelection(sel)</code>, <code>setMode(mode)</code>, <code>setReadOnly(bool)</code>, <code>undo()</code>, <code>redo()</code>.</li>
-          <li><strong>Serialization:</strong> <code>exportSerialized()</code>, <code>exportDocument()</code>, <code>loadSerialized(json)</code>, <code>replaceDocument(doc)</code>, <code>validateDocument(doc)</code>, <code>extractSlice()</code>.</li>
-          <li><strong>Lifecycle:</strong> <code>subscribe(fn)</code>, <code>subscribeDocumentChange(fn)</code>, <code>destroy()</code>, <code>isDestroyed()</code>.</li>
-        </ul>
-      </section>
-
-      <section id="blocks-marks">
-        <h2>Built-in Block Types, Inline Nodes &amp; Marks</h2>
-        <p>All <strong>14</strong> built-in block types and <strong>1</strong> built-in inline node are validated in Rust (<code>crates/ravz-doc</code>):</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Type ID</th>
-                <th>Category</th>
-                <th>Editable Content</th>
-                <th>Key Properties / Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><code>core.paragraph</code></td><td>Text</td><td><code>RichText</code></td><td>Default prose block; supports Markdown prefix triggers.</td></tr>
-              <tr><td><code>core.heading</code></td><td>Heading</td><td><code>RichText</code></td><td><code>level</code>: <code>1 | 2 | 3</code> (defaults <code>1</code>).</td></tr>
-              <tr><td><code>core.bullet_list_item</code></td><td>List</td><td><code>RichText</code> + children</td><td>Nestable via <code>Tab</code> / <code>Shift+Tab</code>.</td></tr>
-              <tr><td><code>core.numbered_list_item</code></td><td>List</td><td><code>RichText</code> + children</td><td>Contiguous sibling auto-numbering + optional <code>start</code> (&gt;= 1).</td></tr>
-              <tr><td><code>core.todo_item</code></td><td>Checklist</td><td><code>RichText</code> + children</td><td><code>checked</code>: <code>boolean</code>.</td></tr>
-              <tr><td><code>core.quote</code></td><td>Quote</td><td><code>RichText</code> + children</td><td>Logical start-border for LTR &amp; RTL.</td></tr>
-              <tr><td><code>core.callout</code></td><td>Container</td><td><code>RichText</code> + children</td><td><code>tone</code>, <code>icon</code> (emoji/string).</td></tr>
-              <tr><td><code>core.toggle</code></td><td>Container</td><td><code>RichText</code> + children</td><td><code>collapsed_default</code>: <code>boolean</code>.</td></tr>
-              <tr><td><code>core.divider</code></td><td>Void</td><td><code>None</code></td><td>Horizontal separator.</td></tr>
-              <tr><td><code>core.code</code></td><td>Code</td><td><code>PlainText</code></td><td><code>language</code>, <code>caption</code>; preserves newlines on <code>Enter</code>.</td></tr>
-              <tr><td><code>core.image</code></td><td>Media</td><td><code>None</code></td><td><code>asset_id</code>, <code>uri</code> (<code>https:</code>/<code>http:</code> allowlisted), <code>alt</code>, <code>caption</code>, <code>width</code>, <code>height</code>, <code>aspect_ratio</code>.</td></tr>
-              <tr><td><code>core.file</code></td><td>Attachment</td><td><code>None</code></td><td><code>asset_id</code>, <code>file_name</code>, <code>mime</code>, <code>byte_size</code>, <code>uri</code>, <code>caption</code>.</td></tr>
-              <tr><td><code>core.bookmark</code></td><td>Embed</td><td><code>None</code></td><td><code>url</code> (safe URL validated), <code>title</code>, <code>description</code>, <code>site_name</code>.</td></tr>
-              <tr><td><code>core.table</code></td><td>Grid</td><td><code>None</code></td><td><code>columns</code> (<code>1..=32</code>), <code>has_header_row</code>, <code>rows</code> (<code>1..=512</code> 2D cell matrix).</td></tr>
-              <tr><td><code>inline.mention</code></td><td>Inline Node</td><td>Atomic (1 UTF-16 unit)</td><td><code>id</code>, <code>label</code>, <code>entity_type</code>.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>
-          <strong>Rich-Text Marks:</strong> <code>bold</code>, <code>italic</code>, <code>underline</code>,
-          <code>strikethrough</code>, <code>code</code>, <code>link</code> (<code>https:</code>/<code>http:</code>/<code>mailto:</code>/<code>tel:</code> allowlisted),
-          <code>textColor</code>, and <code>highlight</code>.
-        </p>
-      </section>
-
-      <section id="extensions">
-        <h2>Custom Extensions</h2>
-        <p>
-          Register custom blocks, inline nodes, and commands with <code>defineBlockExtension</code>,
-          <code>defineInlineExtension</code>, and <code>defineCommand</code>. Schemas are validated and sealed in Rust
-          before any document loads (<code>API-REGISTRY-SEALED</code>). Custom renderers are wrapped in
-          <code>BlockErrorBoundary</code> for fault isolation (<code>RND-CUSTOM-RENDER-FAILED</code>).
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import {
-  defineBlockExtension,
-  defineInlineExtension,
-  defineCommand,
-  type CustomBlockRendererProps,
-} from '@ravz/react'; // or '@ravz/react-native'
-
-function MetricCard({ block, readOnly, actions }: CustomBlockRendererProps) {
-  const score = Number(block.properties.score ?? 0);
-  return (
-    &lt;div&gt;
-      &lt;strong&gt;{String(block.properties.label ?? 'Metric')}: {score}%&lt;/strong&gt;
-      {!readOnly &amp;&amp; (
-        &lt;button onClick={() =&gt; actions.updateProperties({ score: score + 1 })}&gt;
-          Increment
-        &lt;/button&gt;
-      )}
-    &lt;/div&gt;
-  );
-}
+          <section>
+            <h2 id="extensions">Custom extensions</h2>
+            <p>Register blocks, inline nodes and commands with <code>defineBlockExtension</code>,
+              <code>defineInlineExtension</code> and <code>defineCommand</code>. Schemas are validated and sealed in
+              Rust before any document loads (<code>API-REGISTRY-SEALED</code>). Custom renderers sit inside a
+              <code>BlockErrorBoundary</code> (<code>RND-CUSTOM-RENDER-FAILED</code>).
+            </p>
+            <pre><code>import { defineBlockExtension, defineCommand } from '@ravz/react'; // or '@ravz/react-native'
 
 export const extensions = {
-  blocks: [
-    defineBlockExtension({
-      typeId: 'acme.metric_card',
-      textCapability: 'PlainText',
-      childConstraint: { mode: 'Disallowed' },
-      properties: [
-        { name: 'score', kind: 'float', required: true, min: 0 },
-        { name: 'label', kind: 'string', default: 'Activation Rate' },
-      ],
-      renderer: MetricCard,
-    }),
-  ],
-  inlines: [
-    defineInlineExtension({
-      kind: 'acme.tag',
-      attributes: [{ name: 'label', kind: 'string', required: true }],
-    }),
-  ],
-  commands: [
-    defineCommand({
-      id: 'acme.insert_metric',
-      action: { type: 'InsertBlockAfter', blockType: 'acme.metric_card', properties: { score: 95 } },
-      shortcut: { key: 'm', mod: true, shift: true },
-    }),
-  ],
+  blocks: [defineBlockExtension({
+    typeId: 'acme.metric_card',
+    textCapability: 'PlainText',
+    childConstraint: { mode: 'Disallowed' },
+    properties: [
+      { name: 'score', kind: 'float', required: true, min: 0 },
+      { name: 'label', kind: 'string', default: 'Activation Rate' },
+    ],
+    renderer: MetricCard,
+  })],
+  commands: [defineCommand({
+    id: 'acme.insert_metric',
+    action: { type: 'InsertBlockAfter', blockType: 'acme.metric_card' },
+    shortcut: { key: 'm', mod: true, shift: true },
+  })],
 };</code></pre>
-        </div>
-      </section>
+          </section>
 
-      <section id="theming">
-        <h2>Theming &amp; Dark Mode</h2>
-        <p>Both packages export <code>lightTheme</code>, <code>darkTheme</code>, and <code>createTheme</code>:</p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>import { createTheme, darkTheme, lightTheme } from '@ravz/react';
+          <section>
+            <h2 id="theming">Theming</h2>
+            <p>Both packages export <code>lightTheme</code>, <code>darkTheme</code> and <code>createTheme</code>.</p>
+            <pre><code>import { createTheme, darkTheme, lightTheme } from '@ravz/react';
 
-export const brandLightTheme = createTheme(lightTheme, {
-  colors: { accent: '#0F766E' },
-  radii: { md: 10 },
-});
+export const brandLight = createTheme(lightTheme, { colors: { accent: '#0F766E' }, radii: { md: 10 } });
+export const brandDark  = createTheme(darkTheme,  { colors: { accent: '#2DD4BF' }, radii: { md: 10 } });</code></pre>
+          </section>
 
-export const brandDarkTheme = createTheme(darkTheme, {
-  colors: { accent: '#2DD4BF' },
-  radii: { md: 10 },
-});</code></pre>
-        </div>
-      </section>
-
-      <section id="persistence">
-        <h2>Host-Owned Persistence Integration</h2>
-        <p>
-          <code>onDocumentChange</code> never fires on cursor moves, selection changes, hover state, or menu interactions.
-          Use it to debounce saves to your host database or backend API, and use <code>validateDocument()</code> +
-          <code>replaceDocument()</code> when hydrating incoming server state:
-        </p>
-        <div class="code-wrap">
-          <button class="copy-btn" type="button">Copy</button>
-          <pre><code>let saveTimer: ReturnType&lt;typeof setTimeout&gt; | null = null;
+          <section>
+            <h2 id="persistence">Persistence</h2>
+            <p><code>onDocumentChange</code> never fires on cursor moves, selection, hover or menu use. Debounce saves
+              from it, and use <code>validateDocument()</code> before <code>replaceDocument()</code> when hydrating
+              server state.</p>
+            <pre><code>let timer: ReturnType&lt;typeof setTimeout&gt; | null = null;
 
 const editor = createEditor({
   initialDocumentJson: await myApi.loadDoc(docId),
   onDocumentChange(event) {
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() =&gt; {
-      const json = event.exportSerialized();
-      void myApi.saveDoc(docId, { revision: event.revision, payload: json });
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() =&gt; {
+      void myApi.saveDoc(docId, { revision: event.revision, payload: event.exportSerialized() });
     }, 400);
   },
 });
 
-// Replacing with an incoming document from the host DB or server:
-const check = editor.validateDocument(incomingJson);
-if (check.valid) {
-  editor.replaceDocument(incomingJson);
-}</code></pre>
-        </div>
-      </section>
+if (editor.validateDocument(incomingJson).valid) editor.replaceDocument(incomingJson);</code></pre>
+          </section>
 
-      <section id="shortcuts">
-        <h2>Keyboard Shortcuts &amp; Markdown Prefix Triggers</h2>
-        <ul>
-          <li><strong>Inline Formatting:</strong> <code>⌘/Ctrl+B</code> (Bold), <code>⌘/Ctrl+I</code> (Italic), <code>⌘/Ctrl+U</code> (Underline), <code>⌘/Ctrl+Shift+X</code> (Strikethrough), <code>⌘/Ctrl+E</code> (Inline Code).</li>
-          <li><strong>History:</strong> <code>⌘/Ctrl+Z</code> (Undo), <code>⌘/Ctrl+Shift+Z</code> / <code>⌘/Ctrl+Y</code> (Redo).</li>
-          <li><strong>Structure &amp; Hierarchy:</strong> <code>Tab</code> / <code>Shift+Tab</code> (Indent / Outdent), <code>Enter</code> (Split / continue block), <code>Shift+Enter</code> (Hard break), <code>Backspace</code> / <code>Delete</code> (Grapheme-aware &amp; cross-block merge), <code>Escape</code> (Select enclosing block).</li>
-          <li><strong>Block Selection Mode:</strong> <code>Shift+Click</code> <code>⋮⋮</code> handle (contiguous select), <code>⌘/Ctrl+Click</code> handle (toggle), <code>⌘/Ctrl+D</code> (Duplicate selected blocks), <code>Backspace</code> / <code>Delete</code> (Delete selected blocks).</li>
-          <li><strong>Markdown Prefix Triggers:</strong> <code># </code>, <code>## </code>, <code>### </code>, <code>- </code>, <code>* </code>, <code>+ </code>, <code>1. </code>, <code>[] </code>, <code>[x] </code>, <code>&gt; </code>, <code>&gt;&gt;&gt; </code>, <code>---</code>, <code>```</code>, <code>/</code> (Slash menu), <code>@</code> (Mention menu).</li>
-        </ul>
-      </section>
+          <section>
+            <h2 id="shortcuts">Shortcuts and triggers</h2>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th>Keys</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Formatting</td>
+                    <td><code>⌘/Ctrl+B</code> bold, <code>I</code> italic, <code>U</code> underline,
+                      <code>Shift+X</code> strikethrough, <code>E</code> inline code
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>History</td>
+                    <td><code>⌘/Ctrl+Z</code> undo, <code>Shift+Z</code> or <code>Y</code> redo</td>
+                  </tr>
+                  <tr>
+                    <td>Structure</td>
+                    <td><code>Tab</code> / <code>Shift+Tab</code> indent, <code>Enter</code> split,
+                      <code>Shift+Enter</code> hard break, <code>Backspace</code> / <code>Delete</code> grapheme-aware,
+                      <code>Escape</code> select enclosing block
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Block selection</td>
+                    <td><code>Shift+Click</code> the <code>⋮⋮</code> handle for ranges, <code>⌘/Ctrl+Click</code> to
+                      toggle, <code>⌘/Ctrl+D</code> duplicate, <code>Backspace</code> delete</td>
+                  </tr>
+                  <tr>
+                    <td>Markdown prefixes</td>
+                    <td><code># </code> <code>## </code> <code>### </code> <code>- </code> <code>1. </code>
+                      <code>[] </code> <code>&gt; </code> <code>---</code> <code>```</code>, plus <code>/</code> for
+                      slash menu and <code>@</code> for mentions
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-      <section id="errors">
-        <h2>Error Codes, Versioning &amp; Platform Matrix</h2>
-        <p>All SDK errors throw <code>RavzSdkError</code> with a stable <code>code</code>:</p>
-        <ul>
-          <li><strong>Core / Text:</strong> <code>TXT-INVALID-UTF8-BOUNDARY</code>, <code>TXT-INVALID-UTF16-OFFSET</code>, <code>TXT-GRAPHEME-BOUNDARY</code>, <code>TXT-INVALID-MARK</code>, <code>TXT-UNSAFE-URL</code></li>
-          <li><strong>Schema / Document:</strong> <code>DOC-INVALID-PARENT</code>, <code>SCH-UNKNOWN-BLOCK-TYPE</code>, <code>SCH-INVALID-PROPERTY</code>, <code>SCH-DISALLOWED-CHILD</code></li>
-          <li><strong>Serialization:</strong> <code>SER-MALFORMED-JSON</code>, <code>SER-DEPTH-EXCEEDED</code>, <code>SER-UNSUPPORTED-VERSION</code></li>
-          <li><strong>Extensions &amp; API:</strong> <code>EXT-ABI-VERSION-MISMATCH</code>, <code>EXT-REG-RESERVED-PREFIX</code>, <code>EXT-REG-DUPLICATE</code>, <code>API-REGISTRY-SEALED</code>, <code>API-REENTRANT-DISPATCH</code>, <code>API-EDITOR-DESTROYED</code>, <code>RND-CUSTOM-RENDER-FAILED</code>, <code>THM-INVALID-TOKEN</code></li>
-          <li><strong>FFI / WASM:</strong> <code>FFI-ABI-MISMATCH</code>, <code>FFI-HOST-UNAVAILABLE</code>, <code>FFI-WASM-LOAD-FAILED</code>, <code>FFI-PAYLOAD-TOO-LARGE</code></li>
-        </ul>
+          <section>
+            <h2 id="errors">Errors and compatibility</h2>
+            <p>All SDK errors throw <code>RavzSdkError</code> with a stable <code>code</code>.</p>
+            <div class="tw">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Area</th>
+                    <th>Codes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Text</td>
+                    <td><code>TXT-INVALID-UTF8-BOUNDARY</code> <code>TXT-INVALID-UTF16-OFFSET</code>
+                      <code>TXT-GRAPHEME-BOUNDARY</code> <code>TXT-INVALID-MARK</code> <code>TXT-UNSAFE-URL</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Schema</td>
+                    <td><code>DOC-INVALID-PARENT</code> <code>SCH-UNKNOWN-BLOCK-TYPE</code>
+                      <code>SCH-INVALID-PROPERTY</code> <code>SCH-DISALLOWED-CHILD</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Serialization</td>
+                    <td><code>SER-MALFORMED-JSON</code> <code>SER-DEPTH-EXCEEDED</code>
+                      <code>SER-UNSUPPORTED-VERSION</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Extensions, API</td>
+                    <td><code>EXT-ABI-VERSION-MISMATCH</code> <code>EXT-REG-RESERVED-PREFIX</code>
+                      <code>EXT-REG-DUPLICATE</code> <code>API-REGISTRY-SEALED</code>
+                      <code>API-REENTRANT-DISPATCH</code> <code>API-EDITOR-DESTROYED</code>
+                      <code>RND-CUSTOM-RENDER-FAILED</code> <code>THM-INVALID-TOKEN</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>FFI, WASM</td>
+                    <td><code>FFI-ABI-MISMATCH</code> <code>FFI-HOST-UNAVAILABLE</code>
+                      <code>FFI-WASM-LOAD-FAILED</code> <code>FFI-PAYLOAD-TOO-LARGE</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="note"><strong>ravzCompatibility:</strong> <code>ffiAbiVersion: 1</code> ·
+              <code>extensionAbiVersion: 1</code> · <code>publicApiVersion: 1</code> ·
+              <code>documentSchemaVersion: 1</code>
+            </div>
+          </section>
 
-        <div class="callout">
-          <strong>Compatibility Versions (<code>ravzCompatibility</code>):</strong>
-          <code>ffiAbiVersion: 1</code> · <code>extensionAbiVersion: 1</code> ·
-          <code>publicApiVersion: 1</code> · <code>documentSchemaVersion: 1</code>
-        </div>
-      </section>
-    </main>
+        </article>
+        <aside class="toc"><b>On this page</b>
+          <div id="toc"></div>
+        </aside>
+      </div>
+    </div>
   </div>
 
   <script>
-    // Dark mode toggle
-    const themeToggle = document.getElementById('theme-toggle');
-    themeToggle.addEventListener('click', () => {
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-    });
-
-    // Copy buttons
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const pre = btn.parentElement.querySelector('pre');
-        if (!pre) return;
-        try {
-          await navigator.clipboard.writeText(pre.textContent || '');
-          const prev = btn.textContent;
-          btn.textContent = 'Copied!';
-          setTimeout(() => { btn.textContent = prev; }, 1400);
-        } catch {
-          btn.textContent = 'Failed';
+    (function () {
+      var $ = function (s) { return document.querySelector(s) }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)) };
+      var heads = $$('#doc h1,#doc h2,#doc h3'), nav = $('#nav'), toc = $('#toc'), groups = [];
+      $$('#doc section').forEach(function (s) {
+        var h = s.querySelector('h1,h2'), subs = $$('#' + h.id).length ? Array.prototype.slice.call(s.querySelectorAll('h3')) : [];
+        var g = document.createElement('div'); g.className = 'grp';
+        var label = s.dataset.n || h.textContent;
+        g.innerHTML = '<a class="gh" href="#' + h.id + '" data-id="' + h.id + '"><span>' + label + '</span>' + (subs.length ? '<i class="chev"></i>' : '') + '</a>' + (subs.length ? '<div class="sub">' + subs.map(function (x) { return '<a href="#' + x.id + '" data-id="' + x.id + '">' + x.textContent + '</a>' }).join('') + '</div>' : '');
+        g.firstChild.onclick = function () { if (subs.length) g.classList.toggle('open'); $('#side').classList.remove('open') };
+        nav.appendChild(g); groups.push({ el: g, sec: s });
+      });
+      $$('.sub a').forEach(function (a) { a.onclick = function () { $('#side').classList.remove('open') } });
+      var t = $$('#doc h2,#doc h3');
+      toc.innerHTML = t.map(function (h) { return '<a href="#' + h.id + '" class="' + (h.tagName == 'H3' ? 's' : '') + '" data-id="' + h.id + '">' + h.textContent + '</a>' }).join('');
+      function spy() {
+        var cur = heads[0];
+        heads.forEach(function (h) { if (h.getBoundingClientRect().top < 110) cur = h });
+        $$('[data-id]').forEach(function (a) { a.classList.toggle('act', a.dataset.id === cur.id) });
+        groups.forEach(function (g) { if (g.sec.contains(cur)) g.el.classList.add('open') });
+        $('#cur').textContent = cur.tagName == 'H1' ? 'Overview' : cur.textContent;
+      }
+      addEventListener('scroll', spy, { passive: true }); spy();
+      $$('pre').forEach(function (p) {
+        var w = document.createElement('div'), b = document.createElement('button');
+        w.className = 'cw'; b.className = 'cp'; b.type = 'button'; b.textContent = 'Copy';
+        b.onclick = function () { navigator.clipboard.writeText(p.innerText).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy' }, 1400) }).catch(function () { b.textContent = 'Failed' }) };
+        p.replaceWith(w); w.appendChild(p); w.appendChild(b);
+      });
+      $$('.tabs button').forEach(function (b) {
+        b.onclick = function () {
+          $$('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b) });
+          $$('.pn').forEach(function (p) { p.classList.toggle('on', p.id === b.dataset.t) });
         }
       });
-    });
-
-    // Tabs
-    document.querySelectorAll('.tabs').forEach((tabGroup) => {
-      const buttons = tabGroup.querySelectorAll('.tab-btn');
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.getAttribute('data-tab');
-          buttons.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          let sibling = tabGroup.nextElementSibling;
-          while (sibling && sibling.classList.contains('tab-panel')) {
-            sibling.classList.toggle('active', sibling.getAttribute('data-tab-panel') === target);
-            sibling = sibling.nextElementSibling;
-          }
-        });
-      });
-    });
+      $('#copypage').onclick = function () { var b = this; navigator.clipboard.writeText($('#doc').innerText).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy page' }, 1400) }).catch(function () { }) };
+      $('#menu').onclick = function () { $('#side').classList.toggle('open') };
+      var q = $('#q');
+      q.oninput = function () { var v = q.value.toLowerCase(); groups.forEach(function (g) { g.el.hidden = !!v && g.el.textContent.toLowerCase().indexOf(v) < 0; if (v && !g.el.hidden) g.el.classList.add('open') }) };
+      addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() == 'k') { e.preventDefault(); q.focus() } });
+      var HL = /(\/\*[\s\S]*?\*\/)|(\/\/[^\n]*|#[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\b(import|export|from|const|let|var|function|return|if|else|await|async|new|typeof|true|false|null|undefined|void|cd|cp|npm|npx|rustup)\b|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*)(?=\()|(\b[A-Za-z_]\w*)(?=:\s)|((?<!\w)<\/?[A-Za-z][\w.]*)|(\b[A-Z]\w*\b)/g;
+      function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;') }
+      function hl(s) { var o = '', l = 0, m, k = ['cm', 'cm', 's', 'k', 'n', 'f', 'p', 'tg', 'ty']; HL.lastIndex = 0; while ((m = HL.exec(s))) { var i = 1; while (!m[i]) i++; o += esc(s.slice(l, m.index)) + '<span class="t-' + k[i - 1] + '">' + esc(m[0]) + '</span>'; l = HL.lastIndex } return o + esc(s.slice(l)) }
+      Array.prototype.slice.call(document.querySelectorAll('pre code')).forEach(function (c) { c.innerHTML = hl(c.textContent) });
+      var root = document.documentElement;
+      try { var sv = localStorage.getItem('ravz-theme'); if (sv) root.setAttribute('data-theme', sv) } catch (e) { }
+      $('#theme').onclick = function () { var n = root.getAttribute('data-theme') == 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem('ravz-theme', n) } catch (e) { } };
+    })();
   </script>
 </body>
+
 </html>
