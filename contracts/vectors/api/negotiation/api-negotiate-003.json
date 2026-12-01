@@ -1,0 +1,30 @@
+{
+  "id": "api-negotiate-003",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §2 (version skew)",
+  "description": "Mismatched contractBuildHash is rejected at negotiation with BUILD_IDENTITY_MISMATCH.",
+  "covers": [
+    "BUILD_IDENTITY_MISMATCH",
+    "BND-015"
+  ],
+  "requires": [
+    "negotiate"
+  ],
+  "tags": [
+    "negotiate",
+    "skew"
+  ],
+  "input": {
+    "mode": "negotiate",
+    "hello": {
+      "supportedProtocols": [
+        "1.0"
+      ],
+      "contractBuildHash": "mismatched-wrapper-build-hash",
+      "hostPlatform": "android"
+    }
+  },
+  "expected_error": "BUILD_IDENTITY_MISMATCH"
+}

@@ -1,0 +1,74 @@
+{
+  "id": "api-batch-004",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §4 (batchId replay)",
+  "description": "Re-submitting an identical batchId returns cached BatchResult with replayed true and zero duplicate mutation.",
+  "covers": [
+    "BND-001",
+    "BND-012"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "batch",
+    "idempotency"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "dup-id-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "X"
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "dup-id-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "X"
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok"
+      ],
+      [
+        "ok"
+      ]
+    ],
+    "replayedFlags": [
+      false,
+      true
+    ],
+    "finalPlainText": "XHello"
+  }
+}

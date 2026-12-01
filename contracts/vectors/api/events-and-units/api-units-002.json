@@ -1,0 +1,67 @@
+{
+  "id": "api-units-002",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "hand-derived",
+  "rationale": "In \"A😀B\", 😀 occupies UTF-16 code units [1, 3); offset 2 splits the surrogate pair and must fail with TXT-INVALID-UTF16-OFFSET.",
+  "description": "UTF-16 offset splitting a surrogate pair is rejected with TXT-INVALID-UTF16-OFFSET and zero state mutation.",
+  "covers": [
+    "TXT-INVALID-UTF16-OFFSET",
+    "BND-009",
+    "BND-014"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "units",
+    "surrogate"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"A😀B\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "surr-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "set_selection",
+            "payload": {
+              "selection": {
+                "kind": "collapsed",
+                "position": {
+                  "blockId": "1",
+                  "offset": {
+                    "unit": "utf16",
+                    "value": 2
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "rejected"
+      ]
+    ],
+    "resultErrorCodes": [
+      [
+        "TXT-INVALID-UTF16-OFFSET"
+      ]
+    ],
+    "finalPlainText": "A😀B"
+  }
+}

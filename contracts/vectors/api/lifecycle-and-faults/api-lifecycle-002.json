@@ -1,0 +1,33 @@
+{
+  "id": "api-lifecycle-002",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §3 (foreign handle)",
+  "description": "Calling an unknown foreign handle returns INVALID_ARGUMENT envelope error.",
+  "covers": [
+    "INVALID_ARGUMENT"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "lifecycle",
+    "handle"
+  ],
+  "input": {
+    "mode": "foreign_handle_call",
+    "handle": "99999999",
+    "batch": {
+      "protocol": "1.0",
+      "batchId": "foreign-1",
+      "onError": "stop",
+      "requests": [
+        {
+          "kind": "query_snapshot"
+        }
+      ]
+    }
+  },
+  "expected_error": "INVALID_ARGUMENT"
+}

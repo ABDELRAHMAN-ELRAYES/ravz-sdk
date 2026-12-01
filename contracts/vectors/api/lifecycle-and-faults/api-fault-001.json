@@ -1,0 +1,99 @@
+{
+  "id": "api-fault-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §3 (BND-010, BND-011)",
+  "description": "Contained panic transitions editor to Faulted returning INTERNAL_PANIC, blocks mutations with EDITOR_FAULTED, and permits export_document recovery.",
+  "covers": [
+    "INTERNAL_PANIC",
+    "EDITOR_FAULTED",
+    "BND-010",
+    "BND-011"
+  ],
+  "requires": [
+    "testing.fault_inject"
+  ],
+  "tags": [
+    "fault",
+    "recovery"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "f-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "Safe "
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "f-2",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "fault_inject",
+            "payload": {
+              "target": "panic_in_request"
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "f-3",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "Blocked"
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok"
+      ],
+      [
+        "error"
+      ],
+      [
+        "error"
+      ]
+    ],
+    "resultErrorCodes": [
+      [
+        null
+      ],
+      [
+        "INTERNAL_PANIC"
+      ],
+      [
+        "EDITOR_FAULTED"
+      ]
+    ],
+    "finalPlainText": "Safe Hello"
+  }
+}

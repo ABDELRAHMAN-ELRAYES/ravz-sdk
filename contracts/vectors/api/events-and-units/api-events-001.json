@@ -1,0 +1,114 @@
+{
+  "id": "api-events-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §5 (BND-003, BND-004)",
+  "description": "load_document and query_snapshot advance epoch and reset seq to 1 while incremental edits increment seq by 1.",
+  "covers": [
+    "BND-003",
+    "BND-004"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "events",
+    "epoch"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "ev-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "!"
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "ev-2",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "query_snapshot"
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "ev-3",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "?"
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "ev-4",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "load_document",
+            "payload": {
+              "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+              "mode": "strict"
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok"
+      ],
+      [
+        "ok"
+      ],
+      [
+        "ok"
+      ],
+      [
+        "ok"
+      ]
+    ],
+    "eventSeqs": [
+      [
+        "1:2"
+      ],
+      [
+        "2:1"
+      ],
+      [
+        "2:2"
+      ],
+      [
+        "3:1"
+      ]
+    ],
+    "finalPlainText": "Hello"
+  }
+}

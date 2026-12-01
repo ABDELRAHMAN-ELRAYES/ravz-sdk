@@ -1,0 +1,37 @@
+{
+  "id": "api-negotiate-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §2 (BND-015)",
+  "description": "Valid protocol 1.0 and matching contractBuildHash negotiate cleanly and return CoreHello.",
+  "covers": [
+    "BND-015"
+  ],
+  "requires": [
+    "negotiate"
+  ],
+  "tags": [
+    "negotiate",
+    "handshake"
+  ],
+  "input": {
+    "mode": "negotiate",
+    "hello": {
+      "supportedProtocols": [
+        "1.0"
+      ],
+      "contractBuildHash": "ravz-contracts-v1-p4-b100",
+      "hostPlatform": "wasm",
+      "requestedCapabilities": [
+        "batch.v1",
+        "events.returned.v1"
+      ]
+    }
+  },
+  "expected": {
+    "selectedProtocol": "1.0",
+    "contractBuildHash": "ravz-contracts-v1-p4-b100",
+    "sdkVersion": "0.1.0"
+  }
+}

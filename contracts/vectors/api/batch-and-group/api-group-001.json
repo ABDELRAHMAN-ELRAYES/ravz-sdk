@@ -1,0 +1,72 @@
+{
+  "id": "api-group-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "oracle",
+  "description": "Atomic group request commits all child mutations when every step succeeds.",
+  "covers": [
+    "BND-001",
+    "BND-003"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "group",
+    "transaction"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "grp-ok",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "group",
+            "payload": {
+              "requests": [
+                {
+                  "kind": "intent",
+                  "payload": {
+                    "intentKind": "insert_text",
+                    "text": "1"
+                  }
+                },
+                {
+                  "kind": "intent",
+                  "payload": {
+                    "intentKind": "insert_text",
+                    "text": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok"
+      ]
+    ],
+    "eventSeqs": [
+      [
+        "1:2",
+        "1:3"
+      ]
+    ],
+    "finalPlainText": "12Hello"
+  }
+}

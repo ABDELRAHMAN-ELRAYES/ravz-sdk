@@ -1,0 +1,77 @@
+{
+  "id": "api-mode-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §4 (set_mode readOnly)",
+  "description": "Switching editor to readOnly rejects mutating intents with CMD-READ-ONLY while allowing query_capabilities.",
+  "covers": [
+    "CMD-READ-ONLY",
+    "BND-009"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "mode",
+    "capabilities"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "ro-1",
+        "onError": "continue",
+        "requests": [
+          {
+            "kind": "set_mode",
+            "payload": {
+              "mode": "readOnly"
+            }
+          },
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "Denied"
+            }
+          },
+          {
+            "kind": "query_capabilities",
+            "payload": {
+              "commands": [
+                "Undo",
+                "ToggleMark"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok",
+        "rejected",
+        "ok"
+      ]
+    ],
+    "resultErrorCodes": [
+      [
+        null,
+        "CMD-READ-ONLY",
+        null
+      ]
+    ],
+    "finalPlainText": "Hello"
+  }
+}

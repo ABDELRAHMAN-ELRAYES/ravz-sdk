@@ -19,6 +19,7 @@ use pillar2_suites::{
 /// Summary of executed conformance vectors across Pillar 1, Pillar 2, and Phase 3 Render suites.
 #[derive(Clone, PartialEq, Eq, Default, Debug)]
 pub struct ConformanceReport {
+    pub skeleton_vectors: usize,
     pub rich_text_vectors: usize,
     pub ordering_vectors: usize,
     pub operation_vectors: usize,
@@ -27,12 +28,14 @@ pub struct ConformanceReport {
     pub ime_composition_vectors: usize,
     pub extension_vectors: usize,
     pub render_vectors: usize,
+    pub api_vectors: usize,
 }
 
 impl ConformanceReport {
     #[must_use]
     pub const fn total(&self) -> usize {
-        self.rich_text_vectors
+        self.skeleton_vectors
+            + self.rich_text_vectors
             + self.ordering_vectors
             + self.operation_vectors
             + self.serialization_vectors
@@ -40,6 +43,7 @@ impl ConformanceReport {
             + self.ime_composition_vectors
             + self.extension_vectors
             + self.render_vectors
+            + self.api_vectors
     }
 }
 
@@ -78,6 +82,22 @@ pub fn run_all_conformance_suites(vectors_root: &Path) -> ConformanceReport {
         if render_dir.exists() {
             for file in walk_sorted_json_files(&render_dir) {
                 report.render_vectors += crate::targets::render::run_render_vector_file(&file);
+            }
+        }
+    }
+
+    #[cfg(feature = "api-target")]
+    {
+        let skel_dir = vectors_root.join("skeleton");
+        if skel_dir.exists() {
+            for file in walk_sorted_json_files(&skel_dir) {
+                report.skeleton_vectors += crate::targets::api::run_skeleton_vector_file(&file);
+            }
+        }
+        let api_dir = vectors_root.join("api");
+        if api_dir.exists() {
+            for file in walk_sorted_json_files(&api_dir) {
+                report.api_vectors += crate::targets::api::run_api_vector_file(&file);
             }
         }
     }

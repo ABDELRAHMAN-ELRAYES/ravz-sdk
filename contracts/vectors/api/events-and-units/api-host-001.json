@@ -1,0 +1,64 @@
+{
+  "id": "api-host-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §4 & §9.4 (monotonic clock)",
+  "description": "Non-monotonic backwards timestampMs in set_host_info is rejected with INVALID_ARGUMENT.",
+  "covers": [
+    "INVALID_ARGUMENT",
+    "BND-009"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "clock",
+    "host-info"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1",
+      "initialClockMs": "1000"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "clk-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "set_host_info",
+            "payload": {
+              "timestampMs": "1500"
+            }
+          },
+          {
+            "kind": "set_host_info",
+            "payload": {
+              "timestampMs": "1200"
+            }
+          }
+        ]
+      }
+    ],
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok",
+        "rejected"
+      ]
+    ],
+    "resultErrorCodes": [
+      [
+        null,
+        "INVALID_ARGUMENT"
+      ]
+    ]
+  }
+}
