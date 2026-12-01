@@ -1,0 +1,189 @@
+{
+  "contractVersion": 1,
+  "area": "boundary",
+  "description": "Phase 4 hostile and adversarial boundary input corpus (§20.3): oversized envelopes, deep JSON, batch floods, truncated wire payloads, unknown kinds/fields, forged/disposed handles, lone UTF-16 surrogates, NUL identifiers, mid-surrogate offsets, >2^53 IDs, non-monotonic timestamps, build skew, and backpressure overflow.",
+  "cases": [
+    {
+      "id": "hostile-bnd-oversized-envelope-001",
+      "category": "resource-limits",
+      "scenario": "oversized_request_bytes",
+      "maxRequestBytes": 1024,
+      "payloadBytes": 4096,
+      "expectedOutcome": "error",
+      "expectedError": "LIMIT_EXCEEDED",
+      "covers": [
+        "BND-010",
+        "BND-016"
+      ]
+    },
+    {
+      "id": "hostile-bnd-deep-json-002",
+      "category": "resource-limits",
+      "scenario": "deeply_nested_json",
+      "depth": 96,
+      "expectedOutcome": "error",
+      "expectedError": "LIMIT_EXCEEDED",
+      "covers": [
+        "BND-010",
+        "BND-016"
+      ]
+    },
+    {
+      "id": "hostile-bnd-excessive-batch-003",
+      "category": "resource-limits",
+      "scenario": "batch_exceeds_max_requests",
+      "maxRequestsPerBatch": 4,
+      "requestCount": 12,
+      "expectedOutcome": "error",
+      "expectedError": "LIMIT_EXCEEDED",
+      "covers": [
+        "BND-010",
+        "BND-016"
+      ]
+    },
+    {
+      "id": "hostile-bnd-truncated-json-004",
+      "category": "malformed-syntax",
+      "scenario": "truncated_envelope_json",
+      "rawPayload": "{\"protocol\":\"1.0\",\"batchId\":\"trunc\",\"onError\":\"stop\",\"requests\":[{\"kind\":\"command\"",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-010"
+      ]
+    },
+    {
+      "id": "hostile-bnd-unknown-request-kind-005",
+      "category": "unknown-discriminant",
+      "scenario": "unknown_request_kind",
+      "requestKind": "exec_shell_command",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-010",
+        "BND-015"
+      ]
+    },
+    {
+      "id": "hostile-bnd-unknown-future-fields-006",
+      "category": "forward-compatibility",
+      "scenario": "unknown_optional_fields_ignored",
+      "expectedOutcome": "bounded_success",
+      "covers": [
+        "BND-015"
+      ]
+    },
+    {
+      "id": "hostile-bnd-forged-handle-007",
+      "category": "handle-integrity",
+      "scenario": "forged_never_created_handle",
+      "handle": "999999999999",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-006",
+        "BND-014"
+      ]
+    },
+    {
+      "id": "hostile-bnd-zero-sentinel-handle-008",
+      "category": "handle-integrity",
+      "scenario": "zero_sentinel_handle",
+      "handle": "0",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-006"
+      ]
+    },
+    {
+      "id": "hostile-bnd-disposed-handle-009",
+      "category": "handle-integrity",
+      "scenario": "use_after_dispose",
+      "expectedOutcome": "error",
+      "expectedError": "DISPOSED",
+      "covers": [
+        "BND-006",
+        "BND-020"
+      ]
+    },
+    {
+      "id": "hostile-bnd-lone-surrogate-010",
+      "category": "unicode-safety",
+      "scenario": "lone_utf16_surrogate_in_js_string",
+      "expectedOutcome": "error",
+      "expectedError": "TXT-INVALID-UTF8-BOUNDARY",
+      "covers": [
+        "BND-012"
+      ]
+    },
+    {
+      "id": "hostile-bnd-nul-in-batch-id-011",
+      "category": "identifier-hygiene",
+      "scenario": "embedded_nul_in_identifier",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-010"
+      ]
+    },
+    {
+      "id": "hostile-bnd-mid-surrogate-utf16-offset-012",
+      "category": "unicode-safety",
+      "scenario": "mid_surrogate_utf16_selection_offset",
+      "text": "Hi 🚀 World",
+      "utf16Offset": 4,
+      "expectedOutcome": "rejected_request",
+      "expectedError": "TXT-INVALID-UTF16-OFFSET",
+      "covers": [
+        "BND-009",
+        "BND-012"
+      ]
+    },
+    {
+      "id": "hostile-bnd-above-max-safe-integer-013",
+      "category": "integer-precision",
+      "scenario": "decimal_string_id_above_2_pow_53",
+      "largeSeed": "9007199254740999",
+      "expectedOutcome": "bounded_success",
+      "covers": [
+        "BND-014"
+      ]
+    },
+    {
+      "id": "hostile-bnd-non-monotonic-timestamp-014",
+      "category": "determinism",
+      "scenario": "non_monotonic_host_clock",
+      "firstMs": "5000",
+      "secondMs": "4999",
+      "expectedOutcome": "error",
+      "expectedError": "INVALID_ARGUMENT",
+      "covers": [
+        "BND-009",
+        "BND-010"
+      ]
+    },
+    {
+      "id": "hostile-bnd-build-hash-skew-015",
+      "category": "version-skew",
+      "scenario": "mismatched_contract_build_hash",
+      "forgedHash": "ravz-contracts-v0-stale",
+      "expectedOutcome": "error",
+      "expectedError": "BUILD_IDENTITY_MISMATCH",
+      "covers": [
+        "BND-015"
+      ]
+    },
+    {
+      "id": "hostile-bnd-event-flood-resync-016",
+      "category": "backpressure",
+      "scenario": "pending_event_byte_cap_overflow",
+      "expectedOutcome": "error",
+      "expectedError": "RESYNC_REQUIRED",
+      "covers": [
+        "BND-005",
+        "BND-016"
+      ]
+    }
+  ]
+}
