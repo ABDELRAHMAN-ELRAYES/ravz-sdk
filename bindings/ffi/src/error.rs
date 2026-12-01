@@ -1,6 +1,6 @@
-use ravz_doc::DocumentError;
-use ravz_editor::plugins::ExtensionError;
-use ravz_editor::EditorError;
+use crate::ravz_doc::DocumentError;
+use crate::ravz_editor::plugins::ExtensionError;
+use crate::ravz_editor::EditorError;
 
 /// FFI boundary status codes matching `RavzStatus` in `include/ravz_ffi.h`.
 #[repr(C)]

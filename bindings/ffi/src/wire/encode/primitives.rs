@@ -1,5 +1,7 @@
-use ravz_doc::richtext::{InlineAttrValue, InlineAttrs, InlineSegment, Mark, MarkSet, RichText};
-use ravz_doc::{BlockId, ParentId, PropertyMap, PropertyValue};
+use crate::ravz_doc::richtext::{
+    InlineAttrValue, InlineAttrs, InlineSegment, Mark, MarkSet, RichText,
+};
+use crate::ravz_doc::{BlockId, ParentId, PropertyMap, PropertyValue};
 
 use crate::error::push_json_escaped;
 

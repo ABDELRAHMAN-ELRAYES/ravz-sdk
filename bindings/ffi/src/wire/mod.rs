@@ -4,8 +4,8 @@ mod decode;
 mod encode;
 mod helpers;
 
-use ravz_doc::UnknownBlockPolicy;
-use ravz_editor::{EditorConfig, EditorMode};
+use crate::ravz_doc::UnknownBlockPolicy;
+use crate::ravz_editor::{EditorConfig, EditorMode};
 
 pub use decode::{decode_command, decode_create_config, decode_intent, decode_selection};
 pub use encode::{encode_delta, encode_full_snapshot, encode_slice};

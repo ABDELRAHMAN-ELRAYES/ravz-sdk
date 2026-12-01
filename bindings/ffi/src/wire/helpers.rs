@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use ravz_doc::richtext::{InlineAttrValue, InlineAttrs, MarkKind};
-use ravz_doc::{BlockId, CodecLimits, JsonValue, ParentId, PropertyMap, PropertyValue};
-use ravz_editor::DeleteUnit;
+use crate::ravz_doc::richtext::{InlineAttrValue, InlineAttrs, MarkKind};
+use crate::ravz_doc::{BlockId, CodecLimits, JsonValue, ParentId, PropertyMap, PropertyValue};
+use crate::ravz_editor::DeleteUnit;
 
 use crate::error::FfiError;
 

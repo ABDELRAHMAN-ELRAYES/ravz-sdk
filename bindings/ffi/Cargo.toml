@@ -18,5 +18,4 @@ missing_debug_implementations = "deny"
 all = { level = "deny", priority = -1 }
 
 [dependencies]
-ravz-doc = { path = "../../crates/ravz-doc" }
-ravz-editor = { path = "../../crates/ravz-editor" }
+ravz-api = { path = "../../crates/ravz-api" }

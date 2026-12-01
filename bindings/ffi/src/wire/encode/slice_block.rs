@@ -1,6 +1,6 @@
-use ravz_doc::richtext::InlineSegment;
-use ravz_doc::Block;
-use ravz_editor::{DocumentSlice, SliceNode};
+use crate::ravz_doc::richtext::InlineSegment;
+use crate::ravz_doc::Block;
+use crate::ravz_editor::{DocumentSlice, SliceNode};
 
 use crate::error::push_json_escaped;
 

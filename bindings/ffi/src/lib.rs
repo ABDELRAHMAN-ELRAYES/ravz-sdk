@@ -3,8 +3,10 @@
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
-//! `ravz-ffi` — Panic-free `extern "C"` C-ABI binding over Pillar 1 (`ravz-doc`)
-//! and Pillar 2 (`ravz-editor`) for native & JSI platform runtimes.
+//! `ravz-ffi` — Legacy prototype `extern "C"` C-ABI binding routed exclusively through
+//! `ravz-api` (`Phase 4 §3.2` Rule 1: bindings depend only on `ravz-api`).
+
+pub(crate) use ravz_api::legacy_ffi_seam::{doc as ravz_doc, editor as ravz_editor};
 
 pub mod abi;
 pub mod buffer;
