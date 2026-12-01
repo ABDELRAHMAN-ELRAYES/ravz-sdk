@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/request.schema.json",
+  "title": "Ravz Boundary Request v1",
+  "description": "Single typed request inside a Phase 4 BatchEnvelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "load_document",
+        "replace_document",
+        "export_document",
+        "command",
+        "intent",
+        "set_selection",
+        "group",
+        "query_capabilities",
+        "query_state",
+        "query_snapshot",
+        "set_mode",
+        "set_host_info",
+        "cancel",
+        "fault_inject"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "WireOffset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "utf8",
+            "utf16",
+            "scalar",
+            "canonical"
+          ]
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "WirePosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blockId",
+        "offset"
+      ],
+      "properties": {
+        "blockId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "offset": {
+          "$ref": "#/$defs/WireOffset"
+        }
+      }
+    }
+  }
+}

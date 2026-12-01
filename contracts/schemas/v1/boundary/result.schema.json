@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/result.schema.json",
+  "title": "Ravz Boundary BatchResult v1",
+  "description": "Ordered per-request results, sequenced events, state slices, and slice change flags returned from a boundary call.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "batchId",
+    "replayed",
+    "results",
+    "events",
+    "sliceFlags"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "batchId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "replayed": {
+      "type": "boolean"
+    },
+    "envelopeError": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RequestResult"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "slices": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "selection": {
+          "type": "object"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "editable",
+            "readOnly"
+          ]
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "composition": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "history": {
+          "type": "object"
+        }
+      }
+    },
+    "sliceFlags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "mode",
+        "capabilities",
+        "metadata",
+        "composition",
+        "history"
+      ],
+      "properties": {
+        "selection": {
+          "type": "boolean"
+        },
+        "mode": {
+          "type": "boolean"
+        },
+        "capabilities": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "boolean"
+        },
+        "composition": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "RequestResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "not_applicable",
+            "rejected",
+            "error",
+            "skipped"
+          ]
+        },
+        "data": {
+          "type": "object"
+        },
+        "error": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

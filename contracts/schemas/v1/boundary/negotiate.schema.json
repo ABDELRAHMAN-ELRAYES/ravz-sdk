@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/negotiate.schema.json",
+  "title": "Ravz Boundary Negotiation Messages v1",
+  "description": "Protocol version, build identity, capability, and limit negotiation handshake messages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "direction",
+    "payload"
+  ],
+  "properties": {
+    "direction": {
+      "type": "string",
+      "enum": [
+        "host_hello",
+        "core_hello"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "HostHello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supportedProtocols",
+        "contractBuildHash",
+        "hostPlatform"
+      ],
+      "properties": {
+        "supportedProtocols": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$"
+          }
+        },
+        "contractBuildHash": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "hostPlatform": {
+          "type": "string",
+          "enum": [
+            "rust",
+            "wasm",
+            "ios",
+            "android",
+            "react-native",
+            "flutter",
+            "c-abi"
+          ]
+        },
+        "requestedCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "BoundaryLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxRequestBytes",
+        "maxRequestsPerBatch",
+        "maxPayloadDepth",
+        "maxPendingEvents",
+        "maxPendingEventBytes",
+        "maxEditorsPerProcess",
+        "maxIdentifierBytes",
+        "maxCallbackResultBytes"
+      ],
+      "properties": {
+        "maxRequestBytes": {
+          "type": "integer",
+          "minimum": 1024
+        },
+        "maxRequestsPerBatch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxPayloadDepth": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "maxPendingEvents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxPendingEventBytes": {
+          "type": "integer",
+          "minimum": 1024
+        },
+        "maxEditorsPerProcess": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxIdentifierBytes": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "maxCallbackResultBytes": {
+          "type": "integer",
+          "minimum": 256
+        }
+      }
+    },
+    "CoreHello": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedProtocol",
+        "contractBuildHash",
+        "sdkVersion",
+        "capabilities",
+        "limits"
+      ],
+      "properties": {
+        "selectedProtocol": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "contractBuildHash": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "sdkVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "limits": {
+          "$ref": "#/$defs/BoundaryLimits"
+        }
+      }
+    }
+  }
+}
