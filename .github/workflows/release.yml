@@ -21,21 +21,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
-      - uses: android-actions/setup-android@v3
-      - name: Install Android NDK r26d & Cross-Compile ABIs
+      - name: Install Android Commandline Tools, NDK r26d & Cross-Compile ABIs
         run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [[ -z "$SDK_ROOT" ]]; then
-            echo "ERROR: Neither ANDROID_HOME nor ANDROID_SDK_ROOT is set." >&2
-            exit 1
-          fi
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+          mkdir -p "$SDK_ROOT"
           SDKMANAGER_BIN="$(command -v sdkmanager || true)"
           if [[ -z "$SDKMANAGER_BIN" ]]; then
             SDKMANAGER_BIN="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
           fi
           if [[ -z "$SDKMANAGER_BIN" ]]; then
-            echo "ERROR: sdkmanager not found under PATH or $SDK_ROOT/cmdline-tools" >&2
-            exit 1
+            TMP_TOOLS="$(mktemp -d)"
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$TMP_TOOLS/cmdline-tools.zip"
+            unzip -q "$TMP_TOOLS/cmdline-tools.zip" -d "$TMP_TOOLS"
+            mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+            cp -R "$TMP_TOOLS"/cmdline-tools/* "$SDK_ROOT/cmdline-tools/latest/"
+            rm -rf "$TMP_TOOLS"
+            SDKMANAGER_BIN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           fi
           yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" "ndk;26.3.11579264"

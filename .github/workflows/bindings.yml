@@ -1,0 +1,150 @@
+name: Phase 4 Bindings & Runtime
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: phase4-bindings-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wasm-and-linux-cabi:
+    name: WASM, @ravz/core, Linux 16KB C-ABI & Reproducibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+
+      - name: Install Rust stable + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+
+      - name: Verify contracts, single-source codegen, and architecture boundaries
+        run: |
+          node tools/codegen/generate.mjs --check
+          ./tools/arch-check/verify-zero-deps.sh
+          ./tools/arch-check/verify-architecture.sh
+          node tools/arch-check/verify-phase0-rules.mjs
+          node tools/arch-check/test-enforcement.mjs
+
+      - name: Run ravz-api & cross-binding conformance + consumer install tests
+        run: |
+          cargo test -p ravz-api
+          cargo test -p ravz-conformance --test conformance
+          ./tools/build/build-phase4-dist.sh
+          node --import ./tests/conformance/support/register-ts-resolve.mjs --test \
+            tests/conformance/wasm/phase4_core_and_wasm.test.mjs \
+            tests/conformance/wasm/codegen_and_readiness.test.mjs
+          node tests/consumers/run-consumer-tests.mjs
+
+      - name: Run native C-ABI ASan/UBSan + 16-thread + 10k-cycle leak suite
+        run: |
+          REPORT_TMP="$(mktemp)"
+          cargo run --quiet -p ravz-conformance --example emit_api_report > "$REPORT_TMP"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            tests/conformance/native-host/phase4_uniffi_cabi_test.cpp \
+            -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$(pwd)/dist/native-linux" -pthread \
+            -o target/phase4_uniffi_cabi_test
+          ASAN_OPTIONS=detect_leaks=1 ./target/phase4_uniffi_cabi_test "$(pwd)" "$REPORT_TMP"
+          rm -f "$REPORT_TMP"
+
+      - name: Verify bit-for-bit reproducibility
+        run: ./tools/build/verify-reproducibility.sh
+
+      - name: Upload Phase 4 dist manifest & size report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: phase4-dist-linux-wasm
+          path: |
+            dist/manifest.json
+            dist/size-report.json
+            dist/SHA256SUMS
+            dist/wasm/
+            dist/core/
+            dist/native-linux/libravz_uniffi.so
+
+  ios-xcframework:
+    name: iOS XCFramework & SwiftPM Conformance
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Rust stable + Apple iOS targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+
+      - name: Build RavzCoreFFI.xcframework & run SwiftPM tests
+        run: |
+          ./tools/build/build-xcframework.sh
+          swift build
+
+  android-jni:
+    name: Android 16KB Multi-ABI JNI Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Java 17
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Rust stable + Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Build Android 16KB-aligned JNI ABIs & verify LOAD alignment
+        run: |
+          if [[ -z "${ANDROID_NDK_HOME:-}" || ! -d "${ANDROID_NDK_HOME:-}" ]]; then
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+            if [[ -d "$SDK_ROOT/ndk" ]]; then
+              EXISTING_NDK="$(find "$SDK_ROOT/ndk" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1 || true)"
+              if [[ -n "$EXISTING_NDK" ]]; then
+                export ANDROID_NDK_HOME="$EXISTING_NDK"
+              fi
+            fi
+          fi
+          if [[ -z "${ANDROID_NDK_HOME:-}" || ! -d "${ANDROID_NDK_HOME:-}" ]]; then
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+            mkdir -p "$SDK_ROOT"
+            SDKMANAGER_BIN="$(command -v sdkmanager || true)"
+            if [[ -z "$SDKMANAGER_BIN" ]]; then
+              SDKMANAGER_BIN="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            fi
+            if [[ -z "$SDKMANAGER_BIN" ]]; then
+              TMP_TOOLS="$(mktemp -d)"
+              curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$TMP_TOOLS/cmdline-tools.zip"
+              unzip -q "$TMP_TOOLS/cmdline-tools.zip" -d "$TMP_TOOLS"
+              mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+              cp -R "$TMP_TOOLS"/cmdline-tools/* "$SDK_ROOT/cmdline-tools/latest/"
+              rm -rf "$TMP_TOOLS"
+              SDKMANAGER_BIN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            fi
+            yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+            "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" "ndk;26.3.11579264"
+            export ANDROID_NDK_HOME="$SDK_ROOT/ndk/26.3.11579264"
+          fi
+          ./tools/build/build-aar.sh
+          for so in native/android/ravz-core/src/main/jniLibs/*/libravz_uniffi.so; do
+            readelf -lW "$so" | grep LOAD | grep -q '0x4000'
+          done
