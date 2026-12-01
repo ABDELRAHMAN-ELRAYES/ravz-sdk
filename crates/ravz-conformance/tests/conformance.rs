@@ -33,7 +33,19 @@ fn executes_all_pillar_1_pillar_2_and_render_conformance_vectors() {
         "expected >= 45 render conformance vectors, got {}",
         report.render_vectors
     );
-    assert!(report.total() >= 92);
+    assert_eq!(
+        report.skeleton_vectors, 4,
+        "expected 4 re-targeted skeleton vectors running through ravz-api"
+    );
+    assert!(
+        report.api_vectors >= 20,
+        "expected >= 20 Phase 4 api conformance vectors, got {}",
+        report.api_vectors
+    );
+    assert!(report.total() >= 116);
+
+    // Negative proof (§18.4, §24.4): a deliberately wrong conformance target MUST fail!
+    ravz_conformance::targets::api::verify_deliberate_wrong_target_fails(&vectors_dir);
 }
 
 #[test]
