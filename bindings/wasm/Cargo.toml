@@ -1,0 +1,18 @@
+[package]
+name = "ravz-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Thin pure-std WebAssembly narrow-protocol carrier over ravz-api (Phase 4 §13.1)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+testing = ["ravz-api/testing"]
+
+[dependencies]
+ravz-api = { path = "../../crates/ravz-api" }

@@ -1,0 +1,18 @@
+[package]
+name = "ravz-uniffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Pure-std UniFFI-shaped RustBuffer/RustCallStatus narrow native carrier over ravz-api for Swift, Kotlin, and Dart FFI (Phase 4 §14.1)."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+default = []
+testing = ["ravz-api/testing"]
+
+[dependencies]
+ravz-api = { path = "../../crates/ravz-api" }
