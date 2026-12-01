@@ -1,5 +1,5 @@
-use ravz_doc::{Document, SeededIdGenerator};
-use ravz_editor::{
+use crate::ravz_doc::{Document, SeededIdGenerator};
+use crate::ravz_editor::{
     resolve_selection_marks, EditorEngine, EditorMode, Selection, SelectionDirection,
 };
 
@@ -105,7 +105,10 @@ pub(super) fn write_toolbar_snapshot(
     out.push('}');
 }
 
-pub(super) fn write_convertible_targets(out: &mut String, registry: &ravz_doc::BlockRegistry) {
+pub(super) fn write_convertible_targets(
+    out: &mut String,
+    registry: &crate::ravz_doc::BlockRegistry,
+) {
     out.push('{');
     for (idx, (tid, def)) in registry.definitions().enumerate() {
         if idx > 0 {
