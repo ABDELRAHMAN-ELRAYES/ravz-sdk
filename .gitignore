@@ -1,4 +1,5 @@
 /target
+/dist
 **/*.rs.bk
 .DS_Store
 *.swp
@@ -8,6 +9,10 @@
 /packages/react-native/dist
 /packages/react-native/prebuilt
 /packages/react/dist
+/packages/wasm/dist
+/packages/core/dist
+/native/android/ravz-core/.gradle
+/native/android/ravz-core/build
 /apps/example-react-native/node_modules
 /apps/example-react-native/.expo
 /apps/example-react-native/android

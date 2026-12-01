@@ -1,19 +1,18 @@
-.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web
+.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test phase4-bindings-check stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web
 
-check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test release-check
+check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test phase4-bindings-check release-check
 
 phase0-check:
 	node tools/contracts-check/verify-contracts.mjs
 	node tools/contracts-check/gen-invariants-doc.mjs --check
 	node tools/contracts-check/gen-error-codes-rs.mjs --check
+	node tools/codegen/generate.mjs --check
 	node tools/vectors/verify-vectors.mjs
 	node tools/bench-compare/compare.mjs
 	node tools/tokens-gen/generate.mjs --check
 	node tools/tokens-gen/test-tokens-gen.mjs
 	node tools/arch-check/verify-phase0-rules.mjs
 	node tools/arch-check/test-enforcement.mjs
-	cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet > /dev/null
-	cargo run --manifest-path spikes/toy-engine/Cargo.toml --quiet -- --test-panic > /dev/null
 
 zero-dep-audit:
 	./tools/arch-check/verify-zero-deps.sh
@@ -39,12 +38,29 @@ wasm:
 	./tools/build/build-wasm.sh
 
 web-test: wasm
-	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs
+	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs
 	@if command -v tsc >/dev/null 2>&1; then \
 		tsc -p packages/react/tsconfig.json --noEmit; \
+		tsc -p packages/wasm/tsconfig.json --noEmit; \
+		tsc -p packages/core/tsconfig.json --noEmit; \
 	elif [ -x "$$HOME/.local/share/pnpm/tsc" ]; then \
 		"$$HOME/.local/share/pnpm/tsc" -p packages/react/tsconfig.json --noEmit; \
+		"$$HOME/.local/share/pnpm/tsc" -p packages/wasm/tsconfig.json --noEmit; \
+		"$$HOME/.local/share/pnpm/tsc" -p packages/core/tsconfig.json --noEmit; \
 	fi
+
+phase4-bindings-check: wasm
+	./tools/build/build-phase4-dist.sh
+	node tests/consumers/run-consumer-tests.mjs
+	@REPORT_TMP="$$(mktemp)"; \
+	BIN_TMP="$$(mktemp)"; \
+	cargo run --quiet -p ravz-conformance --example emit_api_report > "$$REPORT_TMP"; \
+	g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+	  tests/conformance/native-host/phase4_uniffi_cabi_test.cpp \
+	  -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$$(pwd)/dist/native-linux" -pthread \
+	  -o "$$BIN_TMP"; \
+	ASAN_OPTIONS=detect_leaks=1 "$$BIN_TMP" "$$(pwd)" "$$REPORT_TMP"; \
+	rm -f "$$REPORT_TMP" "$$BIN_TMP"
 
 rn-test: ffi-asan
 	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/conformance/react-native/run-jsi-conformance.mjs
