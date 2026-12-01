@@ -43,7 +43,7 @@ pub enum TelemetryEvent {
 }
 
 /// Port receiving privacy-safe [`TelemetryEvent`] diagnostics.
-pub trait TelemetryPort: fmt::Debug {
+pub trait TelemetryPort: Send + fmt::Debug {
     fn emit(&mut self, event: &TelemetryEvent);
 }
 
@@ -73,7 +73,7 @@ pub struct CommitEntry {
 ///
 /// Errors returned by [`Self::on_commit`] never roll back a committed transaction; instead they are
 /// reported via [`TelemetryEvent::CommitSinkError`].
-pub trait CommitSink: fmt::Debug {
+pub trait CommitSink: Send + fmt::Debug {
     fn on_commit(&mut self, entry: &CommitEntry) -> Result<(), &'static str>;
 }
 
@@ -104,7 +104,7 @@ pub enum VisualDir {
 
 /// Narrow layout port answering visual line-wrapping and BiDi/RTL questions that pure logical text
 /// cannot resolve without platform typography (`ADR-E13`).
-pub trait LayoutQuery: fmt::Debug {
+pub trait LayoutQuery: Send + fmt::Debug {
     fn line_boundary(
         &self,
         doc: &Document,

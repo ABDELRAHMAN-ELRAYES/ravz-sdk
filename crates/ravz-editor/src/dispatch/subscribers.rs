@@ -77,7 +77,7 @@ impl SubscriberTopics {
 }
 
 /// Synchronous change-notification port (`Stage 2 §14`, Section 10.5).
-pub trait ChangeSubscriber {
+pub trait ChangeSubscriber: Send {
     fn topics(&self) -> SubscriberTopics;
     fn on_change(&mut self, change_set: &ChangeSet);
 
