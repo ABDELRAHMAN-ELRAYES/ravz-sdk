@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/envelope.schema.json",
+  "title": "Ravz Boundary Batch Envelope v1",
+  "description": "Coarse-grained request batch envelope carrying protocol version, correlation batchId, failure policy, and ordered requests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "batchId",
+    "onError",
+    "requests"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "batchId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "onError": {
+      "type": "string",
+      "enum": [
+        "continue",
+        "stop"
+      ]
+    },
+    "hostInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timestampMs": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

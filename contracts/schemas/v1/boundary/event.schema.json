@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/event.schema.json",
+  "title": "Ravz Boundary Event v1",
+  "description": "Sequenced snapshot, incremental patch, slice update, or resync-required event emitted by ravz-api.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "epoch",
+    "seq",
+    "revision",
+    "kind",
+    "payload"
+  ],
+  "properties": {
+    "epoch": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "seq": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "snapshot",
+        "patch",
+        "slice_update",
+        "resync_required"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/boundary/config.schema.json",
+  "title": "Ravz Boundary CreateConfig v1",
+  "description": "Editor creation configuration across the Phase 4 runtime boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "documentJson": {
+      "type": "string"
+    },
+    "documentBytesBase64": {
+      "type": "string"
+    },
+    "loadMode": {
+      "type": "string",
+      "enum": [
+        "strict",
+        "recover"
+      ]
+    },
+    "offsetUnit": {
+      "type": "string",
+      "enum": [
+        "utf8",
+        "utf16",
+        "scalar",
+        "canonical"
+      ]
+    },
+    "themeMode": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark",
+        "high-contrast"
+      ]
+    },
+    "editorMode": {
+      "type": "string",
+      "enum": [
+        "editable",
+        "readOnly"
+      ]
+    },
+    "seed": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "initialClockMs": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "enableInputRules": {
+      "type": "boolean"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxRequestBytes": {
+          "type": "integer",
+          "minimum": 1024
+        },
+        "maxRequestsPerBatch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxPayloadDepth": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "maxPendingEvents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxPendingEventBytes": {
+          "type": "integer",
+          "minimum": 1024
+        }
+      }
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

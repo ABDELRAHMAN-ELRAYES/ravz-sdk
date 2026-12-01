@@ -780,6 +780,249 @@
       "summary": "Internal rendering engine consistency check failed safely without panicking",
       "since": 1,
       "status": "active"
+    },
+    {
+      "code": "CANCELLED",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Long-running load, export, validation, or migration was cooperatively cancelled via CancellationToken",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EDITOR_FAULTED",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "internal",
+      "summary": "Editor instance entered Faulted state after a contained panic or unrecoverable boundary violation; only recovery-safe calls and dispose are permitted",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "REENTRANT_CALL",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Host callback attempted a reentrant mutating or query call into the same active editor instance",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "HOST_CALLBACK_FAILED",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Host-provided service callback threw an exception or returned an out-of-bounds, stale, or malformed value",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BUILD_IDENTITY_MISMATCH",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "unsupported",
+      "summary": "Host wrapper contractBuildHash does not match core binary contractBuildHash at negotiation (version skew)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "unsupported",
+      "summary": "Host requested a capability or extension seam not enabled in this runtime build",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "CONCURRENT_ACCESS",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Concurrent access rejected when non-blocking try-lock mode is configured or poisoned",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-001",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Every request in a batch yields exactly one result in request order",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-002",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Result count equals request count unless the entire batch fails envelope validation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-003",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Per editor and epoch, event sequence numbers increase by 1 with no gaps or repeats; resync starts a new epoch",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-004",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Stream equivalence: applying snapshot + patches produces a render tree identical to a fresh query_snapshot",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-005",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Event coalescing preserves stream and slice equivalence",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-006",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Calls on a disposed handle return DISPOSED with no side effects; dispose is idempotent",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-007",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "internal",
+      "summary": "No internal editor or registry lock is held while invoking any host callback",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-008",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Reentrant calls into the same editor return REENTRANT_CALL while calls into distinct editors succeed",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-009",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Rejected or failed requests leave document bytes, selection, history, and event sequences byte-identical",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-010",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "internal",
+      "summary": "Faulted editor rejects non-recovery calls with EDITOR_FAULTED while allowing export attempt, recovery queries, drain, and dispose",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-011",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "internal",
+      "summary": "No Rust panic or host exception unwinds across a foreign-function frame on any platform",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-012",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "syntax",
+      "summary": "Boundary wire encoding is canonical and deterministic (identical messages produce identical bytes)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-013",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "syntax",
+      "summary": "Boundary messages satisfy decode(encode(m)) == m and forward-compatibility field rules",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-014",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "syntax",
+      "summary": "Wire offsets carry explicit units and integers above 2^53-1 are encoded as ASCII decimal strings",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-015",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "unsupported",
+      "summary": "Negotiation precedes editor creation; protocol or build-hash mismatch creates nothing",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-016",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "limit",
+      "summary": "Boundary byte, batch, depth, handle, and pending-event limits are enforced before proportional allocation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-017",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Every conformance vector produces identical canonical output across Rust facade and every executable binding",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-018",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Each defined interactive user gesture costs exactly one host-to-core crossing returning all resulting events",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-019",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "semantic",
+      "summary": "Host callback return values are validated; invalid or throwing callbacks yield HOST_CALLBACK_FAILED with zero state mutation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "BND-020",
+      "domain": "boundary",
+      "phase": 4,
+      "class": "internal",
+      "summary": "Dispose releases all core and wrapper resources; repeated create/dispose cycles reach a bounded memory plateau",
+      "since": 1,
+      "status": "active"
     }
   ]
 }

@@ -17,3 +17,7 @@ Standard terminology used across contracts, code, and ADRs.
 - **Walking skeleton:** End-to-end execution of trivial conformance vectors (`contracts/vectors/skeleton/`) proving parity across Rust-native and host bindings.
 - **PositionKey:** Base-62 ASCII fractional ordering key (`<= 64` bytes) ordering sibling blocks under a parent without full-list renumbering.
 - **Composition lock (`INP-002`):** Policy forbidding JS/Rust from overwriting native text input buffers while an OS IME composition is active.
+- **Narrow carrier (`ADR-B01`):** Five-function foreign-function transport (`negotiate`, `create`, `call`, `drain`, `dispose`) implemented identically by `ravz-wasm` and `ravz-uniffi` over `ravz-api`.
+- **Boundary epoch (`BND-003`):** Gapless `u64` stream generation counter (`1, 2, ...`) incremented by `EventStreamManager` whenever a full `snapshot` event resets the consumer's `RenderTree`.
+- **SliceFlags (`ADR-B04`):** Per-batch boolean bitmask (`selection`, `capabilities`, `mode`, `history`, `composition`, `metadata`) enabling `@ravz/core` selectors to skip unchanged UI slices in `O(1)`.
+- **Faulted state (`ADR-B08`):** Containment state entered by a single `HandleId` after catching an unexpected internal panic (`INTERNAL_PANIC`); permits only `export_document` (via `RecoveryCache`), `replace_document`, `query_capabilities`, and `dispose`.

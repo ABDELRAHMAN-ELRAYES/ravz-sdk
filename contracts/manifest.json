@@ -37,6 +37,12 @@
       "path": "contracts/vectors/render",
       "schema": "contracts/schemas/v1/vector.schema.json",
       "version": 1
+    },
+    {
+      "name": "api-vectors",
+      "path": "contracts/vectors/api",
+      "schema": "contracts/schemas/v1/vector.schema.json",
+      "version": 1
     }
   ],
   "generators": [
@@ -53,6 +59,11 @@
     {
       "name": "error-codes-rs-gen",
       "entry": "tools/contracts-check/gen-error-codes-rs.mjs",
+      "version": "1.0.0"
+    },
+    {
+      "name": "boundary-codegen",
+      "entry": "tools/codegen/generate.mjs",
       "version": "1.0.0"
     }
   ]
