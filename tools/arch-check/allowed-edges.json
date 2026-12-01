@@ -1,21 +1,32 @@
 {
   "contractVersion": 1,
-  "description": "Allowed inward dependency edges across workspace crates (Phase 0 & Phase 3 enforcement).",
+  "description": "Allowed inward dependency edges across workspace crates (Phase 0..4 enforcement).",
   "allowedEdges": {
     "ravz-doc": [],
     "ravz-editor": ["ravz-doc"],
     "ravz-render": ["ravz-doc", "ravz-editor"],
-    "ravz-ffi": ["ravz-doc", "ravz-editor", "ravz-render"],
-    "ravz-conformance": ["ravz-doc", "ravz-editor", "ravz-render"],
-    "ravz-architecture-tests": ["ravz-doc", "ravz-editor", "ravz-render"],
-    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance"],
-    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance", "ravz-ffi"],
-    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-conformance", "ravz-ffi"]
+    "ravz-api": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-wasm": ["ravz-api"],
+    "ravz-uniffi": ["ravz-api"],
+    "ravz-ffi": ["ravz-api"],
+    "ravz-conformance": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api"],
+    "ravz-architecture-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api"],
+    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance"],
+    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"],
+    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"]
   },
   "unsafeAllowedCrates": [
     {
+      "crate": "ravz-wasm",
+      "justification": "wasm32-unknown-unknown linear-memory extern \"C\" carrier over ravz-api with #![deny(unsafe_op_in_unsafe_fn)] and catch_panic fences."
+    },
+    {
+      "crate": "ravz-uniffi",
+      "justification": "Pure-std UniFFI-shaped RustBuffer/RustCallStatus extern \"C\" carrier over ravz-api with #![deny(unsafe_op_in_unsafe_fn)] and catch_panic fences."
+    },
+    {
       "crate": "ravz-ffi",
-      "justification": "C-ABI extern \"C\" boundary marshaling with #![deny(unsafe_op_in_unsafe_fn)] and catch_unwind panic fences."
+      "justification": "Legacy C-ABI extern \"C\" boundary marshaling over ravz-api with #![deny(unsafe_op_in_unsafe_fn)] and catch_unwind panic fences."
     }
   ]
 }

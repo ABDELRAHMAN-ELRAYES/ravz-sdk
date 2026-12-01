@@ -89,16 +89,41 @@ if [[ "$REN_DEPS" != "$EXPECTED_REN_DEPS" ]]; then
     exit 1
 fi
 
-# 6. Verify packages/react-native & packages/react package.json have zero runtime dependencies.
-for pkg_json in packages/react-native/package.json packages/react/package.json; do
+# 5c. Verify crates/ravz-api runtime dependencies contain ONLY ravz-doc, ravz-editor, and ravz-render.
+API_DEPS="$(awk '
+    /^\[dependencies\]/ { in_deps=1; next }
+    /^\[/ { in_deps=0; next }
+    in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
+' crates/ravz-api/Cargo.toml | sort)"
+EXPECTED_API_DEPS=$'ravz-doc\nravz-editor\nravz-render'
+if [[ "$API_DEPS" != "$EXPECTED_API_DEPS" ]]; then
+    echo "ERROR: crates/ravz-api [dependencies] must contain exclusively ravz-doc, ravz-editor, and ravz-render, found: '$API_DEPS'" >&2
+    exit 1
+fi
+
+# 5d. Verify every crate in bindings/* depends ONLY on ravz-api (§3.2 Rule 1).
+for bind_toml in bindings/*/Cargo.toml; do
+    BIND_DEPS="$(awk '
+        /^\[dependencies\]/ { in_deps=1; next }
+        /^\[/ { in_deps=0; next }
+        in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
+    ' "$bind_toml" | sort)"
+    if [[ "$BIND_DEPS" != "ravz-api" ]]; then
+        echo "ERROR: $bind_toml [dependencies] must contain exclusively ravz-api, found: '$BIND_DEPS'" >&2
+        exit 1
+    fi
+done
+
+# 6. Verify packages/{wasm,core,react-native,react} package.json have zero external runtime dependencies.
+for pkg_json in packages/wasm/package.json packages/core/package.json packages/react-native/package.json packages/react/package.json; do
   if [[ -f "$pkg_json" ]]; then
     node -e '
       const fs = require("fs");
       const filePath = process.argv[1];
       const pkg = JSON.parse(fs.readFileSync(filePath, "utf8"));
-      const deps = Object.keys(pkg.dependencies || {});
+      const deps = Object.keys(pkg.dependencies || {}).filter(d => d !== "@ravz/wasm");
       if (deps.length > 0) {
-        console.error(`ERROR: ${filePath} dependencies must be empty, found:`, deps);
+        console.error(`ERROR: ${filePath} external dependencies must be empty, found:`, deps);
         process.exit(1);
       }
       const peers = Object.keys(pkg.peerDependencies || {});
@@ -121,7 +146,7 @@ for pkg_json in packages/react-native/package.json packages/react/package.json; 
 done
 
 # 7. Verify license/SBOM cleanliness across Cargo workspace manifests.
-BAD_LICENSE="$(grep -L 'license' crates/*/Cargo.toml bindings/ffi/Cargo.toml || true)"
+BAD_LICENSE="$(grep -L 'license' crates/*/Cargo.toml bindings/*/Cargo.toml || true)"
 if [[ -n "$BAD_LICENSE" ]]; then
     echo "ERROR: Missing license field in Cargo manifests: $BAD_LICENSE" >&2
     exit 1

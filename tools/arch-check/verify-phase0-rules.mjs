@@ -8,7 +8,9 @@ const ROOT = path.resolve(__dirname, '../..');
 function walkFiles(dir, exts, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'target' || entry.name === 'dist') continue;
+    if (entry.name === 'node_modules' || entry.name === 'target' || entry.name === 'dist' || entry.name === '.gradle') {
+      continue;
+    }
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       walkFiles(full, exts, out);
@@ -27,6 +29,47 @@ export function checkAllowedEdges(edgesMap, allowedEdges) {
       if (!allowed.has(dep)) {
         violations.push(`Forbidden dependency edge: ${pkg} -> ${dep}`);
       }
+    }
+  }
+  return violations;
+}
+
+export function checkBindingDependsOnlyOnApi(manifestText, label = 'bindings/Cargo.toml') {
+  const violations = [];
+  let inDeps = false;
+  const found = [];
+  for (const line of manifestText.split('\n')) {
+    const trimmed = line.trim();
+    if (/^\[dependencies\]/.test(trimmed)) {
+      inDeps = true;
+      continue;
+    }
+    if (/^\[/.test(trimmed)) {
+      inDeps = false;
+      continue;
+    }
+    if (inDeps && trimmed.length > 0 && !trimmed.startsWith('#')) {
+      const m = trimmed.match(/^([a-zA-Z0-9_-]+)\s*=/);
+      if (m) {
+        found.push(m[1]);
+        if (m[1] !== 'ravz-api') {
+          violations.push(`Binding crate ${label} depends on '${m[1]}' instead of exclusively 'ravz-api' (§3.2 Rule 1)`);
+        }
+      }
+    }
+  }
+  if (found.length === 0) {
+    violations.push(`Binding crate ${label} must depend on 'ravz-api'`);
+  }
+  return violations;
+}
+
+export function checkNativeCoreNoUiFrameworkImports(dir) {
+  const violations = [];
+  for (const file of walkFiles(dir, ['.swift', '.kt'])) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (/^\s*import\s+(?:UIKit|SwiftUI|AppKit|Combine|android\.view\.|androidx\.compose\.|kotlinx\.coroutines\.flow\.)/m.test(text)) {
+      violations.push(`Headless native binding imports UI/reactive framework: ${file}`);
     }
   }
   return violations;
@@ -85,6 +128,8 @@ const FORBIDDEN_GRAPHICS_SHAPING_CRATES = new Set([
   'web-sys',
   'js-sys',
   'wasm-bindgen',
+  'uniffi',
+  'uniffi_bindgen',
   'winit',
   'unicode-bidi',
   'unicode-linebreak',
@@ -106,7 +151,7 @@ export function checkNoGraphicsOrShapingDeps(manifestText, label = 'Cargo.toml')
     if (inSection && trimmed.length > 0 && !trimmed.startsWith('#')) {
       const m = trimmed.match(/^([a-zA-Z0-9_-]+)\s*=/);
       if (m && FORBIDDEN_GRAPHICS_SHAPING_CRATES.has(m[1])) {
-        violations.push(`Design-A / platform crate forbidden in ${label}: ${m[1]}`);
+        violations.push(`Design-A / external FFI / platform crate forbidden in ${label}: ${m[1]}`);
       }
     }
   }
@@ -119,22 +164,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     path.join(ROOT, 'crates'),
     path.join(ROOT, 'bindings'),
     path.join(ROOT, 'packages'),
+    path.join(ROOT, 'native'),
   ]);
   const entryViolations = checkPublicEntryImportsOnly(path.join(ROOT, 'packages'));
+  const cssViolations = [
+    ...checkHeadlessNoCss(path.join(ROOT, 'packages/wasm')),
+    ...checkHeadlessNoCss(path.join(ROOT, 'packages/core')),
+  ];
+  const nativeUiViolations = checkNativeCoreNoUiFrameworkImports(path.join(ROOT, 'native'));
 
   // Parse workspace Cargo.toml dependency edges for crates/ and bindings/
   const actualEdges = {};
   const graphicsViolations = [];
+  const bindingRuleViolations = [];
   for (const manifest of [
     'crates/ravz-doc/Cargo.toml',
     'crates/ravz-editor/Cargo.toml',
     'crates/ravz-render/Cargo.toml',
-    'bindings/ffi/Cargo.toml',
+    'crates/ravz-api/Cargo.toml',
     'crates/ravz-conformance/Cargo.toml',
+    'bindings/wasm/Cargo.toml',
+    'bindings/uniffi/Cargo.toml',
+    'bindings/ffi/Cargo.toml',
   ]) {
     const raw = fs.readFileSync(path.join(ROOT, manifest), 'utf8');
-    if (manifest.startsWith('crates/')) {
-      graphicsViolations.push(...checkNoGraphicsOrShapingDeps(raw, manifest));
+    graphicsViolations.push(...checkNoGraphicsOrShapingDeps(raw, manifest));
+    if (manifest.startsWith('bindings/')) {
+      bindingRuleViolations.push(...checkBindingDependsOnlyOnApi(raw, manifest));
     }
     const nameMatch = raw.match(/^name\s*=\s*"([^"]+)"/m);
     if (!nameMatch) continue;
@@ -159,10 +215,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   const edgeViolations = checkAllowedEdges(actualEdges, allowedConfig.allowedEdges);
-  const all = [...spikeViolations, ...entryViolations, ...edgeViolations, ...graphicsViolations];
+  const all = [
+    ...spikeViolations,
+    ...entryViolations,
+    ...cssViolations,
+    ...nativeUiViolations,
+    ...bindingRuleViolations,
+    ...edgeViolations,
+    ...graphicsViolations,
+  ];
   if (all.length > 0) {
     console.error('[verify-phase0-rules] FAILED:\n' + all.join('\n'));
     process.exit(1);
   }
-  console.log('[verify-phase0-rules] OK — allowed-edges, spike isolation, and public entrypoint rules verified.');
+  console.log('[verify-phase0-rules] OK — allowed-edges, bindings->ravz-api, native headless isolation, spike isolation, and public entrypoint rules verified.');
 }
