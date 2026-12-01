@@ -1,0 +1,143 @@
+{
+  "recordedAt": "2026-12-01T19:10:52.720Z",
+  "status": "MEASURED — Linux x86_64 host release baseline for WASM (@ravz/core) and Native C-ABI (libravz_uniffi.so). iOS Simulator/device and Android NDK/device hardware budgets remain UNBASELINED in this environment (§19.3, §21.4).",
+  "environment": {
+    "platform": "linux-x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+    "cores": 20,
+    "nodeVersion": "v26.13.1",
+    "rustcVersion": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Arch Linux rust 1:1.100.0-1)",
+    "contractBuildHash": "ravz-contracts-v1-p4-b100"
+  },
+  "sizes": {
+    "wasmEngine": {
+      "path": "wasm/ravz_wasm.wasm",
+      "sha256": "6e49ecf783cc4d5dc7ef3185d4a4e0a7b44fbba32dabd31e6f76381f3f66df13",
+      "rawBytes": 968814,
+      "gzipBytes": 329462,
+      "brotliBytes": 250082
+    },
+    "coreTarball": {
+      "path": "core/ravz-core-0.1.0.tgz",
+      "sha256": "64ec74e2c1735edc2972f5f6180999f04d26d81e3652e4c1b8dc85d29159cf2b",
+      "rawBytes": 26865,
+      "gzipBytes": 26805,
+      "brotliBytes": 26720
+    },
+    "nativeLinuxStrippedSo": {
+      "path": "native-linux/libravz_uniffi.so",
+      "sha256": "8afeb39fb4cc8f901e58988b5b58fbaf487e7b3509a9d068a4d1a4114c2934dc",
+      "rawBytes": 1725936,
+      "gzipBytes": 734321,
+      "brotliBytes": 597518
+    }
+  },
+  "invariantsVerified": {
+    "w2CrossingsPerKeystroke": 1,
+    "w3CrossingsPer20OpGroup": 1,
+    "w5DocumentSelectorEvaluationsDuring200SelectionMoves": 0,
+    "e4WasmLinearMemoryBytesWarmup": 44564480,
+    "e4WasmLinearMemoryBytesAfter10kDispose": 44564480,
+    "e4WasmLinearMemoryDeltaBytes": 0
+  },
+  "workloads": {
+    "W1_prime_create_editor_warm_wasm": {
+      "samples": 200,
+      "min_ms": 0.07718,
+      "p50_ms": 0.10329,
+      "p95_ms": 0.16938,
+      "p99_ms": 0.27704,
+      "max_ms": 0.38242,
+      "coldModuleCompileAndNegotiateMs": 13.5801,
+      "provisionalBudgetP95Ms": 5
+    },
+    "W2_prime_typing_1char_wasm_core": {
+      "samples": 200,
+      "min_ms": 0.0686,
+      "p50_ms": 0.0902,
+      "p95_ms": 0.17062,
+      "p99_ms": 0.31625,
+      "max_ms": 0.45508,
+      "provisionalBudgetP95Ms": 2
+    },
+    "W3_prime_group_20ops_wasm_core": {
+      "samples": 200,
+      "min_ms": 1.26971,
+      "p50_ms": 1.77597,
+      "p95_ms": 2.35562,
+      "p99_ms": 3.51176,
+      "max_ms": 4.40129,
+      "provisionalBudgetP95Ms": 5
+    },
+    "W4_prime_load_1000_blocks_wasm_core": {
+      "samples": 50,
+      "min_ms": 14.43334,
+      "p50_ms": 16.24318,
+      "p95_ms": 18.91824,
+      "p99_ms": 19.81954,
+      "max_ms": 19.81954,
+      "provisionalBudgetP95Ms": 50
+    },
+    "W4_prime_export_1000_blocks_wasm_core": {
+      "samples": 50,
+      "min_ms": 3.7927,
+      "p50_ms": 4.2021,
+      "p95_ms": 4.60211,
+      "p99_ms": 4.6984,
+      "max_ms": 4.6984,
+      "provisionalBudgetP95Ms": 50
+    },
+    "W5_prime_selection_fanout_50_subs_wasm_core": {
+      "samples": 200,
+      "min_ms": 0.02373,
+      "p50_ms": 0.0277,
+      "p95_ms": 0.03565,
+      "p99_ms": 0.06135,
+      "max_ms": 0.08077,
+      "provisionalBudgetP95Ms": 1
+    },
+    "E1_noop_query_capabilities_wasm_core": {
+      "samples": 500,
+      "min_ms": 0.00764,
+      "p50_ms": 0.0094,
+      "p95_ms": 0.01297,
+      "p99_ms": 0.02581,
+      "max_ms": 0.20388,
+      "provisionalBudgetP95Ms": 0.5
+    },
+    "E2_host_geometry_callback_roundtrip_wasm_core": {
+      "samples": 200,
+      "min_ms": 0.01593,
+      "p50_ms": 0.01882,
+      "p95_ms": 0.0239,
+      "p99_ms": 0.04368,
+      "max_ms": 0.05266,
+      "provisionalBudgetP95Ms": 1
+    },
+    "E3_burst_20_edits_plus_drain_wasm": {
+      "samples": 50,
+      "min_ms": 0.80758,
+      "p50_ms": 1.36063,
+      "p95_ms": 1.87112,
+      "p99_ms": 2.06415,
+      "max_ms": 2.06415,
+      "provisionalBudgetP95Ms": 10
+    },
+    "native_cabi_E1_noop_call": {
+      "samples": 500,
+      "min_ms": 0.00325,
+      "p50_ms": 0.006106,
+      "p95_ms": 0.006971,
+      "p99_ms": 0.013932,
+      "max_ms": 0.057269
+    },
+    "native_cabi_W2_typing_1char": {
+      "samples": 200,
+      "min_ms": 0.022604,
+      "p50_ms": 0.026455,
+      "p95_ms": 0.051778,
+      "p99_ms": 0.076682,
+      "max_ms": 0.124908
+    }
+  }
+}
