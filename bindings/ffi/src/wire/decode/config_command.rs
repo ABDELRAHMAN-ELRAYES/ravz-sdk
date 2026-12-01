@@ -1,8 +1,8 @@
-use ravz_doc::{
+use crate::ravz_doc::{
     parse_json_bounded, BlockId, BlockTypeId, JsonValue, PropertyMap, UnknownBlockPolicy,
 };
-use ravz_editor::history::HistoryConfig;
-use ravz_editor::{Command, CompositionConflictPolicy, EditorMode};
+use crate::ravz_editor::history::HistoryConfig;
+use crate::ravz_editor::{Command, CompositionConflictPolicy, EditorMode};
 
 use crate::error::FfiError;
 

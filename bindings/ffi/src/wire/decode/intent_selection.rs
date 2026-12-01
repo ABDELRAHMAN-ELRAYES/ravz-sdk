@@ -1,5 +1,5 @@
-use ravz_doc::{parse_json_bounded, BlockId, BlockRegistry, Document, JsonValue};
-use ravz_editor::{InputIntent, Selection, SelectionDirection};
+use crate::ravz_doc::{parse_json_bounded, BlockId, BlockRegistry, Document, JsonValue};
+use crate::ravz_editor::{InputIntent, Selection, SelectionDirection};
 
 use crate::error::FfiError;
 

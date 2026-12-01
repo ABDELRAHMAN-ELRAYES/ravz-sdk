@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 
-use ravz_doc::richtext::{InlineSegment, Mark, MarkSet, RichText};
-use ravz_doc::{
+use crate::ravz_doc::richtext::{InlineSegment, Mark, MarkSet, RichText};
+use crate::ravz_doc::{
     BlockId, BlockRegistry, BlockTypeId, ChildConversionPolicy, Document, JsonValue, PropertyMap,
 };
-use ravz_editor::{DocumentSlice, SliceNode, TextPosition};
+use crate::ravz_editor::{DocumentSlice, SliceNode, TextPosition};
 
 use crate::error::FfiError;
 
@@ -30,7 +30,7 @@ pub(super) fn decode_text_position(
         })?;
         let u16_off = usize::try_from(n)
             .map_err(|_| FfiError::InvalidWire("'offsetUtf16' must be >= 0".to_owned()))?;
-        let pos = ravz_editor::text_position_from_utf16(doc, block_id, u16_off, registry)?;
+        let pos = crate::ravz_editor::text_position_from_utf16(doc, block_id, u16_off, registry)?;
         return Ok(pos);
     }
     Err(FfiError::InvalidWire(
@@ -71,7 +71,7 @@ pub(super) fn decode_slice_node(val: &JsonValue) -> Result<SliceNode, FfiError> 
         segs.push(decode_inline_segment(item)?);
     }
     let content = RichText::from_segments(segs)
-        .map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))?;
+        .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))?;
 
     let mut children = Vec::new();
     if let Some(ch_arr) = obj.get("children").and_then(JsonValue::as_array) {
@@ -173,7 +173,7 @@ pub(super) fn decode_rich_text_wire(val: &JsonValue) -> Result<RichText, FfiErro
         segs.push(decode_inline_segment(item)?);
     }
     RichText::from_segments(segs)
-        .map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))
+        .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))
 }
 
 pub(super) fn decode_single_mark(item: &JsonValue) -> Result<Mark, FfiError> {
@@ -191,17 +191,17 @@ pub(super) fn decode_single_mark(item: &JsonValue) -> Result<Mark, FfiError> {
             let href = req_str(m_obj, "href")?;
             let title = opt_str(m_obj, "title")?.map(ToOwned::to_owned);
             Mark::link(href, title)
-                .map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))
+                .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))
         }
         "textColor" => {
             let color = req_str(m_obj, "color")?;
             Mark::text_color(color)
-                .map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))
+                .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))
         }
         "highlight" => {
             let color = req_str(m_obj, "color")?;
             Mark::highlight(color)
-                .map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))
+                .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))
         }
         other => Err(FfiError::InvalidWire(format!(
             "unknown mark type {other:?}"
@@ -220,5 +220,6 @@ pub(super) fn decode_mark_set(val: Option<&JsonValue>) -> Result<MarkSet, FfiErr
     for item in arr {
         marks.push(decode_single_mark(item)?);
     }
-    MarkSet::from_marks(marks).map_err(|e| FfiError::Editor(ravz_editor::EditorError::RichText(e)))
+    MarkSet::from_marks(marks)
+        .map_err(|e| FfiError::Editor(crate::ravz_editor::EditorError::RichText(e)))
 }
