@@ -1,10 +1,18 @@
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === '@ravz/wasm') {
+      return nextResolve(pathToFileURL(path.join(ROOT, 'packages/wasm/src/index.ts')).href, context);
+    }
+    if (specifier === '@ravz/core') {
+      return nextResolve(pathToFileURL(path.join(ROOT, 'packages/core/src/index.ts')).href, context);
+    }
     if (
       (specifier.startsWith('./') || specifier.startsWith('../')) &&
       !/\.(mjs|cjs|js|ts|tsx|json|node)$/.test(specifier) &&

@@ -1,0 +1,13 @@
+{
+  "name": "ravz-consumer-webpack",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "webpack --mode production"
+  },
+  "dependencies": {
+    "@ravz/core": "file:./ravz-core-0.1.0.tgz",
+    "@ravz/wasm": "file:./ravz-wasm-0.1.0.tgz"
+  }
+}
