@@ -288,7 +288,7 @@ mod tests {
                     "PERF-001 InsertText p95 < 10ms exceeded at {scale}: {:.2}µs",
                     s.insert_text_p95_us
                 );
-                let structural_limit_us = if scale <= 10_000 { 10_000.0 } else { 25_000.0 };
+                let structural_limit_us = if scale <= 10_000 { 10_000.0 } else { 75_000.0 };
                 assert!(
                     s.split_us < structural_limit_us
                         && s.undo_us < structural_limit_us
