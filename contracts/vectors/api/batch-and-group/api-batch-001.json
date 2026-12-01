@@ -1,0 +1,84 @@
+{
+  "id": "api-batch-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "oracle",
+  "description": "Ordered multi-request batch executes sequentially with 1 result per request and gapless event seq.",
+  "covers": [
+    "BND-001",
+    "BND-002",
+    "BND-003"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "batch",
+    "ordering"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "b-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "set_selection",
+            "payload": {
+              "selection": {
+                "kind": "collapsed",
+                "position": {
+                  "blockId": "1",
+                  "offset": {
+                    "unit": "utf16",
+                    "value": 5
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": " World"
+            }
+          },
+          {
+            "kind": "query_state",
+            "payload": {
+              "slices": [
+                "mode"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    ],
+    "eventSeqs": [
+      [
+        "1:2",
+        "1:3"
+      ]
+    ],
+    "finalPlainText": "Hello World"
+  }
+}

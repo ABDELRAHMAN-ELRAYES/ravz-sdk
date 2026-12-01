@@ -1,0 +1,30 @@
+{
+  "id": "api-negotiate-002",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §2 (BND-015)",
+  "description": "Unsupported major protocol version 2.0 is rejected at negotiation with UNSUPPORTED_VERSION.",
+  "covers": [
+    "UNSUPPORTED_VERSION",
+    "BND-015"
+  ],
+  "requires": [
+    "negotiate"
+  ],
+  "tags": [
+    "negotiate",
+    "error"
+  ],
+  "input": {
+    "mode": "negotiate",
+    "hello": {
+      "supportedProtocols": [
+        "2.0"
+      ],
+      "contractBuildHash": "ravz-contracts-v1-p4-b100",
+      "hostPlatform": "ios"
+    }
+  },
+  "expected_error": "UNSUPPORTED_VERSION"
+}

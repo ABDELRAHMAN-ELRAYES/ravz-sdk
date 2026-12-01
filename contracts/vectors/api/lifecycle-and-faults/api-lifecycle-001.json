@@ -1,0 +1,45 @@
+{
+  "id": "api-lifecycle-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §3 (BND-006)",
+  "description": "Disposing an editor is idempotent and subsequent calls return DISPOSED.",
+  "covers": [
+    "DISPOSED",
+    "BND-006",
+    "BND-020"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "lifecycle",
+    "dispose"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [],
+    "disposeAfter": true,
+    "doubleDispose": true,
+    "callAfterDispose": {
+      "protocol": "1.0",
+      "batchId": "after-dispose",
+      "onError": "stop",
+      "requests": [
+        {
+          "kind": "query_snapshot"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "batchStatuses": [],
+    "disposedEnvelopeError": "DISPOSED"
+  }
+}

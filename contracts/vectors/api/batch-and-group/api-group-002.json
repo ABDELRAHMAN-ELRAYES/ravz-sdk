@@ -1,0 +1,95 @@
+{
+  "id": "api-group-002",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §4 (BND-009 group rollback)",
+  "description": "Failing child step inside group rolls back all prior child steps leaving document and seq untouched.",
+  "covers": [
+    "BND-009",
+    "BND-003"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "group",
+    "rollback"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "grp-fail",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "group",
+            "payload": {
+              "requests": [
+                {
+                  "kind": "intent",
+                  "payload": {
+                    "intentKind": "insert_text",
+                    "text": "ROLLBACK_ME"
+                  }
+                },
+                {
+                  "kind": "set_host_info",
+                  "payload": {
+                    "timestampMs": "500"
+                  }
+                },
+                {
+                  "kind": "set_host_info",
+                  "payload": {
+                    "timestampMs": "100"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "protocol": "1.0",
+        "batchId": "post-grp",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "!"
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "rejected"
+      ],
+      [
+        "ok"
+      ]
+    ],
+    "eventSeqs": [
+      [],
+      [
+        "1:2"
+      ]
+    ],
+    "finalPlainText": "!Hello"
+  }
+}

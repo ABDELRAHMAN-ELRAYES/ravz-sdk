@@ -1,0 +1,57 @@
+{
+  "id": "api-limits-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §6 (maxRequestsPerBatch, BND-016)",
+  "description": "Batch exceeding per-editor maxRequestsPerBatch ceiling is rejected before execution with LIMIT_EXCEEDED.",
+  "covers": [
+    "LIMIT_EXCEEDED",
+    "BND-016"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "limits",
+    "batch"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{\"title\":\"SpecDoc\"},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"Hello\",\"marks\":[]}]}]}",
+      "seed": "1",
+      "limits": {
+        "maxRequestsPerBatch": 2
+      }
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "lim-batch",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "query_snapshot"
+          },
+          {
+            "kind": "query_snapshot"
+          },
+          {
+            "kind": "query_snapshot"
+          }
+        ]
+      }
+    ],
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      []
+    ],
+    "envelopeErrorCodes": [
+      "LIMIT_EXCEEDED"
+    ]
+  }
+}

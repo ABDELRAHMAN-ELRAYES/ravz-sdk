@@ -1,0 +1,33 @@
+{
+  "id": "api-negotiate-004",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "spec",
+  "citation": "contracts/protocol/boundary-protocol.md §2 & §7.7",
+  "description": "Requesting reserved Phase 5 extensions capability in Phase 4 fails with UNSUPPORTED_CAPABILITY.",
+  "covers": [
+    "UNSUPPORTED_CAPABILITY",
+    "BND-015"
+  ],
+  "requires": [
+    "negotiate"
+  ],
+  "tags": [
+    "negotiate",
+    "seam"
+  ],
+  "input": {
+    "mode": "negotiate",
+    "hello": {
+      "supportedProtocols": [
+        "1.0"
+      ],
+      "contractBuildHash": "ravz-contracts-v1-p4-b100",
+      "hostPlatform": "wasm",
+      "requestedCapabilities": [
+        "extensions.v1"
+      ]
+    }
+  },
+  "expected_error": "UNSUPPORTED_CAPABILITY"
+}

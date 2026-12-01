@@ -1,0 +1,85 @@
+{
+  "id": "api-units-001",
+  "contract_version": 1,
+  "area": "api",
+  "provenance": "hand-derived",
+  "rationale": "In \"A😀B\", A is 1 UTF-16 / 1 scalar / 1 UTF-8, 😀 is 2 UTF-16 / 1 scalar / 4 UTF-8, so after 😀 is UTF-16=3, scalar=2, UTF-8=5.",
+  "description": "Explicit UTF-16, Scalar, and UTF-8 offsets on non-BMP emoji convert identically at the facade.",
+  "covers": [
+    "BND-014"
+  ],
+  "requires": [
+    "batch"
+  ],
+  "tags": [
+    "units",
+    "unicode"
+  ],
+  "input": {
+    "mode": "session",
+    "config": {
+      "protocol": "1.0",
+      "documentJson": "{\"schemaVersion\":1,\"documentId\":\"00000000000000000000000000000001\",\"metadata\":{},\"deletedBlockIds\":[],\"blocks\":[{\"id\":\"00000000000000000000000000000001\",\"type\":\"core.paragraph\",\"parentId\":null,\"position\":\"F\",\"properties\":{},\"content\":[{\"kind\":\"text\",\"text\":\"A😀B\",\"marks\":[]}]}]}",
+      "seed": "1"
+    },
+    "batches": [
+      {
+        "protocol": "1.0",
+        "batchId": "u-1",
+        "onError": "stop",
+        "requests": [
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "replace_range",
+              "blockId": "1",
+              "start": {
+                "unit": "scalar",
+                "value": 1
+              },
+              "end": {
+                "unit": "scalar",
+                "value": 2
+              },
+              "text": "🦀"
+            }
+          },
+          {
+            "kind": "set_selection",
+            "payload": {
+              "selection": {
+                "kind": "collapsed",
+                "position": {
+                  "blockId": "1",
+                  "offset": {
+                    "unit": "utf16",
+                    "value": 3
+                  }
+                }
+              }
+            }
+          },
+          {
+            "kind": "intent",
+            "payload": {
+              "intentKind": "insert_text",
+              "text": "!"
+            }
+          }
+        ]
+      }
+    ],
+    "verifyFinalText": true,
+    "disposeAfter": true
+  },
+  "expected": {
+    "batchStatuses": [
+      [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    ],
+    "finalPlainText": "A🦀!B"
+  }
+}
