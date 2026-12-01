@@ -27,14 +27,14 @@ if grep -rnE '(^|[^a-zA-Z0-9_])unsafe[[:space:]]*(\{|fn[^a-zA-Z0-9_]|impl[^a-zA-
 fi
 
 # 3. Verify inward dependency graph via cargo tree.
-DOC_TREE="$(cargo tree -p ravz-doc --edges normal --prefix none)"
+DOC_TREE="$(cargo tree --color never -p ravz-doc --edges normal --prefix none)"
 if [[ "$(echo "$DOC_TREE" | wc -l)" -ne 1 ]]; then
     echo "ERROR: ravz-doc must not depend on any crate:" >&2
     echo "$DOC_TREE" >&2
     exit 1
 fi
 
-ED_TREE="$(cargo tree -p ravz-editor --edges normal --prefix none | sort -u)"
+ED_TREE="$(cargo tree --color never -p ravz-editor --edges normal --prefix none | sed 's/ (\*)$//' | sort -u)"
 EXPECTED_ED=$'ravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)'
 if [[ "$ED_TREE" != "$EXPECTED_ED" ]]; then
     echo "ERROR: ravz-editor normal dependencies must be exclusively ravz-doc:" >&2
@@ -42,7 +42,7 @@ if [[ "$ED_TREE" != "$EXPECTED_ED" ]]; then
     exit 1
 fi
 
-REN_TREE="$(cargo tree -p ravz-render --edges normal --no-default-features --prefix none | sort -u)"
+REN_TREE="$(cargo tree --color never -p ravz-render --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
 EXPECTED_REN=$'ravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
 if [[ "$REN_TREE" != "$EXPECTED_REN" ]]; then
     echo "ERROR: ravz-render normal dependencies must be exclusively ravz-doc and ravz-editor:" >&2
@@ -50,7 +50,7 @@ if [[ "$REN_TREE" != "$EXPECTED_REN" ]]; then
     exit 1
 fi
 
-API_TREE="$(cargo tree -p ravz-api --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
+API_TREE="$(cargo tree --color never -p ravz-api --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
 EXPECTED_API=$'ravz-api v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-api)\nravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
 if [[ "$API_TREE" != "$EXPECTED_API" ]]; then
     echo "ERROR: ravz-api normal dependencies must be exclusively ravz-doc, ravz-editor, and ravz-render:" >&2
