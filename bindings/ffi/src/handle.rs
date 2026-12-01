@@ -4,9 +4,9 @@ use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 
-use ravz_doc::SeededIdGenerator;
-use ravz_editor::history::Clock;
-use ravz_editor::EditorEngine;
+use crate::ravz_doc::SeededIdGenerator;
+use crate::ravz_editor::history::Clock;
+use crate::ravz_editor::EditorEngine;
 
 /// Monotonic or deterministic test clock passed into [`EditorEngine`] across FFI / WASM.
 ///

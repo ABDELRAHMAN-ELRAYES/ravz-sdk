@@ -1,8 +1,8 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
-use ravz_doc::kernel::ChangeSet;
-use ravz_editor::EditorMode;
+use crate::ravz_doc::kernel::ChangeSet;
+use crate::ravz_editor::EditorMode;
 
 use crate::buffer::{read_input_utf8, write_out_buffer, zero_out_buffer, RavzOwnedBuffer};
 use crate::error::{FfiError, RavzStatus};

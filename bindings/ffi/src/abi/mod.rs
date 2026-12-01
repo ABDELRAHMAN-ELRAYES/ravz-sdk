@@ -6,7 +6,7 @@ mod lifecycle;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use ravz_editor::plugins::EXTENSION_ABI_VERSION;
+use crate::ravz_editor::plugins::EXTENSION_ABI_VERSION;
 
 use crate::buffer::{write_out_buffer, zero_out_buffer, RavzOwnedBuffer};
 use crate::error::{FfiError, RavzStatus};

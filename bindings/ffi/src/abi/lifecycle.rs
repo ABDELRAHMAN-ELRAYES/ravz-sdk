@@ -1,9 +1,9 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 
-use ravz_doc::{BlockRegistry, Document, NewBlock, ParentId, SeededIdGenerator};
-use ravz_editor::plugins::parse_extension_manifest;
-use ravz_editor::EditorEngine;
+use crate::ravz_doc::{BlockRegistry, Document, NewBlock, ParentId, SeededIdGenerator};
+use crate::ravz_editor::plugins::parse_extension_manifest;
+use crate::ravz_editor::EditorEngine;
 
 use crate::buffer::{
     free_owned_buffer, read_input_utf8, write_out_buffer, zero_out_buffer, RavzOwnedBuffer,

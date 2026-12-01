@@ -1,6 +1,6 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use ravz_doc::{decode_document, encode_document, CodecLimits};
+use crate::ravz_doc::{decode_document, encode_document, CodecLimits};
 
 use crate::buffer::{read_input_utf8, zero_out_buffer, RavzOwnedBuffer};
 use crate::error::{FfiError, RavzStatus};
@@ -117,7 +117,7 @@ pub unsafe extern "C" fn ravz_editor_extract_slice(
     finish_buffer_result(res, out_slice, out_err)
 }
 
-/// Validates a serialized JSON document against the editor's sealed [`ravz_doc::BlockRegistry`]
+/// Validates a serialized JSON document against the editor's sealed [`crate::ravz_doc::BlockRegistry`]
 /// and `UnknownBlockPolicy` without mutating the active document (`§8.2`).
 ///
 /// Writes `{"valid":true,"documentId":"...","blockCount":N}` or `{"valid":false,"code":"...","message":"..."}`
