@@ -1,0 +1,52 @@
+{
+  "id": "ext-schema-004",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §9.8 (EXT-018 kindVersion mismatch warning)",
+  "description": "Loading a document stamped with kindVersion 2 under an extension declaring kindVersion 1 emits EXT-018 warning.",
+  "covers": ["EXT-018"],
+  "requires": ["ext_host.v1"],
+  "tags": ["schema", "persistence", "version-skew"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "documentJson": "{\"blocks\":[{\"content\":[{\"kind\":\"text\",\"marks\":[],\"text\":\"V2 banner\"}],\"id\":\"10\",\"parentId\":null,\"position\":\"V\",\"properties\":{\"severity\":\"info\"},\"type\":\"acme.alert.banner\"}],\"deletedBlockIds\":[],\"documentId\":\"1\",\"metadata\":{\"ext.kindVersions\":{\"acme.alert.banner\":2},\"ext.usedExtensions\":[\"acme.alert\"]},\"schemaVersion\":1}",
+      "extensions": [
+        {
+          "id": "acme.alert",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["schema", "node_views"],
+          "contributes": {
+            "blocks": [
+              {
+                "kind": "acme.alert.banner",
+                "kindVersion": 1,
+                "textCapability": "rich",
+                "properties": [
+                  { "name": "severity", "type": "enum", "default": "info", "allowed": ["info", "warn", "danger"] }
+                ]
+              }
+            ],
+            "nodeViews": [{ "blockKind": "acme.alert.banner", "semanticsRole": "note", "blockRole": "callout" }]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-vskew",
+          "onError": "stop",
+          "requests": [{ "kind": "query_extensions", "payload": {} }]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "diagnosticCodes": ["EXT-018"]
+  }
+}

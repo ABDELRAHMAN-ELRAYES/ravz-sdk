@@ -668,6 +668,16 @@ for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/api'))) {
   apiVecCount++;
 }
 
+let extVecCount = 0;
+for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/extension'))) {
+  const vec = JSON.parse(fs.readFileSync(file, 'utf8'));
+  validateVectorObject(vec, codeSet);
+  assert.equal(vec.area, 'ext', `${file}: area must be ext`);
+  assert.ok(!seenIds.has(vec.id), `duplicate vector id ${vec.id}`);
+  seenIds.add(vec.id);
+  extVecCount++;
+}
+
 console.log(
-  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas, ${EXTENSION_SCHEMAS.length} extension schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, and ${apiVecCount} api vectors validated.`,
+  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas, ${EXTENSION_SCHEMAS.length} extension schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, ${apiVecCount} api vectors, and ${extVecCount} ext vectors validated.`,
 );

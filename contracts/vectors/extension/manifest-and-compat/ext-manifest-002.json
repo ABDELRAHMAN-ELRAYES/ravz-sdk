@@ -1,0 +1,33 @@
+{
+  "id": "ext-manifest-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §7.2 (EXT-004 ravzApi version compatibility)",
+  "description": "Manifest requiring incompatible ravzApi ^2.0 is rejected at registration with EXT-004.",
+  "covers": [
+    "EXT-004"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "manifest",
+    "compat",
+    "error"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "acme.future",
+          "version": "1.0.0",
+          "ravzApi": "^2.0",
+          "capabilities": []
+        }
+      ]
+    }
+  },
+  "expected_error": "EXT-004"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "ext-conflict-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "oracle",
+  "description": "Under strict conflictPolicy, duplicate shortcut chord Mod+Shift+K fails editor creation with EXT-010.",
+  "covers": [
+    "EXT-010"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "conflicts",
+    "strict",
+    "error"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "conflictPolicy": "strict",
+      "extensions": [
+        {
+          "id": "acme.winner",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 100,
+          "capabilities": [
+            "commands",
+            "keymaps"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.winner.run",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "W"
+                  }
+                ]
+              }
+            ],
+            "keymaps": [
+              {
+                "id": "acme.winner.km",
+                "chord": "Mod+Shift+K",
+                "command": "acme.winner.run"
+              }
+            ]
+          }
+        },
+        {
+          "id": "acme.loser",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 10,
+          "capabilities": [
+            "commands",
+            "keymaps"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.loser.run",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "L"
+                  }
+                ]
+              }
+            ],
+            "keymaps": [
+              {
+                "id": "acme.loser.km",
+                "chord": "Mod+Shift+K",
+                "command": "acme.loser.run"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "expected_error": "EXT-010"
+}

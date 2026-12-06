@@ -1,0 +1,52 @@
+{
+  "id": "ext-schema-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Canonical mark order sorts extensions by resolved topological/priority rank (ext.alpha priority 50 before ext.beta priority 10) and lexicographically within each extension.",
+  "description": "Canonical mark order and schemaFingerprint are identical across forward and reversed registration order.",
+  "covers": ["EXT-008"],
+  "requires": ["ext_host.v1"],
+  "tags": ["schema", "marks", "determinism"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "ext.beta",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 10,
+          "capabilities": ["schema"],
+          "contributes": { "marks": [{ "kind": "ext.beta.m1" }] }
+        },
+        {
+          "id": "ext.alpha",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 50,
+          "capabilities": ["schema"],
+          "contributes": {
+            "marks": [{ "kind": "ext.alpha.m2" }, { "kind": "ext.alpha.m1" }]
+          }
+        }
+      ]
+    },
+    "steps": [
+      { "op": "check_reverse_registration_order" },
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-marks",
+          "onError": "stop",
+          "requests": [{ "kind": "query_extensions", "payload": {} }]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "canonicalMarkOrder": ["ext.alpha.m1", "ext.alpha.m2", "ext.beta.m1"],
+    "reversedMatchesForward": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "ext-fault-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §11.1–§11.2 & §15.3 (EXT-012, EXT-013, EXT-016 containment)",
+  "description": "Handler throw (EXT-012), invalid empty/unknown-block proposals (EXT-013), and re-entrant dispatch (EXT-016) leave document state untouched.",
+  "covers": ["EXT-012", "EXT-013", "EXT-016", "EXT-020"],
+  "requires": ["ext_host.v1", "ext_handlers.v1"],
+  "tags": ["handlers", "fault-containment", "test-pack"],
+  "input": {
+    "useTestHandlerPack": true,
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "test.faults",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "usesExperimental": true,
+          "capabilities": ["commands", "handlers"],
+          "handlers": ["throw_error", "invalid_empty_proposal", "reentrant_dispatch"],
+          "contributes": {
+            "commands": [
+              { "id": "test.faults.throw", "handler": "throw_error" },
+              { "id": "test.faults.empty", "handler": "invalid_empty_proposal" },
+              { "id": "test.faults.reentrant", "handler": "reentrant_dispatch" }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-f2",
+          "onError": "continue",
+          "requests": [
+            { "kind": "intent", "payload": { "intentKind": "insert_text", "text": "Safe" } },
+            { "kind": "ext_command", "payload": { "commandId": "test.faults.throw", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.faults.empty", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.faults.reentrant", "args": {} } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [["ok", "rejected:EXT-012", "rejected:EXT-013", "rejected:EXT-016", "ok"]],
+    "exportedPlainTexts": ["Safe"]
+  }
+}

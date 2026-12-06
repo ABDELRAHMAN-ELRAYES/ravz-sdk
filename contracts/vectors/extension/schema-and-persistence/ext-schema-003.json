@@ -1,0 +1,70 @@
+{
+  "id": "ext-schema-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §9.8 (EXT-019 opaque unknown preservation round-trip)",
+  "description": "Document saved with custom block loads without extension (EXT-019 warning), survives built-in edits, and reloads with extension without data loss.",
+  "covers": ["EXT-019"],
+  "requires": ["ext_host.v1"],
+  "tags": ["schema", "persistence", "roundtrip"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "seed": "7",
+      "extensions": [
+        {
+          "id": "acme.alert",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["schema", "node_views", "commands"],
+          "contributes": {
+            "blocks": [
+              {
+                "kind": "acme.alert.banner",
+                "kindVersion": 1,
+                "textCapability": "rich",
+                "properties": [
+                  { "name": "severity", "type": "enum", "default": "info", "allowed": ["info", "warn", "danger"] }
+                ]
+              }
+            ],
+            "nodeViews": [{ "blockKind": "acme.alert.banner", "semanticsRole": "note", "blockRole": "callout" }],
+            "commands": [
+              {
+                "id": "acme.alert.insert",
+                "template": [
+                  {
+                    "op": "insert_block",
+                    "blockType": "acme.alert.banner",
+                    "properties": { "severity": "danger" },
+                    "initialText": "Keep me safe"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-author",
+          "onError": "stop",
+          "requests": [
+            { "kind": "intent", "payload": { "intentKind": "insert_text", "text": "Intro" } },
+            { "kind": "ext_command", "payload": { "commandId": "acme.alert.insert", "args": {} } }
+          ]
+        }
+      },
+      { "op": "roundtrip_without_extensions" }
+    ]
+  },
+  "expected": {
+    "withoutDiagnosticCodes": ["EXT-019"],
+    "reloadedBlockKinds": ["core.paragraph", "acme.alert.banner"]
+  }
+}

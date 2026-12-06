@@ -1,0 +1,111 @@
+{
+  "id": "ext-lifecycle-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "oracle",
+  "description": "Extension transitions active -> inactive -> active -> disposed, with idempotent dispose and EXT-022 on post-dispose activation.",
+  "covers": [
+    "EXT-015",
+    "EXT-022"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "lifecycle",
+    "dispose"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "acme.life",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": [
+            "commands"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.life.ping",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "p"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-life",
+          "onError": "continue",
+          "requests": [
+            {
+              "kind": "deactivate_extension",
+              "payload": {
+                "extensionId": "acme.life"
+              }
+            },
+            {
+              "kind": "activate_extension",
+              "payload": {
+                "extensionId": "acme.life"
+              }
+            },
+            {
+              "kind": "dispose_extension",
+              "payload": {
+                "extensionId": "acme.life"
+              }
+            },
+            {
+              "kind": "dispose_extension",
+              "payload": {
+                "extensionId": "acme.life"
+              }
+            },
+            {
+              "kind": "activate_extension",
+              "payload": {
+                "extensionId": "acme.life"
+              }
+            },
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [
+      [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "rejected:EXT-022",
+        "ok"
+      ]
+    ],
+    "statuses": [
+      {
+        "id": "acme.life",
+        "state": "disposed",
+        "quarantined": false
+      }
+    ]
+  }
+}

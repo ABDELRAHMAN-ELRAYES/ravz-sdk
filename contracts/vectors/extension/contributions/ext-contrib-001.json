@@ -1,0 +1,56 @@
+{
+  "id": "ext-contrib-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Declarative T1 command template with $param binding and default value inserts text as one atomic transaction and reverts cleanly on Undo.",
+  "description": "Parameterized declarative T1 command template executes, fills defaults, and undoes cleanly.",
+  "covers": ["EXT-008"],
+  "requires": ["ext_host.v1"],
+  "tags": ["contributions", "templates", "undo"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "acme.snippet",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["commands"],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.snippet.insert",
+                "params": [
+                  { "name": "label", "type": "string", "default": "TODO", "maxBytes": 64 }
+                ],
+                "template": [
+                  { "op": "insert_text", "text": { "$param": "label" } }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-tpl",
+          "onError": "stop",
+          "requests": [
+            { "kind": "ext_command", "payload": { "commandId": "acme.snippet.insert", "args": {} } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } },
+            { "kind": "command", "payload": { "name": "Undo" } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "exportedPlainTexts": ["TODO", ""]
+  }
+}

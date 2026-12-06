@@ -1,0 +1,82 @@
+{
+  "id": "ext-fault-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §11.2 (EXT-014 budget warning, EXT-020 quarantine, declarative survival, and reenable)",
+  "description": "Slow handler emits EXT-014; repeated faults quarantine handler commands (EXT-020) while declarative template commands continue working until reenable_extension restores Active.",
+  "covers": ["EXT-014", "EXT-020"],
+  "requires": ["ext_host.v1", "ext_handlers.v1"],
+  "tags": ["handlers", "quarantine", "recovery"],
+  "input": {
+    "useTestHandlerPack": true,
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "test.quar",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "usesExperimental": true,
+          "capabilities": ["commands", "ui_items", "handlers"],
+          "handlers": ["echo_insert", "throw_error", "slow_over_budget"],
+          "contributes": {
+            "commands": [
+              { "id": "test.quar.decl", "template": [{ "op": "insert_text", "text": "D" }] },
+              {
+                "id": "test.quar.echo",
+                "params": [{ "name": "text", "type": "string", "default": "ok", "maxBytes": 64 }],
+                "handler": "echo_insert"
+              },
+              { "id": "test.quar.throw", "handler": "throw_error" },
+              { "id": "test.quar.slow", "handler": "slow_over_budget" }
+            ],
+            "uiItems": [
+              { "id": "test.quar.ui_echo", "kind": "button", "command": "test.quar.echo", "label": "Echo", "accessibleName": "Echo" },
+              { "id": "test.quar.ui_decl", "kind": "button", "command": "test.quar.decl", "label": "Decl", "accessibleName": "Decl" }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-q1",
+          "onError": "continue",
+          "requests": [
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.slow", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.throw", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.throw", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.echo", "args": {} } },
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.decl", "args": {} } },
+            { "kind": "query_ui_items", "payload": {} },
+            { "kind": "reenable_extension", "payload": { "extensionId": "test.quar" } },
+            { "kind": "ext_command", "payload": { "commandId": "test.quar.echo", "args": { "text": "back" } } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } },
+            { "kind": "query_extensions", "payload": {} }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [[
+      "ok",
+      "rejected:EXT-012",
+      "rejected:EXT-012",
+      "rejected:EXT-020",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+    ]],
+    "uiItemIds": ["test.quar.ui_decl"],
+    "exportedPlainTexts": ["slowDecho:back"],
+    "statuses": [{ "id": "test.quar", "state": "active", "quarantined": false }]
+  }
+}

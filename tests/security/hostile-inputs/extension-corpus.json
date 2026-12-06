@@ -1,0 +1,105 @@
+{
+  "corpusVersion": 1,
+  "description": "Phase 5 hostile extension manifest & contribution corpus (§19.2). Every case must fail cleanly with a registered EXT-* or LIM-EXT-* code and zero crashes or prototype pollution.",
+  "cases": [
+    {
+      "id": "hostile-ext-001-duplicate-json-key",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.dup\",\"id\":\"acme.evil\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[]}",
+      "expectedCode": "EXT-001"
+    },
+    {
+      "id": "hostile-ext-002-float-priority",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.flt\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"priority\":1.5,\"capabilities\":[]}",
+      "expectedCode": "EXT-001"
+    },
+    {
+      "id": "hostile-ext-003-proto-pollution",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.proto\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"__proto__\":{\"polluted\":true},\"capabilities\":[]}",
+      "expectedCode": "EXT-001"
+    },
+    {
+      "id": "hostile-ext-004-constructor-key",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.ctor\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"constructor\":{\"x\":1},\"capabilities\":[]}",
+      "expectedCode": "EXT-001"
+    },
+    {
+      "id": "hostile-ext-005-nul-byte",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.nul\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"metadata\":{\"displayName\":\"bad\\u0000name\"},\"capabilities\":[]}",
+      "expectedCode": "LIM-EXT-STRING"
+    },
+    {
+      "id": "hostile-ext-006-reserved-ravz-namespace",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"ravz.spoof\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[]}",
+      "expectedCode": "EXT-002"
+    },
+    {
+      "id": "hostile-ext-007-hijack-core-paragraph",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.hijack\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[\"schema\"],\"contributes\":{\"blocks\":[{\"kind\":\"core.paragraph\",\"kindVersion\":1,\"textCapability\":\"rich\"}]}}",
+      "expectedCode": "EXT-009"
+    },
+    {
+      "id": "hostile-ext-008-undeclared-capability",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.nocap\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[],\"contributes\":{\"commands\":[{\"id\":\"acme.nocap.cmd\",\"template\":[{\"op\":\"insert_text\",\"text\":\"x\"}]}]}}",
+      "expectedCode": "EXT-007"
+    },
+    {
+      "id": "hostile-ext-009-experimental-without-opt-in",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.exp\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[\"commands\",\"handlers\"],\"handlers\":[\"h1\"],\"contributes\":{\"commands\":[{\"id\":\"acme.exp.cmd\",\"handler\":\"h1\"}]}}",
+      "expectedCode": "EXT-008"
+    },
+    {
+      "id": "hostile-ext-010-redos-stacked-quantifier",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.redos\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[\"input_rules\"],\"contributes\":{\"inputRules\":[{\"id\":\"acme.redos.r1\",\"pattern\":{\"kind\":\"linear\",\"expr\":\"(a+)+$\"},\"action\":{\"kind\":\"replace_with_highlight\",\"color\":\"#ff0\"}}]}}",
+      "expectedCode": "EXT-008"
+    },
+    {
+      "id": "hostile-ext-011-incompatible-ravz-api",
+      "kind": "raw_manifest_json",
+      "rawJson": "{\"id\":\"acme.future\",\"version\":\"1.0.0\",\"ravzApi\":\"^9.0.0\",\"capabilities\":[]}",
+      "expectedCode": "EXT-004"
+    },
+    {
+      "id": "hostile-ext-012-oversized-manifest",
+      "kind": "oversized_manifest",
+      "padBytes": 270000,
+      "expectedCode": "LIM-EXT-MANIFEST-BYTES"
+    },
+    {
+      "id": "hostile-ext-013-excessive-nesting-depth",
+      "kind": "deep_json",
+      "depth": 40,
+      "expectedCode": "LIM-EXT-DEPTH"
+    },
+    {
+      "id": "hostile-ext-014-dependency-cycle",
+      "kind": "multi_manifest",
+      "manifests": [
+        {
+          "id": "acme.cyc_a",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": [],
+          "dependencies": [{ "id": "acme.cyc_b", "range": "^1.0" }]
+        },
+        {
+          "id": "acme.cyc_b",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": [],
+          "dependencies": [{ "id": "acme.cyc_a", "range": "^1.0" }]
+        }
+      ],
+      "expectedCode": "EXT-006"
+    }
+  ]
+}

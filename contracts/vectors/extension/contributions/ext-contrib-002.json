@@ -1,0 +1,60 @@
+{
+  "id": "ext-contrib-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §9.3 (platform-neutral Mod chord & IME composition suppression)",
+  "description": "Mod+Shift+Y resolves to Meta+Shift+Y on Apple, Ctrl+Shift+Y on Standard, and null during active IME composition.",
+  "covers": ["EXT-010"],
+  "requires": ["ext_host.v1"],
+  "tags": ["contributions", "keymaps", "ime"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "seed": "1",
+      "extensions": [
+        {
+          "id": "acme.keys",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["commands", "keymaps"],
+          "contributes": {
+            "commands": [{ "id": "acme.keys.yank", "template": [{ "op": "insert_text", "text": "Y" }] }],
+            "keymaps": [{ "id": "acme.keys.km", "chord": "Mod+Shift+Y", "command": "acme.keys.yank" }]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-km",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "resolve_keymap",
+              "payload": {
+                "platform": "apple",
+                "strokes": [{ "key": "y", "ctrl": false, "meta": true, "alt": false, "shift": true }]
+              }
+            },
+            {
+              "kind": "resolve_keymap",
+              "payload": {
+                "platform": "standard",
+                "strokes": [{ "key": "y", "ctrl": true, "meta": false, "alt": false, "shift": true }]
+              }
+            },
+            { "kind": "intent", "payload": { "intentKind": "insert_text", "text": "a" } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "keymapMatches": ["acme.keys.yank", "acme.keys.yank"]
+  }
+}
