@@ -1,9 +1,9 @@
 # Phase 04 — Normative Runtime & Boundary Specification
 
 **Authoritative Executable Contracts:**
-- Protocol Spec & Naming Table: [boundary-protocol.md](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/contracts/protocol/boundary-protocol.md) · [naming-table.md](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/contracts/protocol/naming-table.md)
+- Protocol Spec & Naming Table: [boundary-protocol.md](/contracts/protocol/boundary-protocol.md) · [naming-table.md](/contracts/protocol/naming-table.md)
 - JSON Schemas (`v1`): `contracts/schemas/v1/boundary/{negotiate,config,envelope,request,result,event,error}.schema.json`
-- Registered Codes: [codes.json](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/contracts/errors/codes.json) (`BND-001`..`BND-020` + runtime codes)
+- Registered Codes: [codes.json](/contracts/errors/codes.json) (`BND-001`..`BND-020` + runtime codes)
 - Conformance Vectors: `contracts/vectors/api/**` (`20` vectors) + `contracts/vectors/skeleton/*.json` (`4` vectors)
 
 ---
@@ -60,7 +60,7 @@ flowchart TD
 
 ## 4. Boundary Invariant Catalog (`BND-001`..`BND-020`)
 
-Every `BND-*` code is registered in [codes.json](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/contracts/errors/codes.json) and rendered into [docs/invariants.md](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/docs/invariants.md):
+Every `BND-*` code is registered in [codes.json](/contracts/errors/codes.json) and rendered into [docs/invariants.md](/docs/invariants.md):
 
 - **`BND-001`–`BND-002`:** Single facade ownership (`ravz-api`) & ordered batch result cardinality (`results.len() == requests.len()`).
 - **`BND-003`–`BND-005`:** Gapless `(epoch, seq)` ordering, `snapshot` + `patch` == `query_snapshot` stream equivalence, and bounded backpressure coalescing / `RESYNC_REQUIRED`.
