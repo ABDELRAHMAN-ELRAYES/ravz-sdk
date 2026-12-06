@@ -1,4 +1,4 @@
-.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test phase4-bindings-check stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web
+.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test phase4-bindings-check stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web bench-ext
 
 check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test phase4-bindings-check release-check
 
@@ -42,7 +42,7 @@ wasm:
 	./tools/build/build-wasm.sh
 
 web-test: wasm
-	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs
+	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs apps/example-extension/test-reference-extensions.mjs
 	@if command -v tsc >/dev/null 2>&1; then \
 		tsc -p packages/react/tsconfig.json --noEmit; \
 		tsc -p packages/wasm/tsconfig.json --noEmit; \
@@ -96,7 +96,7 @@ release-dry-run: release-check
 	./tools/size-report/verify-bundle-size.sh
 	./tools/release/verify-standalone-consumer.sh
 
-bench: bench-core bench-ffi bench-rn bench-web
+bench: bench-core bench-ffi bench-rn bench-web bench-ext
 
 bench-core:
 	cargo test --release -p ravz-core-bench -- --nocapture --test-threads=1
@@ -109,3 +109,6 @@ bench-rn: ffi-asan
 
 bench-web: wasm
 	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/perf/harness/react-web/bench_wasm_and_store.mjs
+
+bench-ext: wasm
+	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/perf/harness/extension/bench_extensions.mjs
