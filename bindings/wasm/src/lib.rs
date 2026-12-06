@@ -13,8 +13,8 @@ use std::sync::{Arc, OnceLock};
 
 use ravz_api::{
     catch_panic, encode_api_error_json, ApiError, HandleId, HostCaretMoveAnswer,
-    HostCaretMoveQuery, HostEntropySource, HostGeometryService, HostNotifyService, HostServices,
-    RavzRuntime,
+    HostCaretMoveQuery, HostEntropySource, HostExtensionService, HostGeometryService,
+    HostNotifyService, HostServices, RavzRuntime,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -28,6 +28,18 @@ unsafe extern "C" {
         ans_cap: usize,
     ) -> i32;
     fn ravz_host_notify(handle_lo: u32, handle_hi: u32, rev_lo: u32, rev_hi: u32);
+    fn ravz_host_ext_identity(
+        ext_ptr: *const u8,
+        ext_len: usize,
+        out_ptr: *mut u8,
+        out_cap: usize,
+    ) -> i32;
+    fn ravz_host_ext_handler(
+        req_ptr: *const u8,
+        req_len: usize,
+        resp_ptr: *mut u8,
+        resp_cap: usize,
+    ) -> i32;
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -56,6 +68,26 @@ unsafe fn ravz_host_geometry(
 
 #[cfg(not(target_arch = "wasm32"))]
 unsafe fn ravz_host_notify(_handle_lo: u32, _handle_hi: u32, _rev_lo: u32, _rev_hi: u32) {}
+
+#[cfg(not(target_arch = "wasm32"))]
+unsafe fn ravz_host_ext_identity(
+    _ext_ptr: *const u8,
+    _ext_len: usize,
+    _out_ptr: *mut u8,
+    _out_cap: usize,
+) -> i32 {
+    0
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+unsafe fn ravz_host_ext_handler(
+    _req_ptr: *const u8,
+    _req_len: usize,
+    _resp_ptr: *mut u8,
+    _resp_cap: usize,
+) -> i32 {
+    0
+}
 
 static GLOBAL_RUNTIME: OnceLock<RavzRuntime> = OnceLock::new();
 
@@ -175,6 +207,54 @@ impl HostNotifyService for WasmNotifyShim {
                 (revision >> 32) as u32,
             );
         }
+    }
+}
+
+struct WasmExtensionShim;
+impl HostExtensionService for WasmExtensionShim {
+    fn handler_identity(&self, extension_id: &str) -> Option<String> {
+        let mut out_buf = [0u8; 256];
+        // SAFETY: `extension_id` and `out_buf` are valid linear-memory slices for the synchronous call.
+        let written = unsafe {
+            ravz_host_ext_identity(
+                extension_id.as_ptr(),
+                extension_id.len(),
+                out_buf.as_mut_ptr(),
+                out_buf.len(),
+            )
+        };
+        if written <= 0 {
+            return None;
+        }
+        let n = written as usize;
+        if n > out_buf.len() {
+            return None;
+        }
+        std::str::from_utf8(&out_buf[..n]).ok().map(str::to_owned)
+    }
+
+    fn invoke_handler_json(&self, request_json: &str) -> Result<String, String> {
+        let cap = runtime().limits().max_callback_result_bytes;
+        let mut resp_buf = vec![0u8; cap];
+        // SAFETY: `request_json` and `resp_buf` are valid linear-memory buffers; JS shim catches all exceptions.
+        let written = unsafe {
+            ravz_host_ext_handler(
+                request_json.as_ptr(),
+                request_json.len(),
+                resp_buf.as_mut_ptr(),
+                resp_buf.len(),
+            )
+        };
+        if written < 0 {
+            return Err("wasm extension handler callback threw or exceeded buffer".to_owned());
+        }
+        let n = written as usize;
+        if n > resp_buf.len() {
+            return Err("wasm extension handler callback exceeded response capacity".to_owned());
+        }
+        std::str::from_utf8(&resp_buf[..n])
+            .map(str::to_owned)
+            .map_err(|_| "wasm extension handler callback returned invalid UTF-8".to_owned())
     }
 }
 
@@ -303,6 +383,7 @@ pub unsafe extern "C" fn ravz_wasm_create(
     has_geom: u32,
     has_notify: u32,
     has_entropy: u32,
+    has_ext_handlers: u32,
 ) -> *mut WasmResultBuf {
     // SAFETY: Validated by `read_utf8_arg`.
     let raw = match unsafe { read_utf8_arg(ptr, len) } {
@@ -325,6 +406,12 @@ pub unsafe extern "C" fn ravz_wasm_create(
         } else {
             None
         },
+        extensions: if has_ext_handlers != 0 {
+            Some(Arc::new(WasmExtensionShim))
+        } else {
+            None
+        },
+        ..HostServices::default()
     };
     match runtime().create_json(raw, services) {
         Ok(json) => WasmResultBuf::ok(json),

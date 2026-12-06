@@ -13,8 +13,8 @@ use std::sync::{Arc, OnceLock};
 
 use ravz_api::{
     catch_panic, encode_api_error_json, ApiError, HandleId, HostCaretMoveAnswer,
-    HostCaretMoveQuery, HostEntropySource, HostGeometryService, HostNotifyService, HostServices,
-    RavzRuntime,
+    HostCaretMoveQuery, HostEntropySource, HostExtensionService, HostGeometryService,
+    HostNotifyService, HostServices, RavzRuntime,
 };
 
 static GLOBAL_RUNTIME: OnceLock<RavzRuntime> = OnceLock::new();
@@ -129,6 +129,24 @@ pub type RavzHostGeometryFn = Option<
 pub type RavzHostNotifyFn =
     Option<unsafe extern "C" fn(user_data: *mut std::ffi::c_void, handle_id: u64, revision: u64)>;
 pub type RavzHostDropUserDataFn = Option<unsafe extern "C" fn(user_data: *mut std::ffi::c_void)>;
+pub type RavzHostExtIdentityFn = Option<
+    unsafe extern "C" fn(
+        user_data: *mut std::ffi::c_void,
+        ext_ptr: *const u8,
+        ext_len: usize,
+        out_ptr: *mut u8,
+        out_cap: usize,
+    ) -> i32,
+>;
+pub type RavzHostExtHandlerFn = Option<
+    unsafe extern "C" fn(
+        user_data: *mut std::ffi::c_void,
+        req_ptr: *const u8,
+        req_len: usize,
+        resp_ptr: *mut u8,
+        resp_cap: usize,
+    ) -> i32,
+>;
 
 /// Host-supplied C callback table with Swift/Kotlin exception-catching shims on the host side
 /// (`§9.3`, `§14.2`, `BND-011`).
@@ -140,6 +158,8 @@ pub struct RavzHostServicesVTable {
     pub on_geometry: RavzHostGeometryFn,
     pub on_notify: RavzHostNotifyFn,
     pub on_drop: RavzHostDropUserDataFn,
+    pub on_ext_identity: RavzHostExtIdentityFn,
+    pub on_ext_handler: RavzHostExtHandlerFn,
 }
 
 struct SharedVTable(RavzHostServicesVTable);
@@ -250,6 +270,60 @@ impl HostNotifyService for NativeNotifyShim {
             // SAFETY: Scalar arguments only; host shim catches any observer exception.
             unsafe { cb(self.0 .0.user_data, handle_raw, revision) };
         }
+    }
+}
+
+struct NativeExtensionShim(Arc<SharedVTable>);
+impl HostExtensionService for NativeExtensionShim {
+    fn handler_identity(&self, extension_id: &str) -> Option<String> {
+        let cb = self.0 .0.on_ext_identity?;
+        let mut out_buf = [0u8; 256];
+        // SAFETY: `extension_id` and `out_buf` are valid buffers for synchronous C callback.
+        let written = unsafe {
+            cb(
+                self.0 .0.user_data,
+                extension_id.as_ptr(),
+                extension_id.len(),
+                out_buf.as_mut_ptr(),
+                out_buf.len(),
+            )
+        };
+        if written <= 0 {
+            return None;
+        }
+        let n = written as usize;
+        if n > out_buf.len() {
+            return None;
+        }
+        std::str::from_utf8(&out_buf[..n]).ok().map(str::to_owned)
+    }
+
+    fn invoke_handler_json(&self, request_json: &str) -> Result<String, String> {
+        let Some(cb) = self.0 .0.on_ext_handler else {
+            return Err("missing on_ext_handler callback".to_owned());
+        };
+        let cap = runtime().limits().max_callback_result_bytes;
+        let mut resp_buf = vec![0u8; cap];
+        // SAFETY: `request_json` and `resp_buf` are valid buffers; host C/Swift/Kotlin shim catches all exceptions.
+        let written = unsafe {
+            cb(
+                self.0 .0.user_data,
+                request_json.as_ptr(),
+                request_json.len(),
+                resp_buf.as_mut_ptr(),
+                resp_buf.len(),
+            )
+        };
+        if written < 0 {
+            return Err("native extension handler callback threw or returned error".to_owned());
+        }
+        let n = written as usize;
+        if n > resp_buf.len() {
+            return Err("native extension handler callback exceeded response capacity".to_owned());
+        }
+        std::str::from_utf8(&resp_buf[..n])
+            .map(str::to_owned)
+            .map_err(|_| "native extension handler callback returned invalid UTF-8".to_owned())
     }
 }
 
@@ -365,9 +439,15 @@ pub unsafe extern "C" fn ravz_uniffi_create(
             notify: vt.on_notify.map(|_| {
                 Arc::new(NativeNotifyShim(Arc::clone(&shared))) as Arc<dyn HostNotifyService>
             }),
-            entropy: vt
-                .on_entropy
-                .map(|_| Arc::new(NativeEntropyShim(shared)) as Arc<dyn HostEntropySource>),
+            entropy: vt.on_entropy.map(|_| {
+                Arc::new(NativeEntropyShim(Arc::clone(&shared))) as Arc<dyn HostEntropySource>
+            }),
+            extensions: if vt.on_ext_handler.is_some() || vt.on_ext_identity.is_some() {
+                Some(Arc::new(NativeExtensionShim(shared)) as Arc<dyn HostExtensionService>)
+            } else {
+                None
+            },
+            ..HostServices::default()
         }
     };
     let res = catch_panic(|| {

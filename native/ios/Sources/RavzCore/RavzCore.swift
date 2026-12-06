@@ -1,10 +1,10 @@
-// Thin ergonomic Swift layer over `RavzCoreFFI` (`Phase 4 §14.2`, `ADR-B01`, `ADR-B04`, `ADR-B07`).
+// Thin ergonomic Swift layer over `RavzCoreFFI` (`Phase 4 §14.2`, `Phase 5 §12–§13` Freeze Candidate).
 // Contains zero Combine, AsyncSequence, UIKit/SwiftUI, or editing logic (owned by Phase 8).
-// Stability tier: experimental (`§7.6`).
 
 import Foundation
 import RavzCoreFFI
 
+/// @tier stable
 public struct RavzError: Error, Equatable, Sendable {
     public let rawCode: String
     public let knownCode: RavzRegisteredErrorCode?
@@ -30,6 +30,7 @@ public struct RavzError: Error, Equatable, Sendable {
     }
 }
 
+/// @tier stable
 public enum RavzRuntime {
     public static func negotiate(_ hello: RavzHostHello = RavzHostHello()) throws -> Data {
         let input = try JSONEncoder().encode(hello)
@@ -41,6 +42,7 @@ public enum RavzRuntime {
 }
 
 /// Explicit-disposal Swift handle (`close()` primary, `deinit` backstop only per `§11`, `ADR-B07`).
+/// @tier stable
 public final class RavzEditor: @unchecked Sendable {
     public let handleId: UInt64
     private let lock = NSLock()
@@ -79,6 +81,22 @@ public final class RavzEditor: @unchecked Sendable {
         try invokeReturningData { status in
             ravz_uniffi_drain(handleId, &status)
         }
+    }
+
+    /// Queries registered extension statuses, topological order, and diagnostics (`Phase 5 §15.2`).
+    public func queryExtensions() throws -> Data {
+        try call(batchJson: "{\"protocol\":\"1.0\",\"batchId\":\"swift-qext\",\"onError\":\"stop\",\"requests\":[{\"kind\":\"query_extensions\",\"payload\":{}}]}")
+    }
+
+    /// Queries plain-data UI items (toolbar, menu, slash) from active extensions (`Phase 5 §9.5`).
+    public func queryUiItems(kind: String? = nil) throws -> Data {
+        let payload = kind.map { "{\"kind\":\"\($0)\"}" } ?? "{}"
+        return try call(batchJson: "{\"protocol\":\"1.0\",\"batchId\":\"swift-qui\",\"onError\":\"stop\",\"requests\":[{\"kind\":\"query_ui_items\",\"payload\":\(payload)}]}")
+    }
+
+    /// Dispatches an extension command (`T1` template or `T2` host handler) (`Phase 5 §9.2`).
+    public func executeExtensionCommand(commandId: String, argsJson: String = "{}") throws -> Data {
+        try call(batchJson: "{\"protocol\":\"1.0\",\"batchId\":\"swift-extcmd\",\"onError\":\"stop\",\"requests\":[{\"kind\":\"ext_command\",\"payload\":{\"commandId\":\"\(commandId)\",\"args\":\(argsJson)}}]}")
     }
 
     /// Deterministic idempotent disposal (`BND-006`, `BND-020`).
