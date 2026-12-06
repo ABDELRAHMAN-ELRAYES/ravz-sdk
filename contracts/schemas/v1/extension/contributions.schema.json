@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/extension/contributions.schema.json",
+  "title": "Ravz Extension Contributions v1",
+  "description": "Bounded contribution point contracts for schema, commands, keymaps, inputRules, uiItems, nodeViews, events, and decorations (Phase 5 §9).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blockSpec" }
+    },
+    "inlines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/inlineSpec" }
+    },
+    "marks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/markSpec" }
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/commandSpec" }
+    },
+    "keymaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/keymapSpec" }
+    },
+    "inputRules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/inputRuleSpec" }
+    },
+    "uiItems": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/uiItemSpec" }
+    },
+    "nodeViews": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nodeViewSpec" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/eventSpec" }
+    },
+    "decorations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/decorationSpec" }
+    }
+  },
+  "$defs": {
+    "fieldSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["bool", "int", "string", "enum", "safe_url"] },
+        "required": { "type": "boolean" },
+        "default": { "type": ["boolean", "integer", "string"] },
+        "min": { "type": "integer" },
+        "max": { "type": "integer" },
+        "maxBytes": { "type": "integer", "minimum": 1 },
+        "allowed": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "blockSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kindVersion": { "type": "integer", "minimum": 1 },
+        "textCapability": { "type": "string", "enum": ["none", "plain", "rich"] },
+        "children": { "type": ["string", "array"] },
+        "properties": { "type": "array", "items": { "$ref": "#/$defs/fieldSpec" } },
+        "allowedInBuiltins": { "type": "array", "items": { "type": "string" } },
+        "convertibleBuiltins": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "inlineSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "labelAttr"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kindVersion": { "type": "integer", "minimum": 1 },
+        "labelAttr": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "attributes": { "type": "array", "items": { "$ref": "#/$defs/fieldSpec" } }
+      }
+    },
+    "markSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "excludes": { "type": "array", "items": { "type": "string" } },
+        "inclusive": { "type": "boolean" },
+        "highlightFallbackColor": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "commandSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/fieldSpec" } },
+        "when": { "type": ["string", "object"] },
+        "activeWhen": { "type": ["string", "object"] },
+        "template": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+        "handler": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "builtinAlias": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "keymapSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "chord", "command"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "chord": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "command": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "when": { "type": ["string", "object"] }
+      }
+    },
+    "inputRuleSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pattern", "action"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "pattern": { "type": "object" },
+        "action": { "type": "object" }
+      }
+    },
+    "uiItemSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["button", "toggle", "submenu", "separator"] },
+        "command": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 256 },
+        "i18nKey": { "type": "string", "maxLength": 256 },
+        "accessibleName": { "type": "string", "maxLength": 256 },
+        "tooltip": { "type": "string", "maxLength": 256 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "group": { "type": "string", "maxLength": 64 },
+        "order": { "type": "integer" },
+        "visibleWhen": { "type": ["string", "object"] },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["web", "ios", "android", "react-native", "flutter", "desktop"]
+          }
+        }
+      }
+    },
+    "nodeViewSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blockKind"],
+      "properties": {
+        "blockKind": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "semanticsRole": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "mode": { "type": "string", "enum": ["declarative", "island"] },
+        "viewClass": { "type": "string", "enum": ["text", "container", "leaf"] },
+        "blockRole": { "type": "string", "enum": ["callout", "quote", "paragraph", "code", "generic"] },
+        "contentMapping": { "type": "string", "enum": ["none", "plainText", "richText"] },
+        "childrenLayout": { "type": "string", "enum": ["none", "stack", "nestedIndented"] },
+        "editableContent": { "type": "boolean" },
+        "attrMappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["propertyKey", "attrKey"],
+            "properties": {
+              "propertyKey": { "type": "string", "minLength": 1 },
+              "attrKey": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "island": { "type": "object" }
+      }
+    },
+    "eventSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "topic", "handler"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "topic": { "type": "string", "enum": ["commit", "selection_change", "lifecycle"] },
+        "handler": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "decorationSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "handler"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "handler": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "maxDecorations": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

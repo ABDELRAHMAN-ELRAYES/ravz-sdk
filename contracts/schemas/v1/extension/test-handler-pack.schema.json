@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/extension/test-handler-pack.schema.json",
+  "title": "Ravz Standard Test Handler Pack Wire Contract v1",
+  "description": "Language-neutral callback invocation and proposal wire schema for host extension handlers and the §15.3 Standard Test Handler Pack.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "extensionId", "handlerName"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["command", "event", "decorations"]
+    },
+    "extensionId": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "handlerName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "commandId": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "blockCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "focusedBlockId": {
+      "type": ["string", "null"]
+    },
+    "focusedOffsetUtf8": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "focusedBlockText": {
+      "type": ["string", "null"]
+    },
+    "args": {
+      "type": "object"
+    }
+  }
+}

@@ -4,6 +4,7 @@
   "conformanceFormatVersion": 1,
   "editorContractVersion": 1,
   "renderContractVersion": 1,
+  "extensionApiVersion": "1.0.0",
   "extensionAbiVersion": 1,
   "ffiAbiVersion": 1,
   "publicApiVersion": 1
