@@ -6,7 +6,7 @@
 
 ## 1. Architectural Law: One Facade, Thin Carriers (`§3.2`, `ADR-B01`)
 
-Every host binding (`ravz-wasm`, `ravz-uniffi`, and legacy `ravz-ffi`) depends **exclusively** on `crates/ravz-api` (enforced by [verify-architecture.sh](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/tools/arch-check/verify-architecture.sh) and [verify-phase0-rules.mjs](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/tools/arch-check/verify-phase0-rules.mjs)). Carriers contain zero domain, diffing, unit-conversion, or transaction logic.
+Every host binding (`ravz-wasm`, `ravz-uniffi`, and legacy `ravz-ffi`) depends **exclusively** on `crates/ravz-api` (enforced by [verify-architecture.sh](/tools/arch-check/verify-architecture.sh) and [verify-phase0-rules.mjs](/tools/arch-check/verify-phase0-rules.mjs)). Carriers contain zero domain, diffing, unit-conversion, or transaction logic.
 
 ```text
   Host Platforms (@ravz/core, Swift RavzCore, Kotlin dev.ravz.core, Phase 7 RN, Phase 9 Flutter)
