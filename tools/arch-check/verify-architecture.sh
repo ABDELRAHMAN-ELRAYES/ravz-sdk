@@ -6,11 +6,12 @@ cd "$ROOT_DIR"
 
 echo "[architecture] Verifying crate boundaries, safety attributes, and forbidden APIs..."
 
-# 1. Enforce #![forbid(unsafe_code)] in every core crate root (including ravz-api).
+# 1. Enforce #![forbid(unsafe_code)] in every core crate root (including ravz-extension & ravz-api).
 for crate_root in \
     "crates/ravz-doc/src/lib.rs" \
     "crates/ravz-editor/src/lib.rs" \
     "crates/ravz-render/src/lib.rs" \
+    "crates/ravz-extension/src/lib.rs" \
     "crates/ravz-api/src/lib.rs" \
     "crates/ravz-conformance/src/lib.rs"
 do
@@ -50,35 +51,44 @@ if [[ "$REN_TREE" != "$EXPECTED_REN" ]]; then
     exit 1
 fi
 
+EXT_TREE="$(cargo tree --color never -p ravz-extension --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
+EXPECTED_EXT=$'ravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-extension v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-extension)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
+if [[ "$EXT_TREE" != "$EXPECTED_EXT" ]]; then
+    echo "ERROR: ravz-extension normal dependencies must be exclusively ravz-doc, ravz-editor, and ravz-render:" >&2
+    echo "$EXT_TREE" >&2
+    exit 1
+fi
+
 API_TREE="$(cargo tree --color never -p ravz-api --edges normal --no-default-features --prefix none | sed 's/ (\*)$//' | sort -u)"
-EXPECTED_API=$'ravz-api v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-api)\nravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
-if [[ "$API_TREE" != "$EXPECTED_API" ]]; then
-    echo "ERROR: ravz-api normal dependencies must be exclusively ravz-doc, ravz-editor, and ravz-render:" >&2
+EXPECTED_API_PHASE4=$'ravz-api v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-api)\nravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
+EXPECTED_API_PHASE5=$'ravz-api v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-api)\nravz-doc v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-doc)\nravz-editor v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-editor)\nravz-extension v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-extension)\nravz-render v0.1.0 ('"$ROOT_DIR"$'/crates/ravz-render)'
+if [[ "$API_TREE" != "$EXPECTED_API_PHASE4" && "$API_TREE" != "$EXPECTED_API_PHASE5" ]]; then
+    echo "ERROR: ravz-api normal dependencies must be exclusively ravz-doc, ravz-editor, ravz-render, and ravz-extension:" >&2
     echo "$API_TREE" >&2
     exit 1
 fi
 
-if echo "$DOC_TREE $ED_TREE $REN_TREE $API_TREE" | grep -q 'ravz-conformance'; then
+if echo "$DOC_TREE $ED_TREE $REN_TREE $EXT_TREE $API_TREE" | grep -q 'ravz-conformance'; then
     echo "ERROR: ravz-conformance must never be a runtime dependency of core or ravz-api crates." >&2
     exit 1
 fi
 
-if grep -q 'ravz-conformance' crates/ravz-doc/Cargo.toml crates/ravz-editor/Cargo.toml crates/ravz-api/Cargo.toml; then
-    echo "ERROR: ravz-conformance must never be referenced by ravz-doc, ravz-editor, or ravz-api manifests." >&2
+if grep -q 'ravz-conformance' crates/ravz-doc/Cargo.toml crates/ravz-editor/Cargo.toml crates/ravz-extension/Cargo.toml crates/ravz-api/Cargo.toml; then
+    echo "ERROR: ravz-conformance must never be referenced by ravz-doc, ravz-editor, ravz-extension, or ravz-api manifests." >&2
     exit 1
 fi
 
-# 3b. Enforce Phase 4 §3.2 Rule 1: every crate in bindings/* depends ONLY on ravz-api.
+# 3b. Enforce Phase 4/5 §3.2 Rule 1: every crate in bindings/* depends ONLY on ravz-api.
 for bind_toml in bindings/wasm/Cargo.toml bindings/uniffi/Cargo.toml bindings/ffi/Cargo.toml; do
-    if grep -E '^\s*ravz-(doc|editor|render|conformance)\s*=' "$bind_toml"; then
+    if grep -E '^\s*ravz-(doc|editor|render|extension|conformance)\s*=' "$bind_toml"; then
         echo "ERROR: Binding crate $bind_toml bypasses ravz-api!" >&2
         exit 1
     fi
 done
 
-# 4. Enforce forbidden OS/time/IO/env/net imports in core domain & facade crates.
+# 4. Enforce forbidden OS/time/IO/env/net imports in core domain, extension host, & facade crates.
 FORBIDDEN_REGEX='std::(fs|net|env|process)|SystemTime|Instant'
-if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src crates/ravz-render/src crates/ravz-api/src
+if grep -rnE "$FORBIDDEN_REGEX" crates/ravz-doc/src crates/ravz-editor/src crates/ravz-render/src crates/ravz-extension/src crates/ravz-api/src
 then
     echo "ERROR: Forbidden OS/time/IO/network/env symbol imported in core domain or facade crates!" >&2
     exit 1
