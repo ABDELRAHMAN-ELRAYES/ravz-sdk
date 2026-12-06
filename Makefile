@@ -13,6 +13,10 @@ phase0-check:
 	node tools/tokens-gen/test-tokens-gen.mjs
 	node tools/arch-check/verify-phase0-rules.mjs
 	node tools/arch-check/test-enforcement.mjs
+	node tools/api-snapshot/verify-snapshots.mjs
+	node tools/api-snapshot/test-snapshot-guards.mjs
+	node tools/api-snapshot/test-deprecation-dry-run.mjs
+	node tools/api-snapshot/generate-api-docs.mjs --check
 
 zero-dep-audit:
 	./tools/arch-check/verify-zero-deps.sh

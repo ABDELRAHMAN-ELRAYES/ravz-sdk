@@ -140,6 +140,11 @@ const EXTENSION_SCHEMAS = [
   'contracts/schemas/v1/extension/ext-query.schema.json',
   'contracts/schemas/v1/extension/test-handler-pack.schema.json',
 ];
+const API_GOVERNANCE_SCHEMAS = [
+  'contracts/schemas/v1/api/tiers.schema.json',
+  'contracts/schemas/v1/api/deprecations.schema.json',
+  'contracts/schemas/v1/api/snapshot.schema.json',
+];
 
 const loadedSchemas = new Map();
 for (const rel of [
@@ -147,6 +152,7 @@ for (const rel of [
   ...RENDER_SCHEMAS,
   ...BOUNDARY_SCHEMAS,
   ...EXTENSION_SCHEMAS,
+  ...API_GOVERNANCE_SCHEMAS,
 ]) {
   const s = readJson(rel);
   assert.equal(s.$schema, 'https://json-schema.org/draft/2020-12/schema', `${rel}: pinned draft`);
@@ -678,6 +684,27 @@ for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/extension'))
   extVecCount++;
 }
 
+// Validate contracts/api/{tiers,deprecations}.json + all 5 snapshots against API governance schemas (pos+neg)
+const tiersSchema = loadedSchemas.get('contracts/schemas/v1/api/tiers.schema.json');
+validateAgainstSchema(readJson('contracts/api/tiers.json'), tiersSchema, tiersSchema, 'tiers.json');
+assert.throws(
+  () => validateAgainstSchema({ contractVersion: 1, sdkVersion: '0.1.0', freezeStatus: 'invalid', surfaces: {} }, tiersSchema, tiersSchema, 'tiers-neg'),
+  /not in enum/,
+);
+
+const depSchema = loadedSchemas.get('contracts/schemas/v1/api/deprecations.schema.json');
+validateAgainstSchema(readJson('contracts/api/deprecations.json'), depSchema, depSchema, 'deprecations.json');
+assert.throws(
+  () => validateAgainstSchema({ contractVersion: 1, policy: { minimumMinorReleasesBeforeMajorRemoval: 0, earliestRemovalBoundary: 'next-major-after-minimum-window' }, deprecations: [] }, depSchema, depSchema, 'dep-neg'),
+  /below minimum/,
+);
+
+const snapSchema = loadedSchemas.get('contracts/schemas/v1/api/snapshot.schema.json');
+for (const lang of ['rust', 'typescript', 'swift', 'kotlin', 'dart']) {
+  const snap = readJson(`contracts/api/snapshots/${lang}/public-api.snapshot.json`);
+  validateAgainstSchema(snap, snapSchema, snapSchema, `snapshot.${lang}`);
+}
+
 console.log(
-  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas, ${EXTENSION_SCHEMAS.length} extension schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, ${apiVecCount} api vectors, and ${extVecCount} ext vectors validated.`,
+  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas, ${EXTENSION_SCHEMAS.length} extension schemas, ${API_GOVERNANCE_SCHEMAS.length} API governance schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, ${apiVecCount} api vectors, and ${extVecCount} ext vectors validated.`,
 );

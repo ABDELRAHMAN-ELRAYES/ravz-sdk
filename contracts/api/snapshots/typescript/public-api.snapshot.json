@@ -1,0 +1,1062 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "typescript",
+  "package": "@ravz/core",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "b937df3ed51dfb38fbf2e39e116e3709591f457865d05c97027795bc43167b80",
+  "symbols": [
+    {
+      "symbol": "BatchEnvelope",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BatchEnvelope",
+      "members": [
+        "readonly batchId: string",
+        "readonly hostInfo?: {",
+        "readonly onError: BatchFailurePolicy",
+        "readonly protocol: string",
+        "readonly requests: readonly ProtocolRequest[]",
+        "readonly timestampMs?: string",
+        "}"
+      ]
+    },
+    {
+      "symbol": "BatchFailurePolicy",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type BatchFailurePolicy = 'continue' | 'stop'",
+      "members": []
+    },
+    {
+      "symbol": "BatchResultWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BatchResultWire",
+      "members": [
+        "readonly batchId: string",
+        "readonly envelopeError: BoundaryErrorWire | null",
+        "readonly events: readonly BoundaryEventWire[]",
+        "readonly protocol: string",
+        "readonly replayed: boolean",
+        "readonly results: readonly RequestResultWire[]",
+        "readonly sliceFlags: SliceFlags",
+        "readonly slices: StateSlicesWire"
+      ]
+    },
+    {
+      "symbol": "BoundaryErrorWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BoundaryErrorWire",
+      "members": [
+        "readonly code: string",
+        "readonly context: Record<string, string>",
+        "readonly errorClass: ErrorClass",
+        "readonly message?: string"
+      ]
+    },
+    {
+      "symbol": "BoundaryEventKind",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type BoundaryEventKind = 'snapshot' | 'patch' | 'slice_update' | 'resync_required'",
+      "members": []
+    },
+    {
+      "symbol": "BoundaryEventWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BoundaryEventWire",
+      "members": [
+        "readonly epoch: string",
+        "readonly kind: BoundaryEventKind",
+        "readonly payload: Record<string, unknown>",
+        "readonly revision: string",
+        "readonly seq: string"
+      ]
+    },
+    {
+      "symbol": "BoundaryLimits",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BoundaryLimits",
+      "members": [
+        "readonly maxCallbackResultBytes: number",
+        "readonly maxEditorsPerProcess: number",
+        "readonly maxIdentifierBytes: number",
+        "readonly maxPayloadDepth: number",
+        "readonly maxPendingEventBytes: number",
+        "readonly maxPendingEvents: number",
+        "readonly maxRequestBytes: number",
+        "readonly maxRequestsPerBatch: number"
+      ]
+    },
+    {
+      "symbol": "BuiltinCommandPayload",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type BuiltinCommandPayload = { readonly name: 'InsertText'; readonly text: string; } | { readonly name: 'DeleteBackward'; } | { readonly name: 'DeleteForward'; } | { readonly name: 'ToggleMark'; readonly mark: MarkKindWire; } | { readonly name: 'RemoveMark'; readonly mark: MarkKindWire; } | { readonly name: 'ApplyLink'; readonly href: string; readonly title?: string; } | { readonly name: 'RemoveLink'; } | { readonly name: 'InsertBlockBefore'; readonly targetBlockId?: string | null; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfter'; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfterTarget'; readonly targetBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertChildBlock'; readonly parentBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'DeleteSelectionOrBlock'; } | { readonly name: 'DeleteBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'DuplicateBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'SplitBlockAtSelection'; } | { readonly name: 'MergeWithPreviousBlock'; } | { readonly name: 'MoveBlock'; readonly blockId: string; readonly newParent?: string | null; readonly afterSibling?: string | null; } | { readonly name: 'MoveBlockUp'; readonly blockId: string; } | { readonly name: 'MoveBlockDown'; readonly blockId: string; } | { readonly name: 'ChangeBlockType'; readonly blockId: string; readonly newType: string; readonly newProperties?: Record<string, unknown>; readonly childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete'; } | { readonly name: 'IndentBlock'; readonly blockId: string; } | { readonly name: 'OutdentBlock'; readonly blockId: string; } | { readonly name: 'ToggleTodo'; readonly blockId: string; } | { readonly name: 'ToggleCollapse'; readonly blockId: string; } | { readonly name: 'InsertInlineNode'; readonly kind: string; readonly attrs?: Record<string, string>; } | { readonly name: 'UpdateBlockProperties'; readonly blockId: string; readonly patch: Record<string, unknown>; } | { readonly name: 'UpdateBlockContent'; readonly blockId: string; readonly plainText: string; } | { readonly name: 'UpdateDocumentMetadata'; readonly patch: Record<string, unknown>; } | { readonly name: 'Undo'; } | { readonly name: 'Redo'; } | { readonly name: 'Custom'; readonly customName: string; readonly args?: Record<string, unknown>; }",
+      "members": []
+    },
+    {
+      "symbol": "CONTRACT_BUILD_HASH",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const CONTRACT_BUILD_HASH: \"ravz-contracts-v1-p4-b100\"",
+      "members": []
+    },
+    {
+      "symbol": "CORE_EXPORT_MANIFEST",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const CORE_EXPORT_MANIFEST: ReadonlyArray<{ readonly symbol: string; readonly tier: CoreExportTier; }>",
+      "members": []
+    },
+    {
+      "symbol": "CommandDispatchOutcome",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type CommandDispatchOutcome = { readonly status: 'applied'; readonly data: Record<string, unknown>; readonly events: readonly BoundaryEventWire[]; } | { readonly status: 'not_applicable'; readonly reason: string; } | { readonly status: 'rejected'; readonly error: RavzError; }",
+      "members": []
+    },
+    {
+      "symbol": "CommandPayload",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type CommandPayload = BuiltinCommandPayload | CustomCommandPayloadMap[keyof CustomCommandPayloadMap]",
+      "members": []
+    },
+    {
+      "symbol": "CommitLogEntry",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CommitLogEntry",
+      "members": [
+        "readonly forwardOpsJson: string",
+        "readonly revision: string",
+        "readonly timestampMs: string",
+        "readonly txId: string"
+      ]
+    },
+    {
+      "symbol": "CoreExportTier",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type CoreExportTier = 'stable' | 'experimental' | 'internal'",
+      "members": []
+    },
+    {
+      "symbol": "CoreHello",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CoreHello",
+      "members": [
+        "readonly capabilities: readonly string[]",
+        "readonly contractBuildHash: string",
+        "readonly limits: BoundaryLimits",
+        "readonly sdkVersion: string",
+        "readonly selectedProtocol: string"
+      ]
+    },
+    {
+      "symbol": "CoreHostCallbacks",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CoreHostCallbacks",
+      "members": [
+        "readonly blockId: string",
+        "readonly direction: string",
+        "readonly epoch: string",
+        "readonly epoch: string",
+        "readonly offset: number",
+        "readonly onEntropy?: (dest: Uint8Array) => void",
+        "readonly onExtensionHandler?: (requestJson: string) => string",
+        "readonly onExtensionIdentity?: (extensionId: string) => string | null | undefined",
+        "readonly onGeometry?: (query: {",
+        "readonly onNotify?: (handleId: string, revision: string) => void",
+        "readonly targetBlockId: string",
+        "readonly targetUtf8Offset: number",
+        "} | null",
+        "}) => {"
+      ]
+    },
+    {
+      "symbol": "CoreLeakDiagnosticsHooks",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CoreLeakDiagnosticsHooks",
+      "members": [
+        "readonly onUnclosedFinalized?: (handleId: string) => void"
+      ]
+    },
+    {
+      "symbol": "CoreSnapshot",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CoreSnapshot",
+      "members": [
+        "canRedo: boolean",
+        "canUndo: boolean",
+        "readonly capabilities: Readonly<Record<string, unknown>>",
+        "readonly composition: Readonly<Record<string, unknown>> | null",
+        "readonly epoch: string",
+        "readonly history: Readonly<{",
+        "readonly metadata: Readonly<Record<string, unknown>>",
+        "readonly mode: EditorMode",
+        "readonly renderTree: RenderTreeMirror | null",
+        "readonly requiresResync: boolean",
+        "readonly revision: string",
+        "readonly selection: Readonly<Record<string, unknown>>",
+        "readonly seq: string",
+        "redoDepth: number",
+        "undoDepth: number",
+        "}>"
+      ]
+    },
+    {
+      "symbol": "CoreWasmLoadOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CoreWasmLoadOptions",
+      "members": [
+        "arrayBuffer(): Promise<ArrayBuffer>",
+        "get(name: string): string | null",
+        "readonly fetchImpl?: (input: string | URL) => Promise<{",
+        "readonly headers?: {",
+        "readonly ok: boolean",
+        "readonly status: number",
+        "readonly wasmBytes?: Uint8Array | ArrayBuffer",
+        "readonly wasmUrl?: string | URL",
+        "}",
+        "}>"
+      ]
+    },
+    {
+      "symbol": "CreateConfig",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CreateConfig",
+      "members": [
+        "readonly conflictPolicy?: ExtensionConflictPolicy",
+        "readonly documentBytesBase64?: string",
+        "readonly documentJson?: string",
+        "readonly editorMode?: EditorMode",
+        "readonly enableInputRules?: boolean",
+        "readonly extensionPlatform?: ExtensionKeymapPlatform",
+        "readonly extensions?: readonly (Record<string, unknown> | string)[]",
+        "readonly includeBuiltinDogfood?: boolean",
+        "readonly initialClockMs?: string",
+        "readonly limits?: Partial<BoundaryLimits>",
+        "readonly loadMode?: LoadMode",
+        "readonly offsetUnit?: WireUnit",
+        "readonly preserveUnknownBlocks?: boolean",
+        "readonly protocol?: string",
+        "readonly seed?: string",
+        "readonly themeMode?: ThemeMode"
+      ]
+    },
+    {
+      "symbol": "CreateCoreEditorOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CreateCoreEditorOptions extends Omit<CreateConfig, 'protocol' | 'extensions'>",
+      "members": [
+        "readonly carrier?: unknown",
+        "readonly devHooks?: CoreLeakDiagnosticsHooks",
+        "readonly extensionHandlers?: Readonly<Record<string, ExtensionHandlerPort>>",
+        "readonly extensions?: readonly (ExtensionDefinition | Record<string, unknown> | string)[]",
+        "readonly services?: CoreHostCallbacks",
+        "readonly wasm?: CoreWasmLoadOptions"
+      ]
+    },
+    {
+      "symbol": "CustomCommandPayloadMap",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CustomCommandPayloadMap",
+      "members": []
+    },
+    {
+      "symbol": "DeleteUnitWire",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type DeleteUnitWire = 'grapheme' | 'word' | 'line'",
+      "members": []
+    },
+    {
+      "symbol": "DocumentStoragePort",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DocumentStoragePort",
+      "members": [
+        "appendCommit?(entry: CommitLogEntry): Promise<void> | void",
+        "loadLatest(): Promise<StoredDocumentSnapshot | null> | StoredDocumentSnapshot | null",
+        "saveSnapshot(snapshot: StoredDocumentSnapshot): Promise<void> | void"
+      ]
+    },
+    {
+      "symbol": "EXTENSION_API_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const EXTENSION_API_VERSION: \"1.0.0\"",
+      "members": []
+    },
+    {
+      "symbol": "EditorMode",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type EditorMode = 'editable' | 'readOnly'",
+      "members": []
+    },
+    {
+      "symbol": "ErrorClass",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ErrorClass = 'syntax' | 'semantic' | 'unsupported' | 'limit' | 'security' | 'internal'",
+      "members": []
+    },
+    {
+      "symbol": "ErrorCode",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ErrorCode = RegisteredErrorCode | 'unknown'",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionCommandContext",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionCommandContext",
+      "members": [
+        "readonly args: Record<string, unknown>",
+        "readonly blockCount: number",
+        "readonly commandId: string",
+        "readonly extensionId: string",
+        "readonly focusedBlockId: string | null",
+        "readonly focusedBlockText: string | null",
+        "readonly focusedOffsetUtf8: number | null",
+        "readonly handlerName: string",
+        "readonly revision: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionCommandHandlerOutcome",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ExtensionCommandHandlerOutcome = { readonly status: 'propose'; readonly ops: readonly ExtensionProposedOp[]; readonly elapsedUs?: number; } | { readonly status: 'not_applicable'; readonly elapsedUs?: number; } | { readonly status: 'rejected'; readonly reasonCode?: string; readonly message: string; readonly elapsedUs?: number; }",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionCommitEvent",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionCommitEvent",
+      "members": [
+        "readonly extensionId: string",
+        "readonly handlerName: string",
+        "readonly originExtension: string | null",
+        "readonly revision: string",
+        "readonly selectionChanged: boolean",
+        "readonly touchedBlockCount: number"
+      ]
+    },
+    {
+      "symbol": "ExtensionConflictPolicy",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ExtensionConflictPolicy = 'strict' | 'lenient'",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionDecorationItem",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionDecorationItem",
+      "members": [
+        "readonly blockId: string",
+        "readonly end: number",
+        "readonly id?: string",
+        "readonly kind?: string",
+        "readonly priority?: number",
+        "readonly start: number"
+      ]
+    },
+    {
+      "symbol": "ExtensionDecorationsRequest",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionDecorationsRequest",
+      "members": [
+        "readonly blockCount: number",
+        "readonly extensionId: string",
+        "readonly firstBlockId: string | null",
+        "readonly firstBlockLenUtf8: number",
+        "readonly handlerName: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionDefinition",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionDefinition<TManifest extends ExtensionManifestSpec = ExtensionManifestSpec>",
+      "members": [
+        "readonly id: string",
+        "readonly manifest: Readonly<TManifest>",
+        "readonly manifestJson: string",
+        "readonly version: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionDependencySpec",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionDependencySpec",
+      "members": [
+        "readonly id: string",
+        "readonly optional?: boolean",
+        "readonly range: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionDiagnosticWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionDiagnosticWire",
+      "members": [
+        "readonly canonical: string",
+        "readonly code: string",
+        "readonly contribution: string | null",
+        "readonly extension: string",
+        "readonly relatedExtension: string | null",
+        "readonly severity: 'error' | 'warning'"
+      ]
+    },
+    {
+      "symbol": "ExtensionHandlerPort",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionHandlerPort",
+      "members": [
+        "readonly identity: string",
+        "readonly invokeCommand?: (handlerName: string, ctx: ExtensionCommandContext) => ExtensionCommandHandlerOutcome",
+        "readonly onEvent?: (handlerName: string, event: ExtensionCommitEvent) => void",
+        "readonly provideDecorations?: (handlerName: string, req: ExtensionDecorationsRequest) => readonly ExtensionDecorationItem[]"
+      ]
+    },
+    {
+      "symbol": "ExtensionKeymapPlatform",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ExtensionKeymapPlatform = 'apple' | 'standard'",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionManifestSpec",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionManifestSpec",
+      "members": [
+        "readonly capabilities?: readonly string[]",
+        "readonly contributes?: Record<string, unknown>",
+        "readonly dependencies?: readonly ExtensionDependencySpec[]",
+        "readonly handlers?: readonly string[]",
+        "readonly id: string",
+        "readonly metadata?: ExtensionMetadataSpec",
+        "readonly platforms?: readonly string[]",
+        "readonly priority?: number",
+        "readonly ravzApi?: string",
+        "readonly usesExperimental?: boolean",
+        "readonly version: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionMetadataSpec",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionMetadataSpec",
+      "members": [
+        "readonly description?: string",
+        "readonly displayName?: string",
+        "readonly homepage?: string"
+      ]
+    },
+    {
+      "symbol": "ExtensionProposedOp",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ExtensionProposedOp = { readonly op: 'insert_text_at_cursor'; readonly text: string; } | { readonly op: 'insert_block_after_cursor'; readonly blockType: string; readonly text?: string; readonly properties?: Record<string, unknown>; } | { readonly op: 'update_focused_block_properties'; readonly patch: Record<string, unknown>; } | { readonly op: 'change_focused_block_type'; readonly newType: string; readonly properties?: Record<string, unknown>; } | { readonly op: 'insert_inline_atom_at_cursor'; readonly kind: string; readonly attrs?: Record<string, string | number | boolean>; }",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionQueryResultWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionQueryResultWire",
+      "members": [
+        "readonly canonicalMarkOrder: readonly string[]",
+        "readonly diagnostics: readonly ExtensionDiagnosticWire[]",
+        "readonly resolvedOrder: readonly string[]",
+        "readonly schemaFingerprint: string",
+        "readonly statuses: readonly ExtensionStatusWire[]"
+      ]
+    },
+    {
+      "symbol": "ExtensionStateWire",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ExtensionStateWire = 'registered' | 'resolved' | 'activating' | 'active' | 'deactivating' | 'inactive' | 'faulted' | 'disposed'",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionStatusWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExtensionStatusWire",
+      "members": [
+        "readonly contentHash: string",
+        "readonly id: string",
+        "readonly priority: number",
+        "readonly quarantined: boolean",
+        "readonly state: ExtensionStateWire",
+        "readonly totalFaults: string",
+        "readonly usesExperimental: boolean",
+        "readonly version: string"
+      ]
+    },
+    {
+      "symbol": "HostHello",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface HostHello",
+      "members": [
+        "readonly contractBuildHash: string",
+        "readonly hostPlatform: HostPlatform",
+        "readonly requestedCapabilities?: readonly string[]",
+        "readonly supportedProtocols: readonly string[]"
+      ]
+    },
+    {
+      "symbol": "HostPlatform",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type HostPlatform = 'rust' | 'wasm' | 'ios' | 'android' | 'react-native' | 'flutter' | 'c-abi'",
+      "members": []
+    },
+    {
+      "symbol": "IntentPayload",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type IntentPayload = { readonly intentKind: 'insert_text'; readonly text: string; } | { readonly intentKind: 'delete_backward'; readonly unit?: DeleteUnitWire; } | { readonly intentKind: 'delete_forward'; readonly unit?: DeleteUnitWire; } | { readonly intentKind: 'insert_paragraph'; } | { readonly intentKind: 'insert_hard_break'; } | { readonly intentKind: 'replace_range'; readonly blockId: string; readonly start: WireOffset; readonly end: WireOffset; readonly text: string; } | { readonly intentKind: 'start_composition'; readonly blockId: string; readonly offset: WireOffset; } | { readonly intentKind: 'update_composition'; readonly text: string; readonly selectionUtf16: number; } | { readonly intentKind: 'commit_composition'; readonly finalText: string; } | { readonly intentKind: 'cancel_composition'; } | { readonly intentKind: 'paste_plain_text'; readonly text: string; } | { readonly intentKind: 'paste_slice'; readonly sliceJson: string; }",
+      "members": []
+    },
+    {
+      "symbol": "KeymapResolveResultWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface KeymapResolveResultWire",
+      "members": [
+        "readonly commandId: string | null"
+      ]
+    },
+    {
+      "symbol": "LoadMode",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type LoadMode = 'strict' | 'recover'",
+      "members": []
+    },
+    {
+      "symbol": "MarkKindWire",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type MarkKindWire = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'link' | 'textColor' | 'highlight'",
+      "members": []
+    },
+    {
+      "symbol": "PROTOCOL_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const PROTOCOL_VERSION: \"1.0\"",
+      "members": []
+    },
+    {
+      "symbol": "ProtocolRequest",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ProtocolRequest = { readonly kind: 'load_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'replace_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'export_document'; readonly payload?: { readonly includeFingerprint?: boolean; readonly cancelToken?: string; }; } | { readonly kind: 'command'; readonly payload: CommandPayload; } | { readonly kind: 'intent'; readonly payload: IntentPayload; } | { readonly kind: 'set_selection'; readonly payload: { readonly selection: WireSelection; readonly normalizeGrapheme?: boolean; }; } | { readonly kind: 'group'; readonly payload: { readonly requests: readonly ProtocolRequest[]; }; } | { readonly kind: 'query_capabilities'; readonly payload?: { readonly commands?: readonly string[]; }; } | { readonly kind: 'query_state'; readonly payload?: { readonly slices?: readonly string[]; }; } | { readonly kind: 'query_snapshot'; readonly payload?: Record<string, never>; } | { readonly kind: 'set_mode'; readonly payload: { readonly mode: EditorMode; }; } | { readonly kind: 'set_host_info'; readonly payload: { readonly timestampMs: string; }; } | { readonly kind: 'cancel'; readonly payload: { readonly tokenId: string; }; } | { readonly kind: 'move_caret_layout'; readonly payload: { readonly direction: string; }; } | { readonly kind: 'register_extension'; readonly payload: { readonly manifest: Record<string, unknown> | string; }; } | { readonly kind: 'activate_extension'; readonly payload?: { readonly extensionId?: string | null; }; } | { readonly kind: 'deactivate_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'dispose_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'reenable_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'ext_command'; readonly payload: { readonly commandId: string; readonly args?: Record<string, unknown>; }; } | { readonly kind: 'query_extensions'; readonly payload?: Record<string, never>; } | { readonly kind: 'query_ui_items'; readonly payload?: { readonly kind?: string; readonly platform?: ExtensionKeymapPlatform; }; } | { readonly kind: 'resolve_keymap'; readonly payload: { readonly chord: string; readonly previousChord?: string | null; }; } | { readonly kind: 'fault_inject'; readonly payload: { readonly target: 'panic_in_request' | 'panic_mid_render_update' | 'force_internal_error' | 'trigger_host_callback_check'; }; }",
+      "members": []
+    },
+    {
+      "symbol": "RavzCoreEditor",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare class RavzCoreEditor",
+      "members": [
+        "activateExtension(extensionId?: string): Record<string, unknown>",
+        "batchId?: string",
+        "callBatch(requests: readonly ProtocolRequest[], options?: {",
+        "constructor(carrier: unknown, handleId: string, initialEvent: BoundaryEventWire, services: CoreHostCallbacks | undefined, devHooks: CoreLeakDiagnosticsHooks | undefined)",
+        "deactivateExtension(extensionId: string): Record<string, unknown>",
+        "dispatch(command: CommandPayload): CommandDispatchOutcome",
+        "dispatchIntent(intent: IntentPayload): CommandDispatchOutcome",
+        "dispose(): void",
+        "disposeExtension(extensionId: string): Record<string, unknown>",
+        "drain(): readonly BoundaryEventWire[]",
+        "executeExtensionCommand(commandId: string, args?: Record<string, unknown>): CommandDispatchOutcome",
+        "exportDocument(includeFingerprint?: boolean): {",
+        "get isDisposed(): boolean",
+        "loadDocument(documentJson: string, mode?: LoadMode): Record<string, unknown>",
+        "moveCaretLayout(direction: 'up' | 'down' | 'left' | 'right' | 'lineStart' | 'lineEnd'): CommandDispatchOutcome",
+        "onError?: BatchFailurePolicy",
+        "queryExtensions(): ExtensionQueryResultWire",
+        "queryUiItems(options?: {",
+        "readonly documentJson: string",
+        "readonly fingerprint?: string",
+        "readonly handleId: string",
+        "readonly kind?: string",
+        "readonly platform?: ExtensionKeymapPlatform",
+        "readonly revision: string",
+        "readonly store: RavzExternalStore",
+        "reenableExtension(extensionId: string): Record<string, unknown>",
+        "registerExtension(ext: ExtensionDefinition | Record<string, unknown> | string): Record<string, unknown>",
+        "replaceDocument(documentJson: string, mode?: LoadMode): Record<string, unknown>",
+        "resolveKeymap(chord: string, previousChord?: string | null): KeymapResolveResultWire",
+        "resyncSnapshot(): Record<string, unknown>",
+        "timestampMs?: string",
+        "transaction(requests: readonly ProtocolRequest[]): CommandDispatchOutcome",
+        "}",
+        "}): BatchResultWire",
+        "}): UiItemsQueryResultWire"
+      ]
+    },
+    {
+      "symbol": "RavzError",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare class RavzError extends Error",
+      "members": [
+        "cause?: unknown",
+        "constructor(rawCode: string, errorClass: ErrorClass, message?: string, context?: Record<string, string>, options?: {",
+        "readonly code: ErrorCode",
+        "readonly context: Readonly<Record<string, string>>",
+        "readonly errorClass: ErrorClass",
+        "readonly rawCode: string",
+        "static fromWire(wire: BoundaryErrorWire, cause?: unknown): RavzError",
+        "})"
+      ]
+    },
+    {
+      "symbol": "RavzExternalStore",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RavzExternalStore",
+      "members": [
+        "getSnapshot(): CoreSnapshot",
+        "subscribe(listener: StoreListener): () => void",
+        "subscribeSelector<T>(slice: SliceKey, selector: (snapshot: CoreSnapshot) => T, listener: (selected: T) => void, isEqual?: (a: T, b: T) => boolean): () => void"
+      ]
+    },
+    {
+      "symbol": "RegisteredErrorCode",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type RegisteredErrorCode = /* 172 registered error code literals */",
+      "members": []
+    },
+    {
+      "symbol": "RenderBlockMirror",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RenderBlockMirror",
+      "members": [
+        "readonly [k: string]: unknown",
+        "readonly [key: string]: unknown",
+        "readonly attrs: Record<string, unknown>",
+        "readonly children: readonly RenderBlockMirror[]",
+        "readonly content: {",
+        "readonly editable: boolean",
+        "readonly id: number | string",
+        "readonly kind: string",
+        "readonly mode?: string",
+        "readonly role: string",
+        "readonly runs?: readonly RenderRunMirror[]",
+        "}"
+      ]
+    },
+    {
+      "symbol": "RenderTreeMirror",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RenderTreeMirror",
+      "members": [
+        "readonly context: Record<string, unknown>",
+        "readonly epoch: number | string",
+        "readonly root: readonly RenderBlockMirror[]"
+      ]
+    },
+    {
+      "symbol": "RequestResultWire",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type RequestResultWire = { readonly status: 'ok'; readonly data: Record<string, unknown>; } | { readonly status: 'not_applicable'; readonly data: { readonly reason: string; }; } | { readonly status: 'rejected'; readonly error: BoundaryErrorWire; } | { readonly status: 'error'; readonly error: BoundaryErrorWire; } | { readonly status: 'skipped'; }",
+      "members": []
+    },
+    {
+      "symbol": "ResolvedUiItemWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ResolvedUiItemWire",
+      "members": [
+        "readonly accessibleName: string",
+        "readonly active: boolean",
+        "readonly commandId: string | null",
+        "readonly enabled: boolean",
+        "readonly extensionId: string",
+        "readonly group: string",
+        "readonly i18nKey: string | null",
+        "readonly icon: string | null",
+        "readonly id: string",
+        "readonly kind: string",
+        "readonly label: string",
+        "readonly order: number",
+        "readonly shortcutHint: string | null",
+        "readonly tooltip: string | null"
+      ]
+    },
+    {
+      "symbol": "SDK_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const SDK_VERSION: \"0.1.0\"",
+      "members": []
+    },
+    {
+      "symbol": "SliceFlags",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SliceFlags",
+      "members": [
+        "readonly capabilities: boolean",
+        "readonly composition: boolean",
+        "readonly history: boolean",
+        "readonly metadata: boolean",
+        "readonly mode: boolean",
+        "readonly selection: boolean"
+      ]
+    },
+    {
+      "symbol": "SliceKey",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type SliceKey = keyof SliceFlags | 'document'",
+      "members": []
+    },
+    {
+      "symbol": "StateSlicesWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface StateSlicesWire",
+      "members": [
+        "readonly canRedo: boolean",
+        "readonly canUndo: boolean",
+        "readonly capabilities?: Record<string, unknown>",
+        "readonly composition?: Record<string, unknown> | null",
+        "readonly history?: {",
+        "readonly metadata?: Record<string, unknown>",
+        "readonly mode?: EditorMode",
+        "readonly redoDepth: number",
+        "readonly selection?: Record<string, unknown>",
+        "readonly undoDepth: number",
+        "}"
+      ]
+    },
+    {
+      "symbol": "StoreListener",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type StoreListener = () => void",
+      "members": []
+    },
+    {
+      "symbol": "StoredDocumentSnapshot",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface StoredDocumentSnapshot",
+      "members": [
+        "readonly documentBytes: Uint8Array",
+        "readonly fingerprintHex?: string",
+        "readonly revision: string",
+        "readonly storageVersion: string"
+      ]
+    },
+    {
+      "symbol": "ThemeMode",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ThemeMode = 'light' | 'dark' | 'high-contrast'",
+      "members": []
+    },
+    {
+      "symbol": "UiItemsQueryResultWire",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface UiItemsQueryResultWire",
+      "members": [
+        "readonly items: readonly ResolvedUiItemWire[]"
+      ]
+    },
+    {
+      "symbol": "WireOffset",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface WireOffset",
+      "members": [
+        "readonly unit: WireUnit",
+        "readonly value: number"
+      ]
+    },
+    {
+      "symbol": "WirePosition",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface WirePosition",
+      "members": [
+        "readonly blockId: string",
+        "readonly offset: WireOffset"
+      ]
+    },
+    {
+      "symbol": "WireSelection",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type WireSelection = { readonly kind: 'none'; } | { readonly kind: 'collapsed'; readonly position: WirePosition; } | { readonly kind: 'range'; readonly anchor: WirePosition; readonly focus: WirePosition; } | { readonly kind: 'blocks'; readonly blockIds: readonly string[]; }",
+      "members": []
+    },
+    {
+      "symbol": "WireUnit",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type WireUnit = 'utf8' | 'utf16' | 'scalar' | 'canonical'",
+      "members": []
+    },
+    {
+      "symbol": "assertNoLoneSurrogates",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function assertNoLoneSurrogates(input: string, fieldName?: string): void",
+      "members": []
+    },
+    {
+      "symbol": "commands",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const commands: { readonly insertText: (text: string) => CommandPayload; readonly deleteBackward: () => CommandPayload; readonly deleteForward: () => CommandPayload; readonly toggleMark: (mark: MarkKindWire) => CommandPayload; readonly removeMark: (mark: MarkKindWire) => CommandPayload; readonly applyLink: (href: string, title?: string) => CommandPayload; readonly removeLink: () => CommandPayload; readonly insertBlockAfter: (blockType: string, properties?: Record<string, unknown>) => CommandPayload; readonly splitBlock: () => CommandPayload; readonly mergeWithPrevious: () => CommandPayload; readonly indentBlock: (blockId: string) => CommandPayload; readonly outdentBlock: (blockId: string) => CommandPayload; readonly toggleTodo: (blockId: string) => CommandPayload; readonly toggleCollapse: (blockId: string) => CommandPayload; readonly undo: () => CommandPayload; readonly redo: () => CommandPayload; readonly custom: (customName: string, args?: Record<string, unknown>) => CommandPayload; }",
+      "members": []
+    },
+    {
+      "symbol": "createEditor",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function createEditor(options?: CreateCoreEditorOptions): Promise<RavzCoreEditor>",
+      "members": []
+    },
+    {
+      "symbol": "createExtensionHandlerCallbacks",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function createExtensionHandlerCallbacks(ports: Readonly<Record<string, ExtensionHandlerPort>>, extraCallbacks?: Omit<CoreHostCallbacks, 'onExtensionIdentity' | 'onExtensionHandler'>): CoreHostCallbacks",
+      "members": []
+    },
+    {
+      "symbol": "defineExtension",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function defineExtension<TManifest extends ExtensionManifestSpec>(spec: TManifest): ExtensionDefinition<TManifest>",
+      "members": []
+    },
+    {
+      "symbol": "intents",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const intents: { readonly insertText: (text: string) => IntentPayload; readonly deleteBackward: (unit?: DeleteUnitWire) => IntentPayload; readonly deleteForward: (unit?: DeleteUnitWire) => IntentPayload; readonly insertParagraph: () => IntentPayload; readonly insertHardBreak: () => IntentPayload; readonly replaceRange: (blockId: string, start: WireOffset, end: WireOffset, text: string) => IntentPayload; readonly startComposition: (blockId: string, offset: WireOffset) => IntentPayload; readonly updateComposition: (text: string, selectionUtf16: number) => IntentPayload; readonly commitComposition: (finalText: string) => IntentPayload; readonly cancelComposition: () => IntentPayload; readonly pastePlainText: (text: string) => IntentPayload; }",
+      "members": []
+    },
+    {
+      "symbol": "isRavzError",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function isRavzError(err: unknown, code?: ErrorCode): err is RavzError",
+      "members": []
+    },
+    {
+      "symbol": "negotiate",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function negotiate(hello?: Partial<HostHello>, wasmOptions?: CoreWasmLoadOptions): Promise<CoreHello>",
+      "members": []
+    }
+  ]
+}

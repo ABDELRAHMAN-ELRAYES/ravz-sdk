@@ -49,6 +49,18 @@
       "path": "contracts/vectors/extension",
       "schema": "contracts/schemas/v1/vector.schema.json",
       "version": 1
+    },
+    {
+      "name": "api-tiers",
+      "path": "contracts/api/tiers.json",
+      "schema": "contracts/schemas/v1/api/tiers.schema.json",
+      "version": 1
+    },
+    {
+      "name": "api-deprecations",
+      "path": "contracts/api/deprecations.json",
+      "schema": "contracts/schemas/v1/api/deprecations.schema.json",
+      "version": 1
     }
   ],
   "generators": [
@@ -70,6 +82,11 @@
     {
       "name": "boundary-codegen",
       "entry": "tools/codegen/generate.mjs",
+      "version": "1.0.0"
+    },
+    {
+      "name": "api-snapshot-gen",
+      "entry": "tools/api-snapshot/generate-snapshots.mjs",
       "version": "1.0.0"
     }
   ]

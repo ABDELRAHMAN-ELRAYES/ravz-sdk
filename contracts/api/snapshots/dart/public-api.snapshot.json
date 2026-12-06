@@ -1,0 +1,127 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "dart",
+  "package": "ravz_protocol_types",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "af855d80d04c7ac2edb09deabed00b1142736ecbb6ab68bf86eb4c740603c940",
+  "symbols": [
+    {
+      "symbol": "kRegisteredRavzErrorCodes",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "const Set<String> kRegisteredRavzErrorCodes",
+      "members": []
+    },
+    {
+      "symbol": "RavzBoundaryException",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzBoundaryException implements Exception",
+      "members": [
+        "String get code",
+        "final Map<String, String> context",
+        "final RavzErrorClass errorClass",
+        "final String message",
+        "final String rawCode",
+        "final bool isKnownCode"
+      ]
+    },
+    {
+      "symbol": "RavzErrorClass",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum RavzErrorClass",
+      "members": [
+        "internalError",
+        "limit",
+        "security",
+        "semantic",
+        "syntax",
+        "unsupported"
+      ]
+    },
+    {
+      "symbol": "RavzExtensionConflictPolicy",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum RavzExtensionConflictPolicy",
+      "members": []
+    },
+    {
+      "symbol": "RavzExtensionState",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum RavzExtensionState",
+      "members": [
+        "activating",
+        "active",
+        "deactivating",
+        "disposed",
+        "faulted",
+        "inactive",
+        "registered",
+        "resolved"
+      ]
+    },
+    {
+      "symbol": "RavzHostHello",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzHostHello",
+      "members": [
+        "final List<String> requestedCapabilities",
+        "final List<String> supportedProtocols",
+        "final String contractBuildHash",
+        "final String hostPlatform"
+      ]
+    },
+    {
+      "symbol": "RavzProtocolConstants",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzProtocolConstants",
+      "members": [
+        "static const String contractBuildHash",
+        "static const String extensionApiVersion",
+        "static const String protocolVersion",
+        "static const String sdkVersion"
+      ]
+    },
+    {
+      "symbol": "RavzWireOffset",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzWireOffset",
+      "members": [
+        "final RavzWireUnit unit",
+        "final int value"
+      ]
+    },
+    {
+      "symbol": "RavzWireUnit",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum RavzWireUnit",
+      "members": []
+    }
+  ]
+}

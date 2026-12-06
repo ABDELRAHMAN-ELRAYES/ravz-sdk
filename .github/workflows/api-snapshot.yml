@@ -1,0 +1,53 @@
+name: Public API Snapshot & Tier Governance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+concurrency:
+  group: api-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-snapshot-guard:
+    name: Verify Public API Snapshots, Tiers & Deprecations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Rust stable toolchain (for deprecation dry-run rustc proof)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pinned TypeScript CLI (4.9.5)
+        run: |
+          if ! command -v tsc >/dev/null 2>&1; then
+            npm install -g typescript@4.9.5
+          fi
+
+      - name: Verify contracts & API governance schemas
+        run: node tools/contracts-check/verify-contracts.mjs
+
+      - name: Verify zero API snapshot drift, tier agreement, & review log
+        run: node tools/api-snapshot/verify-snapshots.mjs
+
+      - name: Run negative snapshot guard fixture suite
+        run: node tools/api-snapshot/test-snapshot-guards.mjs
+
+      - name: Execute cross-language deprecation dry-run proof
+        run: node tools/api-snapshot/test-deprecation-dry-run.mjs
+
+      - name: Verify generated API reference docs match snapshots
+        run: node tools/api-snapshot/generate-api-docs.mjs --check

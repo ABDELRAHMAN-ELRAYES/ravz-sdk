@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/api/tiers.schema.json",
+  "title": "Ravz Public API Tier Registry",
+  "description": "Single source of truth assigning every exported public symbol across shipped languages (rust, typescript, swift, kotlin, dart) to stable, experimental, or internal (Phase 5 §12.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "sdkVersion",
+    "freezeStatus",
+    "surfaces"
+  ],
+  "properties": {
+    "contractVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "sdkVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "freezeStatus": {
+      "type": "string",
+      "enum": [
+        "freeze-candidate",
+        "public-beta-semver-locked"
+      ]
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rust",
+        "typescript",
+        "swift",
+        "kotlin",
+        "dart"
+      ],
+      "properties": {
+        "rust": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
+        "typescript": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
+        "swift": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
+        "kotlin": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
+        "dart": {
+          "$ref": "#/$defs/surfaceEntry"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "surfaceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "entrypoint",
+        "symbols"
+      ],
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "symbol",
+              "kind",
+              "tier"
+            ],
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "const",
+                  "function",
+                  "struct",
+                  "enum",
+                  "trait",
+                  "class",
+                  "interface",
+                  "type",
+                  "object",
+                  "module"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "stable",
+                  "experimental",
+                  "internal"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

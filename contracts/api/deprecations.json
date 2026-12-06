@@ -1,0 +1,8 @@
+{
+  "contractVersion": 1,
+  "policy": {
+    "minimumMinorReleasesBeforeMajorRemoval": 2,
+    "earliestRemovalBoundary": "next-major-after-minimum-window"
+  },
+  "deprecations": []
+}

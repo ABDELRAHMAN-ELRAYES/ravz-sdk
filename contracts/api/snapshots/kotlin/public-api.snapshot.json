@@ -1,0 +1,132 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "kotlin",
+  "package": "dev.ravz.core",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "efab457671dab5c4e7d00442d7f29fe9e03889f64441e99421c5f8a29c4a9211",
+  "symbols": [
+    {
+      "symbol": "RavzEditor",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzEditor private constructor(val handleId: Long) : AutoCloseable, Closeable",
+      "members": [
+        "fun call(batchJson: String): String",
+        "fun create(configJson: String",
+        "fun drain(): String",
+        "fun executeExtensionCommand(commandId: String, argsJson: String",
+        "fun queryExtensions(): String",
+        "fun queryUiItems(kind: String?",
+        "override fun close()",
+        "override fun run()",
+        "val createdJson",
+        "val handleStr",
+        "val out",
+        "val out",
+        "val out",
+        "val payload",
+        "val st",
+        "val st",
+        "val st",
+        "val st"
+      ]
+    },
+    {
+      "symbol": "RavzErrorClass",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum class RavzErrorClass(val wireName: String)",
+      "members": [
+        "fun fromWire(raw: String): RavzErrorClass"
+      ]
+    },
+    {
+      "symbol": "RavzException",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "class RavzException( val rawCode: String, val errorClass: RavzErrorClass, override val message: String = \"[$rawCode] Ravz boundary error\", val context: Map<String, String> = emptyMap(),",
+      "members": []
+    },
+    {
+      "symbol": "RavzExtensionConflictPolicy",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum class RavzExtensionConflictPolicy(val wireName: String)",
+      "members": []
+    },
+    {
+      "symbol": "RavzExtensionState",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum class RavzExtensionState(val wireName: String)",
+      "members": []
+    },
+    {
+      "symbol": "RavzProtocolConstants",
+      "kind": "object",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "object RavzProtocolConstants",
+      "members": [
+        "const val CONTRACT_BUILD_HASH: String",
+        "const val EXTENSION_API_VERSION: String",
+        "const val PROTOCOL_VERSION: String",
+        "const val SDK_VERSION: String"
+      ]
+    },
+    {
+      "symbol": "RavzRegisteredErrorCode",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum class RavzRegisteredErrorCode(val wireCode: String)",
+      "members": [
+        "fun fromWire(raw: String): RavzRegisteredErrorCode?"
+      ]
+    },
+    {
+      "symbol": "RavzRuntime",
+      "kind": "object",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "object RavzRuntime",
+      "members": [
+        "fun negotiate(",
+        "val out",
+        "val st"
+      ]
+    },
+    {
+      "symbol": "RavzWireOffset",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "data class RavzWireOffset( val unit: RavzWireUnit, val value: UInt )",
+      "members": []
+    },
+    {
+      "symbol": "RavzWireUnit",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "enum class RavzWireUnit(val wireName: String)",
+      "members": []
+    }
+  ]
+}
