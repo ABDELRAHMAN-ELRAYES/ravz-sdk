@@ -13,6 +13,7 @@ import {
   checkNoGraphicsOrShapingDeps,
   checkNoSpikeImports,
   checkPublicEntryImportsOnly,
+  checkReferenceExtensionUsesPublicApiOnly,
 } from './verify-phase0-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,7 +29,8 @@ try {
         'ravz-doc': [],
         'ravz-editor': ['ravz-doc'],
         'ravz-render': ['ravz-doc', 'ravz-editor'],
-        'ravz-api': ['ravz-doc', 'ravz-editor', 'ravz-render'],
+        'ravz-extension': ['ravz-doc', 'ravz-editor', 'ravz-render'],
+        'ravz-api': ['ravz-doc', 'ravz-editor', 'ravz-render', 'ravz-extension'],
         'ravz-wasm': ['ravz-api'],
         'ravz-uniffi': ['ravz-api'],
       },
@@ -40,6 +42,10 @@ try {
   assert.ok(badEdge.length === 1 && badEdge[0].includes('ravz-doc -> ravz-editor'));
   const badRenderEdge = checkAllowedEdges({ 'ravz-editor': ['ravz-render'] }, allowed);
   assert.ok(badRenderEdge.length === 1 && badRenderEdge[0].includes('ravz-editor -> ravz-render'));
+  const badExtUpward = checkAllowedEdges({ 'ravz-extension': ['ravz-api'] }, allowed);
+  assert.ok(badExtUpward.length === 1 && badExtUpward[0].includes('ravz-extension -> ravz-api'));
+  const badBindingExtBypass = checkAllowedEdges({ 'ravz-wasm': ['ravz-api', 'ravz-extension'] }, allowed);
+  assert.ok(badBindingExtBypass.length === 1 && badBindingExtBypass[0].includes('ravz-wasm -> ravz-extension'));
   const badBindingBypass = checkAllowedEdges({ 'ravz-wasm': ['ravz-api', 'ravz-doc'] }, allowed);
   assert.ok(badBindingBypass.length === 1 && badBindingBypass[0].includes('ravz-wasm -> ravz-doc'));
 
@@ -94,6 +100,21 @@ try {
   fs.writeFileSync(path.join(badImp, 'app.ts'), "import { RavzStore } from '@ravz/core/src/store';\n");
   assert.equal(checkPublicEntryImportsOnly(goodImp).length, 0);
   assert.equal(checkPublicEntryImportsOnly(badImp).length, 1);
+
+  // Rule 4b (Phase 5 §3.2 Rule 2): Reference extensions depend ONLY on public ravz-api / @ravz/core (good vs violating)
+  const goodRefExt = path.join(tmp, 'refext-good');
+  const badRefExtRust = path.join(tmp, 'refext-bad-rs');
+  const badRefExtTs = path.join(tmp, 'refext-bad-ts');
+  fs.mkdirSync(goodRefExt, { recursive: true });
+  fs.mkdirSync(badRefExtRust, { recursive: true });
+  fs.mkdirSync(badRefExtTs, { recursive: true });
+  fs.writeFileSync(path.join(goodRefExt, 'ext.ts'), "import { defineExtension } from '@ravz/core';\n");
+  fs.writeFileSync(path.join(goodRefExt, 'lib.rs'), 'use ravz_api::RavzRuntime;\n');
+  fs.writeFileSync(path.join(badRefExtRust, 'lib.rs'), 'use ravz_editor::EditorEngine;\n');
+  fs.writeFileSync(path.join(badRefExtTs, 'ext.ts'), "import { x } from '@ravz/core/src/internal/foo';\n");
+  assert.equal(checkReferenceExtensionUsesPublicApiOnly(goodRefExt).length, 0);
+  assert.equal(checkReferenceExtensionUsesPublicApiOnly(badRefExtRust).length, 1);
+  assert.equal(checkReferenceExtensionUsesPublicApiOnly(badRefExtTs).length, 1);
 
   // Rule 5: Generated token AND protocol codegen drift checks fail when generated files are tampered
   for (const [targetFile, generatorScript] of [

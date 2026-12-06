@@ -52,6 +52,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ravz-extension"
+version = "0.1.0"
+dependencies = [
+ "ravz-doc",
+ "ravz-editor",
+ "ravz-extension",
+ "ravz-render",
+]
+
+[[package]]
 name = "ravz-ffi"
 version = "0.1.0"
 dependencies = [

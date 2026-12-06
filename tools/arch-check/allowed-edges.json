@@ -1,19 +1,20 @@
 {
   "contractVersion": 1,
-  "description": "Allowed inward dependency edges across workspace crates (Phase 0..4 enforcement).",
+  "description": "Allowed inward dependency edges across workspace crates (Phase 0..5 enforcement).",
   "allowedEdges": {
     "ravz-doc": [],
     "ravz-editor": ["ravz-doc"],
     "ravz-render": ["ravz-doc", "ravz-editor"],
-    "ravz-api": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-extension": ["ravz-doc", "ravz-editor", "ravz-render"],
+    "ravz-api": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension"],
     "ravz-wasm": ["ravz-api"],
     "ravz-uniffi": ["ravz-api"],
     "ravz-ffi": ["ravz-api"],
-    "ravz-conformance": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api"],
-    "ravz-architecture-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api"],
-    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance"],
-    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"],
-    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"]
+    "ravz-conformance": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension", "ravz-api"],
+    "ravz-architecture-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension", "ravz-api"],
+    "ravz-core-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension", "ravz-api", "ravz-conformance"],
+    "ravz-ffi-bench": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"],
+    "ravz-stress-tests": ["ravz-doc", "ravz-editor", "ravz-render", "ravz-extension", "ravz-api", "ravz-conformance", "ravz-ffi", "ravz-uniffi"]
   },
   "unsafeAllowedCrates": [
     {

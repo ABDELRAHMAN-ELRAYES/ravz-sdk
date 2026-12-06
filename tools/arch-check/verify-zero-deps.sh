@@ -89,19 +89,32 @@ if [[ "$REN_DEPS" != "$EXPECTED_REN_DEPS" ]]; then
     exit 1
 fi
 
-# 5c. Verify crates/ravz-api runtime dependencies contain ONLY ravz-doc, ravz-editor, and ravz-render.
+# 5c. Verify crates/ravz-extension runtime dependencies contain ONLY ravz-doc, ravz-editor, and ravz-render.
+EXT_DEPS="$(awk '
+    /^\[dependencies\]/ { in_deps=1; next }
+    /^\[/ { in_deps=0; next }
+    in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
+' crates/ravz-extension/Cargo.toml | sort)"
+EXPECTED_EXT_DEPS=$'ravz-doc\nravz-editor\nravz-render'
+if [[ "$EXT_DEPS" != "$EXPECTED_EXT_DEPS" ]]; then
+    echo "ERROR: crates/ravz-extension [dependencies] must contain exclusively ravz-doc, ravz-editor, and ravz-render, found: '$EXT_DEPS'" >&2
+    exit 1
+fi
+
+# 5d. Verify crates/ravz-api runtime dependencies contain ONLY ravz-doc, ravz-editor, ravz-render, and (optionally) ravz-extension.
 API_DEPS="$(awk '
     /^\[dependencies\]/ { in_deps=1; next }
     /^\[/ { in_deps=0; next }
     in_deps && NF > 0 && $1 !~ /^#/ { print $1 }
 ' crates/ravz-api/Cargo.toml | sort)"
-EXPECTED_API_DEPS=$'ravz-doc\nravz-editor\nravz-render'
-if [[ "$API_DEPS" != "$EXPECTED_API_DEPS" ]]; then
-    echo "ERROR: crates/ravz-api [dependencies] must contain exclusively ravz-doc, ravz-editor, and ravz-render, found: '$API_DEPS'" >&2
+EXPECTED_API_DEPS_4=$'ravz-doc\nravz-editor\nravz-render'
+EXPECTED_API_DEPS_5=$'ravz-doc\nravz-editor\nravz-extension\nravz-render'
+if [[ "$API_DEPS" != "$EXPECTED_API_DEPS_4" && "$API_DEPS" != "$EXPECTED_API_DEPS_5" ]]; then
+    echo "ERROR: crates/ravz-api [dependencies] must contain exclusively ravz-doc, ravz-editor, ravz-render, and ravz-extension, found: '$API_DEPS'" >&2
     exit 1
 fi
 
-# 5d. Verify every crate in bindings/* depends ONLY on ravz-api (§3.2 Rule 1).
+# 5e. Verify every crate in bindings/* depends ONLY on ravz-api (§3.2 Rule 1).
 for bind_toml in bindings/*/Cargo.toml; do
     BIND_DEPS="$(awk '
         /^\[dependencies\]/ { in_deps=1; next }

@@ -114,6 +114,21 @@ export function checkPublicEntryImportsOnly(dir) {
   return violations;
 }
 
+export function checkReferenceExtensionUsesPublicApiOnly(dir) {
+  const violations = [];
+  if (!fs.existsSync(dir)) return violations;
+  for (const file of walkFiles(dir, ['.rs', '.ts', '.tsx', '.js', '.mjs', '.toml'])) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (/(?:\buse\s+ravz_(?:doc|editor|render|extension)\b|^\s*ravz-(?:doc|editor|render|extension)\s*=)/m.test(text)) {
+      violations.push(`Reference extension bypasses public ravz-api / @ravz/core surface (§3.2 Rule 2): ${file}`);
+    }
+    if (/from\s+['"](?:@ravz(?:-sdk)?\/[^/'"]+\/(?:src|internal)|(?:\.\.\/)+(?:crates|packages\/[^/]+\/src\/internal))/.test(text)) {
+      violations.push(`Reference extension imports internal SDK path (§3.2 Rule 2): ${file}`);
+    }
+  }
+  return violations;
+}
+
 const FORBIDDEN_GRAPHICS_SHAPING_CRATES = new Set([
   'harfbuzz',
   'rustybuzz',
@@ -167,6 +182,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     path.join(ROOT, 'native'),
   ]);
   const entryViolations = checkPublicEntryImportsOnly(path.join(ROOT, 'packages'));
+  const refExtViolations = checkReferenceExtensionUsesPublicApiOnly(path.join(ROOT, 'apps/example-extension'));
   const cssViolations = [
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/wasm')),
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/core')),
@@ -181,6 +197,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     'crates/ravz-doc/Cargo.toml',
     'crates/ravz-editor/Cargo.toml',
     'crates/ravz-render/Cargo.toml',
+    'crates/ravz-extension/Cargo.toml',
     'crates/ravz-api/Cargo.toml',
     'crates/ravz-conformance/Cargo.toml',
     'bindings/wasm/Cargo.toml',
@@ -218,6 +235,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = [
     ...spikeViolations,
     ...entryViolations,
+    ...refExtViolations,
     ...cssViolations,
     ...nativeUiViolations,
     ...bindingRuleViolations,
