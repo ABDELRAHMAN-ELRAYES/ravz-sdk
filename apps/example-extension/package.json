@@ -1,0 +1,7 @@
+{
+  "name": "@ravz/example-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 5 reference extensions (acme.alert, acme.timestamp, acme.badge, test.fault_pack) consuming only the public @ravz/core API (§16)."
+}
