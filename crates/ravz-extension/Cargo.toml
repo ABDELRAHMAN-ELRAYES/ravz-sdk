@@ -1,0 +1,23 @@
+[package]
+name = "ravz-extension"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Ravz SDK Phase 5 extension host: manifest, compatibility, lifecycle, resolution, contribution registries, conflict policy, and fault isolation."
+
+[lints]
+workspace = true
+
+[features]
+default = []
+testing = ["ravz-render/testing"]
+
+[dependencies]
+ravz-doc = { path = "../ravz-doc" }
+ravz-editor = { path = "../ravz-editor" }
+ravz-render = { path = "../ravz-render" }
+
+[dev-dependencies]
+ravz-extension = { path = ".", features = ["testing"] }

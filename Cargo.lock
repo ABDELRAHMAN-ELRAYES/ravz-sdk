@@ -9,6 +9,7 @@ dependencies = [
  "ravz-api",
  "ravz-doc",
  "ravz-editor",
+ "ravz-extension",
  "ravz-render",
 ]
 
@@ -27,6 +28,7 @@ dependencies = [
  "ravz-api",
  "ravz-doc",
  "ravz-editor",
+ "ravz-extension",
  "ravz-render",
 ]
 
@@ -49,6 +51,16 @@ name = "ravz-editor"
 version = "0.1.0"
 dependencies = [
  "ravz-doc",
+]
+
+[[package]]
+name = "ravz-extension"
+version = "0.1.0"
+dependencies = [
+ "ravz-doc",
+ "ravz-editor",
+ "ravz-extension",
+ "ravz-render",
 ]
 
 [[package]]

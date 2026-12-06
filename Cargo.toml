@@ -5,6 +5,7 @@ members = [
     "crates/ravz-doc",
     "crates/ravz-editor",
     "crates/ravz-render",
+    "crates/ravz-extension",
     "crates/ravz-api",
     "crates/ravz-conformance",
     "bindings/wasm",
