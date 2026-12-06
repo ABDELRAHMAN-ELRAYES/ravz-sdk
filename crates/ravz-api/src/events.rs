@@ -31,16 +31,6 @@ impl EventStreamManager {
     }
 
     #[must_use]
-    pub const fn current_epoch(&self) -> u64 {
-        self.current_epoch
-    }
-
-    #[must_use]
-    pub const fn next_seq(&self) -> u64 {
-        self.next_seq
-    }
-
-    #[must_use]
     pub const fn requires_resync(&self) -> bool {
         self.overflowed_requires_resync
     }

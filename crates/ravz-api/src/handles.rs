@@ -78,11 +78,6 @@ impl<T> EditorSlot<T> {
     }
 
     #[must_use]
-    pub fn is_in_callback(&self) -> bool {
-        self.in_callback.load(Ordering::Acquire)
-    }
-
-    #[must_use]
     pub fn is_disposed(&self) -> bool {
         self.disposed.load(Ordering::Acquire)
     }

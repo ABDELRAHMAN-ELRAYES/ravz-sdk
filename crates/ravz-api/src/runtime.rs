@@ -59,6 +59,10 @@ pub struct HostServices {
     pub geometry: Option<Arc<dyn HostGeometryService>>,
     pub notify: Option<Arc<dyn HostNotifyService>>,
     pub entropy: Option<Arc<dyn HostEntropySource>>,
+    pub extensions: Option<Arc<dyn crate::ext_bridge::HostExtensionService>>,
+    pub rust_extension_ports: Option<crate::ext_bridge::RustExtensionPortRegistry>,
+    #[cfg(any(test, feature = "testing"))]
+    pub use_standard_test_handler_pack: bool,
 }
 
 impl fmt::Debug for HostServices {
@@ -67,6 +71,7 @@ impl fmt::Debug for HostServices {
             .field("has_geometry", &self.geometry.is_some())
             .field("has_notify", &self.notify.is_some())
             .field("has_entropy", &self.entropy.is_some())
+            .field("has_extensions", &self.extensions.is_some())
             .finish()
     }
 }
@@ -147,11 +152,6 @@ impl MonotonicHostClock {
         Self {
             current_ms: Arc::new(AtomicU64::new(initial_ms)),
         }
-    }
-
-    #[must_use]
-    pub fn current(&self) -> u64 {
-        self.current_ms.load(Ordering::Acquire)
     }
 
     /// Advances the clock to `next_ms`, rejecting non-monotonic backwards timestamps with

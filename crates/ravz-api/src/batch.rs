@@ -50,8 +50,4 @@ impl BatchReplayCache {
         }
         self.entries.push_back((batch_id, result));
     }
-
-    pub fn clear(&mut self) {
-        self.entries.clear();
-    }
 }

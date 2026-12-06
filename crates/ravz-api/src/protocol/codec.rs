@@ -7,7 +7,9 @@ use ravz_doc::{
     codes, parse_json_bounded, BlockId, BlockTypeId, ChildConversionPolicy, CodecLimits, JsonValue,
     ParentId, PropertyMap, PropertyValue,
 };
+use ravz_editor::plugins::{KeyPlatform, KeyStroke};
 use ravz_editor::{decode_slice_json, Command, DeleteUnit, EditorMode, InputIntent};
+use ravz_extension::{ConflictPolicy, PlatformTarget};
 use ravz_render::ThemeMode;
 
 use crate::errors::{lookup_registered_code, ApiError};
@@ -438,6 +440,10 @@ pub fn decode_create_config(raw: &str, limits: &BoundaryLimits) -> Result<Create
             "enableInputRules",
             "limits",
             "extensions",
+            "conflictPolicy",
+            "extensionPlatform",
+            "includeBuiltinDogfood",
+            "preserveUnknownBlocks",
         ],
         "CreateConfig",
     )?;
@@ -539,15 +545,51 @@ pub fn decode_create_config(raw: &str, limits: &BoundaryLimits) -> Result<Create
             Some(decode_limits_partial(lim_obj, *limits)?)
         }
     };
-    let has_extensions_seam = match obj.get("extensions") {
-        None | Some(JsonValue::Null) => false,
-        Some(v) => {
+    let mut extensions = Vec::new();
+    if let Some(v) = obj.get("extensions") {
+        if !matches!(v, JsonValue::Null) {
             let arr = v
                 .as_array()
                 .ok_or_else(|| ApiError::invalid_arg("CreateConfig.extensions must be an array"))?;
-            !arr.is_empty()
+            for item in arr {
+                match item {
+                    JsonValue::String(s) => extensions.push(s.clone()),
+                    JsonValue::Object(_) => {
+                        let mut s = String::new();
+                        encode_json_value_canonical(item, &mut s);
+                        extensions.push(s);
+                    }
+                    _ => {
+                        return Err(ApiError::invalid_arg(
+                            "CreateConfig.extensions entry must be manifest object or JSON string",
+                        ))
+                    }
+                }
+            }
+        }
+    }
+    let conflict_policy = match obj.get("conflictPolicy").and_then(JsonValue::as_str) {
+        None | Some("strict") => ConflictPolicy::Strict,
+        Some("lenient") => ConflictPolicy::Lenient,
+        Some(other) => {
+            return Err(ApiError::invalid_arg(format!(
+                "unknown conflictPolicy '{other}'"
+            )))
         }
     };
+    let extension_platform = match obj.get("extensionPlatform").and_then(JsonValue::as_str) {
+        None => PlatformTarget::Web,
+        Some(s) => PlatformTarget::parse(s)
+            .ok_or_else(|| ApiError::invalid_arg(format!("unknown extensionPlatform '{s}'")))?,
+    };
+    let include_builtin_dogfood = obj
+        .get("includeBuiltinDogfood")
+        .and_then(JsonValue::as_bool)
+        .unwrap_or(false);
+    let preserve_unknown_blocks = obj
+        .get("preserveUnknownBlocks")
+        .and_then(JsonValue::as_bool)
+        .unwrap_or(false);
     Ok(CreateConfig {
         protocol,
         document_json,
@@ -560,7 +602,11 @@ pub fn decode_create_config(raw: &str, limits: &BoundaryLimits) -> Result<Create
         initial_clock_ms,
         enable_input_rules,
         limits_override,
-        has_extensions_seam,
+        extensions,
+        conflict_policy,
+        extension_platform,
+        include_builtin_dogfood,
+        preserve_unknown_blocks,
     })
 }
 
@@ -577,6 +623,10 @@ pub fn encode_create_config_canonical(cfg: &CreateConfig) -> String {
         json_escape(k, out);
         out.push(':');
     };
+    if cfg.conflict_policy != ConflictPolicy::Strict {
+        push_key("conflictPolicy", &mut first, &mut out);
+        json_escape(cfg.conflict_policy.as_str(), &mut out);
+    }
     if let Some(bytes) = &cfg.document_bytes {
         push_key("documentBytesBase64", &mut first, &mut out);
         json_escape(&base64_encode(bytes), &mut out);
@@ -599,9 +649,24 @@ pub fn encode_create_config_canonical(cfg: &CreateConfig) -> String {
     } else {
         "false"
     });
-    if cfg.has_extensions_seam {
+    if cfg.extension_platform != PlatformTarget::Web {
+        push_key("extensionPlatform", &mut first, &mut out);
+        json_escape(cfg.extension_platform.as_str(), &mut out);
+    }
+    if !cfg.extensions.is_empty() {
         push_key("extensions", &mut first, &mut out);
-        out.push_str("[{}]");
+        out.push('[');
+        for (i, raw_m) in cfg.extensions.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            json_escape(raw_m, &mut out);
+        }
+        out.push(']');
+    }
+    if cfg.include_builtin_dogfood {
+        push_key("includeBuiltinDogfood", &mut first, &mut out);
+        out.push_str("true");
     }
     if let Some(ms) = cfg.initial_clock_ms {
         push_key("initialClockMs", &mut first, &mut out);
@@ -615,6 +680,10 @@ pub fn encode_create_config_canonical(cfg: &CreateConfig) -> String {
     json_escape(cfg.load_mode.as_str(), &mut out);
     push_key("offsetUnit", &mut first, &mut out);
     json_escape(cfg.offset_unit.as_str(), &mut out);
+    if cfg.preserve_unknown_blocks {
+        push_key("preserveUnknownBlocks", &mut first, &mut out);
+        out.push_str("true");
+    }
     push_key("protocol", &mut first, &mut out);
     json_escape(&cfg.protocol, &mut out);
     if let Some(seed) = cfg.seed {
@@ -925,6 +994,116 @@ fn decode_request_obj(
                 }
             };
             Ok(ProtocolRequest::FaultInject { target })
+        }
+        "register_extension" => {
+            ensure_known_keys(
+                payload,
+                &["manifest", "manifestJson", "activate"],
+                "register_extension",
+            )?;
+            let manifest_json =
+                if let Some(s) = payload.get("manifestJson").and_then(JsonValue::as_str) {
+                    s.to_owned()
+                } else if let Some(v) = payload.get("manifest") {
+                    match v {
+                        JsonValue::String(s) => s.clone(),
+                        JsonValue::Object(_) => {
+                            let mut s = String::new();
+                            encode_json_value_canonical(v, &mut s);
+                            s
+                        }
+                        _ => {
+                            return Err(ApiError::invalid_arg(
+                                "register_extension.manifest must be object or string",
+                            ))
+                        }
+                    }
+                } else {
+                    return Err(ApiError::invalid_arg(
+                        "register_extension requires manifest or manifestJson",
+                    ));
+                };
+            let activate = payload
+                .get("activate")
+                .and_then(JsonValue::as_bool)
+                .unwrap_or(true);
+            Ok(ProtocolRequest::RegisterExtension {
+                manifest_json,
+                activate,
+            })
+        }
+        "activate_extension"
+        | "deactivate_extension"
+        | "dispose_extension"
+        | "reenable_extension" => {
+            ensure_known_keys(payload, &["extensionId"], kind)?;
+            let extension_id = req_str(payload, "extensionId", kind)?.to_owned();
+            if extension_id.is_empty()
+                || extension_id.len() > limits.max_identifier_bytes
+                || extension_id.contains('\0')
+            {
+                return Err(ApiError::invalid_arg("invalid extensionId"));
+            }
+            match kind {
+                "activate_extension" => Ok(ProtocolRequest::ActivateExtension { extension_id }),
+                "deactivate_extension" => Ok(ProtocolRequest::DeactivateExtension { extension_id }),
+                "dispose_extension" => Ok(ProtocolRequest::DisposeExtension { extension_id }),
+                _ => Ok(ProtocolRequest::ReenableExtension { extension_id }),
+            }
+        }
+        "ext_command" => {
+            ensure_known_keys(payload, &["commandId", "args"], "ext_command")?;
+            let command_id = req_str(payload, "commandId", "ext_command")?.to_owned();
+            if command_id.is_empty()
+                || command_id.len() > limits.max_identifier_bytes
+                || command_id.contains('\0')
+            {
+                return Err(ApiError::invalid_arg("invalid ext_command.commandId"));
+            }
+            let args = parse_opt_props(payload.get("args"))?.unwrap_or_default();
+            Ok(ProtocolRequest::ExecuteExtensionCommand { command_id, args })
+        }
+        "query_extensions" => {
+            ensure_known_keys(payload, &[], "query_extensions")?;
+            Ok(ProtocolRequest::QueryExtensions)
+        }
+        "query_ui_items" => {
+            ensure_known_keys(payload, &[], "query_ui_items")?;
+            Ok(ProtocolRequest::QueryUiItems)
+        }
+        "resolve_keymap" => {
+            ensure_known_keys(payload, &["strokes", "platform"], "resolve_keymap")?;
+            let platform = match payload.get("platform").and_then(JsonValue::as_str) {
+                None | Some("standard") => KeyPlatform::Standard,
+                Some("apple") => KeyPlatform::Apple,
+                Some(other) => {
+                    return Err(ApiError::invalid_arg(format!(
+                        "unknown keymap platform '{other}'"
+                    )))
+                }
+            };
+            let arr = payload
+                .get("strokes")
+                .and_then(JsonValue::as_array)
+                .ok_or_else(|| ApiError::invalid_arg("resolve_keymap.strokes must be array"))?;
+            let mut strokes = Vec::with_capacity(arr.len());
+            for item in arr {
+                let so = item
+                    .as_object()
+                    .ok_or_else(|| ApiError::invalid_arg("stroke must be object"))?;
+                ensure_known_keys(so, &["key", "ctrl", "meta", "alt", "shift"], "KeyStroke")?;
+                strokes.push(KeyStroke {
+                    key: req_str(so, "key", "KeyStroke")?.to_owned(),
+                    ctrl: so.get("ctrl").and_then(JsonValue::as_bool).unwrap_or(false),
+                    meta: so.get("meta").and_then(JsonValue::as_bool).unwrap_or(false),
+                    alt: so.get("alt").and_then(JsonValue::as_bool).unwrap_or(false),
+                    shift: so
+                        .get("shift")
+                        .and_then(JsonValue::as_bool)
+                        .unwrap_or(false),
+                });
+            }
+            Ok(ProtocolRequest::ResolveKeymap { strokes, platform })
         }
         other => Err(ApiError::invalid_arg(format!(
             "unknown ProtocolRequest kind '{other}'"
@@ -1982,6 +2161,77 @@ fn encode_request_canonical(req: &ProtocolRequest, out: &mut String) {
                 out,
             );
             out.push_str("}}");
+        }
+        ProtocolRequest::RegisterExtension {
+            manifest_json,
+            activate,
+        } => {
+            out.push_str("{\"kind\":\"register_extension\",\"payload\":{\"activate\":");
+            out.push_str(if *activate { "true" } else { "false" });
+            out.push_str(",\"manifestJson\":");
+            json_escape(manifest_json, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::ActivateExtension { extension_id } => {
+            out.push_str("{\"kind\":\"activate_extension\",\"payload\":{\"extensionId\":");
+            json_escape(extension_id, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::DeactivateExtension { extension_id } => {
+            out.push_str("{\"kind\":\"deactivate_extension\",\"payload\":{\"extensionId\":");
+            json_escape(extension_id, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::DisposeExtension { extension_id } => {
+            out.push_str("{\"kind\":\"dispose_extension\",\"payload\":{\"extensionId\":");
+            json_escape(extension_id, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::ReenableExtension { extension_id } => {
+            out.push_str("{\"kind\":\"reenable_extension\",\"payload\":{\"extensionId\":");
+            json_escape(extension_id, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::ExecuteExtensionCommand { command_id, args } => {
+            out.push_str("{\"kind\":\"ext_command\",\"payload\":{\"args\":");
+            encode_prop_map_into(args, out);
+            out.push_str(",\"commandId\":");
+            json_escape(command_id, out);
+            out.push_str("}}");
+        }
+        ProtocolRequest::QueryExtensions => {
+            out.push_str("{\"kind\":\"query_extensions\",\"payload\":{}}");
+        }
+        ProtocolRequest::QueryUiItems => {
+            out.push_str("{\"kind\":\"query_ui_items\",\"payload\":{}}");
+        }
+        ProtocolRequest::ResolveKeymap { strokes, platform } => {
+            out.push_str("{\"kind\":\"resolve_keymap\",\"payload\":{\"platform\":");
+            json_escape(
+                match platform {
+                    KeyPlatform::Apple => "apple",
+                    KeyPlatform::Standard => "standard",
+                },
+                out,
+            );
+            out.push_str(",\"strokes\":[");
+            for (i, st) in strokes.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str("{\"alt\":");
+                out.push_str(if st.alt { "true" } else { "false" });
+                out.push_str(",\"ctrl\":");
+                out.push_str(if st.ctrl { "true" } else { "false" });
+                out.push_str(",\"key\":");
+                json_escape(&st.key, out);
+                out.push_str(",\"meta\":");
+                out.push_str(if st.meta { "true" } else { "false" });
+                out.push_str(",\"shift\":");
+                out.push_str(if st.shift { "true" } else { "false" });
+                out.push('}');
+            }
+            out.push_str("]}}");
         }
     }
 }
