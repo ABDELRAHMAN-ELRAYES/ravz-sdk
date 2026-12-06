@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/extension/ext-diagnostics.schema.json",
+  "title": "Ravz Extension Diagnostic v1",
+  "description": "Structured extension diagnostic wire object carrying registered EXT-* / LIM-EXT-* codes and identifiers without user content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "severity", "extension", "message"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]+$"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["error", "warning"]
+    },
+    "extension": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "contribution": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "relatedExtension": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  }
+}

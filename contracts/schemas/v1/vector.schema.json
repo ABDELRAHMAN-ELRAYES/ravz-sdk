@@ -33,6 +33,7 @@
         "render",
         "api",
         "ffi",
+        "ext",
         "extensions"
       ],
       "description": "Engine area exercised by this vector."

@@ -133,9 +133,21 @@ const BOUNDARY_SCHEMAS = [
   'contracts/schemas/v1/boundary/event.schema.json',
   'contracts/schemas/v1/boundary/error.schema.json',
 ];
+const EXTENSION_SCHEMAS = [
+  'contracts/schemas/v1/extension/extension-manifest.schema.json',
+  'contracts/schemas/v1/extension/contributions.schema.json',
+  'contracts/schemas/v1/extension/ext-diagnostics.schema.json',
+  'contracts/schemas/v1/extension/ext-query.schema.json',
+  'contracts/schemas/v1/extension/test-handler-pack.schema.json',
+];
 
 const loadedSchemas = new Map();
-for (const rel of [...META_SCHEMAS, ...RENDER_SCHEMAS, ...BOUNDARY_SCHEMAS]) {
+for (const rel of [
+  ...META_SCHEMAS,
+  ...RENDER_SCHEMAS,
+  ...BOUNDARY_SCHEMAS,
+  ...EXTENSION_SCHEMAS,
+]) {
   const s = readJson(rel);
   assert.equal(s.$schema, 'https://json-schema.org/draft/2020-12/schema', `${rel}: pinned draft`);
   assert.ok(typeof s.$id === 'string' && s.$id.startsWith('https://ravz-sdk.dev/'), `${rel}: $id`);
@@ -488,6 +500,113 @@ assert.throws(
   /pattern mismatch/,
 );
 
+// 4c. Positive & negative validation for Phase 5 extension schemas (§17)
+const extManifestSchema = loadedSchemas.get('contracts/schemas/v1/extension/extension-manifest.schema.json');
+validateAgainstSchema(
+  { id: 'acme.alert', version: '1.0.0', ravzApi: '^1.0', capabilities: ['schema', 'commands'] },
+  extManifestSchema,
+  extManifestSchema,
+  'posExtManifest',
+);
+assert.throws(
+  () =>
+    validateAgainstSchema(
+      { id: 'InvalidUpper', version: '1.0.0', ravzApi: '^1.0', capabilities: [] },
+      extManifestSchema,
+      extManifestSchema,
+    ),
+  /pattern mismatch/,
+);
+
+const extContribSchema = loadedSchemas.get('contracts/schemas/v1/extension/contributions.schema.json');
+validateAgainstSchema(
+  {
+    blocks: [{ kind: 'acme.alert.banner', kindVersion: 1, textCapability: 'rich' }],
+    commands: [{ id: 'acme.alert.insert', template: [{ op: 'insert_text' }] }],
+  },
+  extContribSchema,
+  extContribSchema,
+  'posExtContrib',
+);
+assert.throws(
+  () =>
+    validateAgainstSchema(
+      { blocks: [{ kind: 'acme.alert.banner', textCapability: 'arbitrary_html' }] },
+      extContribSchema,
+      extContribSchema,
+    ),
+  /not in enum/,
+);
+
+const extDiagSchema = loadedSchemas.get('contracts/schemas/v1/extension/ext-diagnostics.schema.json');
+validateAgainstSchema(
+  { code: 'EXT-010', severity: 'warning', extension: 'acme.loser', message: 'shortcut conflict' },
+  extDiagSchema,
+  extDiagSchema,
+  'posExtDiag',
+);
+assert.throws(
+  () =>
+    validateAgainstSchema(
+      { code: 'ext-lower', severity: 'warning', extension: 'acme.x', message: 'bad' },
+      extDiagSchema,
+      extDiagSchema,
+    ),
+  /pattern mismatch/,
+);
+
+const extQuerySchema = loadedSchemas.get('contracts/schemas/v1/extension/ext-query.schema.json');
+validateAgainstSchema(
+  {
+    resolvedOrder: ['acme.alert'],
+    schemaFingerprint: 'a'.repeat(64),
+    canonicalMarkOrder: [],
+    statuses: [
+      {
+        id: 'acme.alert',
+        version: '1.0.0',
+        state: 'active',
+        priority: 0,
+        usesExperimental: false,
+        quarantined: false,
+        totalFaults: '0',
+        contentHash: 'b'.repeat(64),
+      },
+    ],
+    diagnostics: [],
+  },
+  extQuerySchema,
+  extQuerySchema,
+  'posExtQuery',
+);
+assert.throws(
+  () =>
+    validateAgainstSchema(
+      {
+        resolvedOrder: [],
+        schemaFingerprint: 'short',
+        canonicalMarkOrder: [],
+        statuses: [],
+        diagnostics: [],
+      },
+      extQuerySchema,
+      extQuerySchema,
+    ),
+  /below minLength/,
+);
+
+const extPackSchema = loadedSchemas.get('contracts/schemas/v1/extension/test-handler-pack.schema.json');
+validateAgainstSchema(
+  { kind: 'command', extensionId: 'test.pack', handlerName: 'echo_insert', revision: '1' },
+  extPackSchema,
+  extPackSchema,
+  'posExtPack',
+);
+assert.throws(
+  () => validateAgainstSchema({ kind: 'eval_js', extensionId: 'test.pack', handlerName: 'x' }, extPackSchema, extPackSchema),
+  /not in enum/,
+);
+
 // 5. Validate skeleton & render vectors against vector.schema.json rules & error registry
 const vectorSchema = loadedSchemas.get('contracts/schemas/v1/vector.schema.json');
 
@@ -550,5 +669,5 @@ for (const file of walkJsonFiles(path.join(ROOT, 'contracts/vectors/api'))) {
 }
 
 console.log(
-  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, and ${apiVecCount} api vectors validated.`,
+  `[verify-contracts] OK — ${META_SCHEMAS.length} meta-schemas, ${RENDER_SCHEMAS.length} render schemas, ${BOUNDARY_SCHEMAS.length} boundary schemas, ${EXTENSION_SCHEMAS.length} extension schemas (pos+neg verified), ${codeSet.size} error codes, roles+a11y contracts, ${skelCount} skeleton vectors, ${renderVecCount} render vectors, and ${apiVecCount} api vectors validated.`,
 );

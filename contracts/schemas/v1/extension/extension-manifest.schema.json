@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/extension/extension-manifest.schema.json",
+  "title": "Ravz Extension Manifest v1",
+  "description": "Declarative extension manifest contract (Phase 5 §7, EXT-001..EXT-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "ravzApi", "capabilities"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$",
+      "description": "Reverse-domain lowercase ASCII identifier (e.g. acme.alert)."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 32,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Strict SemVer 2.0 extension version."
+    },
+    "ravzApi": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "description": "Supported Ravz Extension API version range (e.g. ^1.0)."
+    },
+    "usesExperimental": {
+      "type": "boolean",
+      "description": "Required opt-in when declaring handlers, events, or decorations."
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -10000,
+      "description": "Deterministic tie-break priority among unrelated extensions."
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["web", "ios", "android", "react-native", "flutter", "desktop"]
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "schema",
+          "commands",
+          "keymaps",
+          "input_rules",
+          "ui_items",
+          "node_views",
+          "events",
+          "decorations",
+          "handlers"
+        ]
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "handlers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "contributes": {
+      "type": "object",
+      "description": "Contributed schema, command, keymap, input-rule, UI, view, event, and decoration entries (validated against contributions.schema.json)."
+    }
+  },
+  "$defs": {
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "range"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "range": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "homepage": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

@@ -25,7 +25,17 @@
         "set_mode",
         "set_host_info",
         "cancel",
-        "fault_inject"
+        "fault_inject",
+        "move_caret_layout",
+        "register_extension",
+        "activate_extension",
+        "deactivate_extension",
+        "dispose_extension",
+        "reenable_extension",
+        "ext_command",
+        "query_extensions",
+        "query_ui_items",
+        "resolve_keymap"
       ]
     },
     "payload": {

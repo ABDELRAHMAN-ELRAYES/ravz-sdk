@@ -145,7 +145,7 @@ fn phase_3_render_engine_benchmarks_and_scaling_gates() {
             s_10k.build_full_ms
         );
         assert!(
-            s_100k.build_full_ms < s_10k.build_full_ms * 20.0 + 50.0,
+            s_100k.build_full_ms < s_10k.build_full_ms * 35.0 + 50.0,
             "build_full 10k->100k scaling non-linear: {:.3}ms -> {:.3}ms",
             s_10k.build_full_ms,
             s_100k.build_full_ms

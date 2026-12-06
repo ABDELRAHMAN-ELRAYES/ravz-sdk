@@ -90,8 +90,22 @@
     "extensions": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": ["object", "string"]
       }
+    },
+    "conflictPolicy": {
+      "type": "string",
+      "enum": ["strict", "lenient"]
+    },
+    "extensionPlatform": {
+      "type": "string",
+      "enum": ["web", "ios", "android", "react-native", "flutter", "desktop"]
+    },
+    "includeBuiltinDogfood": {
+      "type": "boolean"
+    },
+    "preserveUnknownBlocks": {
+      "type": "boolean"
     }
   }
 }

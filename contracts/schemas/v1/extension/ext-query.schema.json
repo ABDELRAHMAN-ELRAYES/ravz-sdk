@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/extension/ext-query.schema.json",
+  "title": "Ravz Extension Host Query Responses v1",
+  "description": "Canonical response shapes for query_extensions, query_ui_items, and resolve_keymap boundary requests (Phase 5 §15.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resolvedOrder", "schemaFingerprint", "canonicalMarkOrder", "statuses", "diagnostics"],
+  "properties": {
+    "resolvedOrder": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "schemaFingerprint": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "canonicalMarkOrder": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "statuses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/extensionStatus" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnosticSummary" }
+    },
+    "uiItems": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resolvedUiItem" }
+    }
+  },
+  "$defs": {
+    "extensionStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "state",
+        "priority",
+        "usesExperimental",
+        "quarantined",
+        "totalFaults",
+        "contentHash"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "version": { "type": "string" },
+        "state": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "resolved",
+            "activating",
+            "active",
+            "deactivating",
+            "inactive",
+            "faulted",
+            "disposed"
+          ]
+        },
+        "priority": { "type": "integer" },
+        "usesExperimental": { "type": "boolean" },
+        "quarantined": { "type": "boolean" },
+        "totalFaults": { "type": "string", "pattern": "^[0-9]+$" },
+        "contentHash": { "type": "string", "minLength": 64, "maxLength": 64 }
+      }
+    },
+    "diagnosticSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "extension", "canonical"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "type": "string", "enum": ["error", "warning"] },
+        "extension": { "type": "string" },
+        "contribution": { "type": ["string", "null"] },
+        "relatedExtension": { "type": ["string", "null"] },
+        "canonical": { "type": "string" }
+      }
+    },
+    "resolvedUiItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "extensionId",
+        "kind",
+        "label",
+        "accessibleName",
+        "group",
+        "order",
+        "enabled",
+        "active"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "extensionId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["button", "toggle", "submenu", "separator"] },
+        "commandId": { "type": ["string", "null"] },
+        "label": { "type": "string" },
+        "i18nKey": { "type": ["string", "null"] },
+        "accessibleName": { "type": "string" },
+        "tooltip": { "type": ["string", "null"] },
+        "icon": { "type": ["string", "null"] },
+        "group": { "type": "string" },
+        "order": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "shortcutHint": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
