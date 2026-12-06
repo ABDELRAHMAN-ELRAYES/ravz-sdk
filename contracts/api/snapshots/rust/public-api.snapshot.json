@@ -1,0 +1,960 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "rust",
+  "package": "ravz-api",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "a63abbb9266b12883abf2a50f0f1392150473b7f1b7a4371ca3a83b114aab3bd",
+  "symbols": [
+    {
+      "symbol": "ApiError",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ApiError",
+      "members": [
+        "pub code: Code",
+        "pub context: BTreeMap<String, String>",
+        "pub fn disposed(handle_raw: u64) -> Self",
+        "pub fn error_class_str(&self) -> &'static str",
+        "pub fn faulted(handle_raw: u64, cause_code: &str) -> Self",
+        "pub fn host_callback_failed(service: &str, detail: impl Into<String>) -> Self",
+        "pub fn internal_panic(detail: impl Into<String>) -> Self",
+        "pub fn invalid_arg(detail: impl Into<String>) -> Self",
+        "pub fn limit_exceeded(limit_name: &str, limit: usize, actual: usize) -> Self",
+        "pub fn new(code: Code, message: impl Into<String>) -> Self",
+        "pub fn reentrant_call(handle_raw: u64) -> Self",
+        "pub fn with_ctx(mut self, key: impl Into<String>, value: impl Into<String>) -> Self",
+        "pub message: String"
+      ]
+    },
+    {
+      "symbol": "BatchEnvelope",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct BatchEnvelope",
+      "members": [
+        "pub batch_id: String",
+        "pub host_info: Option<HostInfoWire>",
+        "pub on_error: BatchFailurePolicy",
+        "pub protocol: String",
+        "pub requests: Vec<ProtocolRequest>"
+      ]
+    },
+    {
+      "symbol": "BatchFailurePolicy",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum BatchFailurePolicy",
+      "members": [
+        "Continue",
+        "Stop",
+        "pub fn as_str(self) -> &'static str"
+      ]
+    },
+    {
+      "symbol": "BatchResult",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct BatchResult",
+      "members": [
+        "pub batch_id: String",
+        "pub envelope_error: Option<ApiError>",
+        "pub events: Vec<BoundaryEvent>",
+        "pub protocol: String",
+        "pub replayed: bool",
+        "pub results: Vec<RequestResult>",
+        "pub slice_flags: SliceFlags",
+        "pub slices: StateSlices"
+      ]
+    },
+    {
+      "symbol": "BoundaryEvent",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct BoundaryEvent",
+      "members": [
+        "pub epoch: u64",
+        "pub kind: BoundaryEventKind",
+        "pub payload_json: String",
+        "pub revision: u64",
+        "pub seq: u64"
+      ]
+    },
+    {
+      "symbol": "BoundaryEventKind",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum BoundaryEventKind",
+      "members": [
+        "Patch",
+        "ResyncRequired",
+        "SliceUpdate",
+        "Snapshot",
+        "pub fn as_str(self) -> &'static str"
+      ]
+    },
+    {
+      "symbol": "BoundaryLimits",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct BoundaryLimits",
+      "members": [
+        "pub fn validate(&self) -> Result<(), ApiError>",
+        "pub max_callback_result_bytes: usize",
+        "pub max_editors_per_process: usize",
+        "pub max_identifier_bytes: usize",
+        "pub max_payload_depth: usize",
+        "pub max_pending_event_bytes: usize",
+        "pub max_pending_events: usize",
+        "pub max_request_bytes: usize",
+        "pub max_requests_per_batch: usize"
+      ]
+    },
+    {
+      "symbol": "catch_panic",
+      "kind": "function",
+      "tier": "internal",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn catch_panic<T, F>(f: F) -> Result<T, ApiError> where F: FnOnce() -> T,",
+      "members": []
+    },
+    {
+      "symbol": "catch_panic_result",
+      "kind": "function",
+      "tier": "internal",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn catch_panic_result<T, F>(f: F) -> Result<Result<T, ApiError>, ApiError> where F: FnOnce() -> Result<T, ApiError>,",
+      "members": []
+    },
+    {
+      "symbol": "ConflictPolicy",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum ConflictPolicy",
+      "members": [
+        "Lenient",
+        "Strict",
+        "pub fn as_str(self) -> &'static str",
+        "pub fn parse(raw: &str) -> Option<Self>"
+      ]
+    },
+    {
+      "symbol": "CONTRACT_BUILD_HASH",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const CONTRACT_BUILD_HASH: &str",
+      "members": []
+    },
+    {
+      "symbol": "CoreHello",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct CoreHello",
+      "members": [
+        "pub capabilities: Vec<String>",
+        "pub contract_build_hash: String",
+        "pub limits: BoundaryLimits",
+        "pub sdk_version: String",
+        "pub selected_protocol: String"
+      ]
+    },
+    {
+      "symbol": "CreateConfig",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct CreateConfig",
+      "members": [
+        "pub conflict_policy: ConflictPolicy",
+        "pub document_bytes: Option<Vec<u8>>",
+        "pub document_json: Option<String>",
+        "pub editor_mode: EditorMode",
+        "pub enable_input_rules: bool",
+        "pub extension_platform: PlatformTarget",
+        "pub extensions: Vec<String>",
+        "pub include_builtin_dogfood: bool",
+        "pub initial_clock_ms: Option<u64>",
+        "pub limits_override: Option<BoundaryLimits>",
+        "pub load_mode: LoadModeWire",
+        "pub offset_unit: WireUnit",
+        "pub preserve_unknown_blocks: bool",
+        "pub protocol: String",
+        "pub seed: Option<u64>",
+        "pub theme_mode: ThemeMode"
+      ]
+    },
+    {
+      "symbol": "CreatedEditor",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct CreatedEditor",
+      "members": [
+        "pub handle: HandleId",
+        "pub initial_event: BoundaryEvent",
+        "pub initial_slices: StateSlices"
+      ]
+    },
+    {
+      "symbol": "CURRENT_EXTENSION_API_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const CURRENT_EXTENSION_API_VERSION: u32",
+      "members": []
+    },
+    {
+      "symbol": "decode_batch_envelope",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn decode_batch_envelope( raw: &str, limits: &BoundaryLimits, ) -> Result<BatchEnvelope, ApiError>",
+      "members": []
+    },
+    {
+      "symbol": "decode_batch_result_forward_compat",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn decode_batch_result_forward_compat( raw: &str, limits: &BoundaryLimits, ) -> Result<BatchResult, ApiError>",
+      "members": []
+    },
+    {
+      "symbol": "decode_core_hello_forward_compat",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn decode_core_hello_forward_compat( raw: &str, limits: &BoundaryLimits, ) -> Result<CoreHello, ApiError>",
+      "members": []
+    },
+    {
+      "symbol": "decode_create_config",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn decode_create_config(raw: &str, limits: &BoundaryLimits) -> Result<CreateConfig, ApiError>",
+      "members": []
+    },
+    {
+      "symbol": "decode_host_hello",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn decode_host_hello(raw: &str, limits: &BoundaryLimits) -> Result<HostHello, ApiError>",
+      "members": []
+    },
+    {
+      "symbol": "DOGFOOD_BUILTINS_MANIFEST_JSON",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const DOGFOOD_BUILTINS_MANIFEST_JSON: &str",
+      "members": []
+    },
+    {
+      "symbol": "encode_api_error_json",
+      "kind": "function",
+      "tier": "internal",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_api_error_json(err: &ApiError) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_batch_envelope_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_batch_envelope_canonical(env: &BatchEnvelope) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_batch_result_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_batch_result_canonical(res: &BatchResult) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_core_hello_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_core_hello_canonical(hello: &CoreHello) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_create_config_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_create_config_canonical(cfg: &CreateConfig) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_drain_events_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_drain_events_canonical(events: &[BoundaryEvent]) -> String",
+      "members": []
+    },
+    {
+      "symbol": "encode_host_hello_canonical",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub fn encode_host_hello_canonical(hello: &HostHello) -> String",
+      "members": []
+    },
+    {
+      "symbol": "EXPORT_MANIFEST",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const EXPORT_MANIFEST: &[ExportEntry]",
+      "members": []
+    },
+    {
+      "symbol": "ExportEntry",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ExportEntry",
+      "members": [
+        "pub symbol: &'static str",
+        "pub tier: ExportTier"
+      ]
+    },
+    {
+      "symbol": "ExportTier",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum ExportTier",
+      "members": [
+        "Experimental",
+        "Internal",
+        "Stable"
+      ]
+    },
+    {
+      "symbol": "ExtensionHandle",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ExtensionHandle",
+      "members": [
+        "pub content_hash: String",
+        "pub id: String"
+      ]
+    },
+    {
+      "symbol": "ExtensionLimits",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ExtensionLimits",
+      "members": [
+        "pub max_contributions_per_kind: usize",
+        "pub max_dependencies: usize",
+        "pub max_dependency_depth: usize",
+        "pub max_diagnostics: usize",
+        "pub max_extensions: usize",
+        "pub max_handlers: usize",
+        "pub max_input_rules_total: usize",
+        "pub max_json_depth: usize",
+        "pub max_manifest_bytes: usize",
+        "pub max_pattern_bytes: usize",
+        "pub max_pattern_window: usize",
+        "pub max_string_bytes: usize",
+        "pub max_template_steps: usize",
+        "pub max_ui_items: usize"
+      ]
+    },
+    {
+      "symbol": "ExtensionManifest",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ExtensionManifest",
+      "members": [
+        "pub capabilities: BTreeSet<Capability>",
+        "pub content_hash: String",
+        "pub contributes: ManifestContributions",
+        "pub dependencies: Vec<DependencySpec>",
+        "pub first_party: bool",
+        "pub fn parse_json(raw: &str, limits: &ExtensionLimits) -> Result<Self, ExtDiag>",
+        "pub fn to_resolvable(&self) -> ResolvableExtension",
+        "pub fn touches_schema(&self) -> bool",
+        "pub handlers: Vec<String>",
+        "pub id: String",
+        "pub metadata: ExtensionMetadata",
+        "pub platforms: Vec<PlatformTarget>",
+        "pub priority: i32",
+        "pub ravz_api: VersionRange",
+        "pub uses_experimental: bool",
+        "pub version: SemVer"
+      ]
+    },
+    {
+      "symbol": "ExtensionStatus",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ExtensionStatus",
+      "members": [
+        "pub content_hash: String",
+        "pub id: String",
+        "pub priority: i32",
+        "pub quarantined: bool",
+        "pub state: LifecycleState",
+        "pub total_faults: u64",
+        "pub uses_experimental: bool",
+        "pub version: String"
+      ]
+    },
+    {
+      "symbol": "FaultTargetWire",
+      "kind": "enum",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum FaultTargetWire",
+      "members": [
+        "ForceInternalError",
+        "PanicInRequest",
+        "PanicMidRenderUpdate",
+        "TriggerHostCallbackCheck"
+      ]
+    },
+    {
+      "symbol": "HandleId",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HandleId(u64)",
+      "members": [
+        "pub fn as_u64(self) -> u64",
+        "pub fn from_raw(raw: u64) -> Result<Self, ApiError>",
+        "pub fn from_wire_str(s: &str) -> Result<Self, ApiError>"
+      ]
+    },
+    {
+      "symbol": "HandlerCallReturn",
+      "kind": "struct",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HandlerCallReturn",
+      "members": [
+        "pub elapsed_us: u64",
+        "pub outcome: Result<HandlerOutcome, HandlerFault>"
+      ]
+    },
+    {
+      "symbol": "HandlerContext",
+      "kind": "struct",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HandlerContext",
+      "members": [
+        "pub args: PropertyMap",
+        "pub block_count: usize",
+        "pub command_id: String",
+        "pub extension_id: String",
+        "pub fn from_document(extension_id: impl Into<String>, command_id: impl Into<String>, revision: u64, doc: &Document, selection: &Selection, args: PropertyMap,) -> Self",
+        "pub focused_block_id: Option<BlockId>",
+        "pub focused_block_text: Option<String>",
+        "pub focused_offset_utf8: Option<usize>",
+        "pub revision: u64"
+      ]
+    },
+    {
+      "symbol": "HandlerFault",
+      "kind": "enum",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum HandlerFault",
+      "members": [
+        "ReentrantDispatch",
+        "ThrewOrPanicked"
+      ]
+    },
+    {
+      "symbol": "HandlerOutcome",
+      "kind": "enum",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum HandlerOutcome",
+      "members": [
+        "Malformed",
+        "NotApplicable",
+        "Propose"
+      ]
+    },
+    {
+      "symbol": "HandlerPort",
+      "kind": "trait",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub trait HandlerPort: Send + Sync + fmt::Debug",
+      "members": [
+        "fn handler_identity(&self) -> &str",
+        "fn invoke_command(&self, handler_name: &str, ctx: &HandlerContext) -> HandlerCallReturn",
+        "fn provide_decorations("
+      ]
+    },
+    {
+      "symbol": "HostCaretMoveAnswer",
+      "kind": "struct",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HostCaretMoveAnswer",
+      "members": [
+        "pub epoch: u64",
+        "pub target_block_id: BlockId",
+        "pub target_utf8_offset: usize"
+      ]
+    },
+    {
+      "symbol": "HostCaretMoveQuery",
+      "kind": "struct",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HostCaretMoveQuery",
+      "members": [
+        "pub block_id: BlockId",
+        "pub current_utf8_offset: usize",
+        "pub direction: String",
+        "pub epoch: u64"
+      ]
+    },
+    {
+      "symbol": "HostEntropySource",
+      "kind": "trait",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub trait HostEntropySource: Send + Sync",
+      "members": [
+        "fn fill_seed_bytes(&self, dest: &mut [u8; 16]) -> Result<(), String>"
+      ]
+    },
+    {
+      "symbol": "HostExtensionService",
+      "kind": "trait",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub trait HostExtensionService: Send + Sync",
+      "members": [
+        "fn handler_identity(&self, extension_id: &str) -> Option<String>",
+        "fn invoke_handler_json(&self, request_json: &str) -> Result<String, String>"
+      ]
+    },
+    {
+      "symbol": "HostGeometryService",
+      "kind": "trait",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub trait HostGeometryService: Send + Sync",
+      "members": [
+        "fn resolve_caret_move("
+      ]
+    },
+    {
+      "symbol": "HostHello",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HostHello",
+      "members": [
+        "pub contract_build_hash: String",
+        "pub host_platform: HostPlatform",
+        "pub requested_capabilities: Vec<String>",
+        "pub supported_protocols: Vec<String>"
+      ]
+    },
+    {
+      "symbol": "HostInfoWire",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HostInfoWire",
+      "members": [
+        "pub timestamp_ms: Option<u64>"
+      ]
+    },
+    {
+      "symbol": "HostNotifyService",
+      "kind": "trait",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub trait HostNotifyService: Send + Sync",
+      "members": [
+        "fn on_batch_committed(&self, handle_raw: u64, revision: u64)"
+      ]
+    },
+    {
+      "symbol": "HostPlatform",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum HostPlatform",
+      "members": [
+        "Android",
+        "CAbi",
+        "Flutter",
+        "Ios",
+        "ReactNative",
+        "Rust",
+        "Wasm",
+        "pub fn as_str(self) -> &'static str",
+        "pub fn parse(s: &str) -> Result<Self, ApiError>"
+      ]
+    },
+    {
+      "symbol": "HostServices",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct HostServices",
+      "members": [
+        "pub entropy: Option<Arc<dyn HostEntropySource>>",
+        "pub extensions: Option<Arc<dyn crate::ext_bridge::HostExtensionService>>",
+        "pub geometry: Option<Arc<dyn HostGeometryService>>",
+        "pub notify: Option<Arc<dyn HostNotifyService>>",
+        "pub rust_extension_ports: Option<crate::ext_bridge::RustExtensionPortRegistry>",
+        "pub use_standard_test_handler_pack: bool"
+      ]
+    },
+    {
+      "symbol": "legacy_ffi_seam",
+      "kind": "module",
+      "tier": "internal",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub mod legacy_ffi_seam",
+      "members": []
+    },
+    {
+      "symbol": "LifecycleState",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum LifecycleState",
+      "members": [
+        "Disposed",
+        "Faulted",
+        "Ready",
+        "pub fn as_str(&self) -> &'static str",
+        "pub fn as_str(self) -> &'static str",
+        "pub fn check_request_allowed(&self, handle_raw: u64, tag: RequestKindTag,) -> Result<(), ApiError>"
+      ]
+    },
+    {
+      "symbol": "LoadModeWire",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum LoadModeWire",
+      "members": [
+        "Recover",
+        "Strict",
+        "pub fn as_str(self) -> &'static str"
+      ]
+    },
+    {
+      "symbol": "PlatformTarget",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum PlatformTarget",
+      "members": [
+        "Android",
+        "Desktop",
+        "Flutter",
+        "Ios",
+        "ReactNative",
+        "Web",
+        "pub fn as_str(self) -> &'static str",
+        "pub fn parse(raw: &str) -> Option<Self>"
+      ]
+    },
+    {
+      "symbol": "ProposedOp",
+      "kind": "enum",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum ProposedOp",
+      "members": []
+    },
+    {
+      "symbol": "PROTOCOL_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const PROTOCOL_VERSION: &str",
+      "members": []
+    },
+    {
+      "symbol": "ProtocolRequest",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum ProtocolRequest",
+      "members": [
+        "QueryExtensions",
+        "QuerySnapshot",
+        "QueryUiItems",
+        "pub fn kind_tag(&self) -> RequestKindTag"
+      ]
+    },
+    {
+      "symbol": "RavzRuntime",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct RavzRuntime",
+      "members": [
+        "pub fn active_editor_count(&self) -> usize",
+        "pub fn arm_entry_panic(&self, code: u64)",
+        "pub fn call(&self, handle: HandleId, batch: BatchEnvelope) -> BatchResult",
+        "pub fn call_json(&self, handle: HandleId, raw_batch: &str) -> String",
+        "pub fn cancel(&self, handle: HandleId, token_id: &str) -> Result<bool, ApiError>",
+        "pub fn create(&self, cfg: CreateConfig, services: HostServices,) -> Result<CreatedEditor, ApiError>",
+        "pub fn create_json(&self, raw_cfg: &str, services: HostServices) -> Result<String, ApiError>",
+        "pub fn crossing_count(&self) -> u64",
+        "pub fn dispose(&self, handle: HandleId) -> Result<(), ApiError>",
+        "pub fn drain(&self, handle: HandleId) -> Result<Vec<BoundaryEvent>, ApiError>",
+        "pub fn drain_json(&self, handle: HandleId) -> Result<String, ApiError>",
+        "pub fn limits(&self) -> &BoundaryLimits",
+        "pub fn negotiate(&self, hello: &HostHello) -> Result<CoreHello, ApiError>",
+        "pub fn negotiate_json(&self, raw_hello: &str) -> Result<String, ApiError>",
+        "pub fn new(limits: BoundaryLimits) -> Self",
+        "pub fn push_unconsumed_events_for_backpressure(&self, handle: HandleId, events: Vec<BoundaryEvent>,) -> Result<(), ApiError>",
+        "pub fn register_cancel_token(&self, handle: HandleId, token_id: &str,) -> Result<Arc<ravz_doc::AtomicCancellationToken>, ApiError>",
+        "pub fn reset_crossing_count(&self)",
+        "pub fn supported_capabilities() -> Vec<String>"
+      ]
+    },
+    {
+      "symbol": "RequestResult",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum RequestResult",
+      "members": [
+        "Error",
+        "NotApplicable",
+        "Ok",
+        "Rejected",
+        "Skipped",
+        "pub fn is_failure(&self) -> bool"
+      ]
+    },
+    {
+      "symbol": "ResolvedUiItem",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct ResolvedUiItem",
+      "members": [
+        "pub accessible_name: String",
+        "pub active: bool",
+        "pub command_id: Option<String>",
+        "pub enabled: bool",
+        "pub extension_id: String",
+        "pub group: String",
+        "pub i18n_key: Option<String>",
+        "pub icon: Option<String>",
+        "pub id: String",
+        "pub kind: UiItemKind",
+        "pub label: String",
+        "pub order: i32",
+        "pub shortcut_hint: Option<String>",
+        "pub tooltip: Option<String>"
+      ]
+    },
+    {
+      "symbol": "RustExtensionPortRegistry",
+      "kind": "struct",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct RustExtensionPortRegistry",
+      "members": [
+        "pub fn get_port(&self, extension_id: &str) -> Option<Arc<dyn HandlerPort>>",
+        "pub fn insert(&mut self, extension_id: impl Into<String>, port: Arc<dyn HandlerPort>)",
+        "pub fn new() -> Self"
+      ]
+    },
+    {
+      "symbol": "SDK_VERSION",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub const SDK_VERSION: &str",
+      "members": []
+    },
+    {
+      "symbol": "SliceFlags",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct SliceFlags",
+      "members": [
+        "pub capabilities: bool",
+        "pub composition: bool",
+        "pub fn all_true() -> Self",
+        "pub fn any(self) -> bool",
+        "pub fn merge_assign(&mut self, other: Self)",
+        "pub history: bool",
+        "pub metadata: bool",
+        "pub mode: bool",
+        "pub selection: bool"
+      ]
+    },
+    {
+      "symbol": "StateSlices",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct StateSlices",
+      "members": [
+        "pub capabilities_json: Option<String>",
+        "pub composition_json: Option<String>",
+        "pub extra_fields: BTreeMap<String, String>",
+        "pub history_json: Option<String>",
+        "pub metadata_props: Option<PropertyMap>",
+        "pub mode: Option<EditorMode>",
+        "pub selection_json: Option<String>"
+      ]
+    },
+    {
+      "symbol": "WireOffset",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct WireOffset",
+      "members": [
+        "pub unit: WireUnit",
+        "pub value: u32"
+      ]
+    },
+    {
+      "symbol": "WirePosition",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub struct WirePosition",
+      "members": [
+        "pub block_id: BlockId",
+        "pub offset: WireOffset"
+      ]
+    },
+    {
+      "symbol": "WireSelection",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum WireSelection",
+      "members": [
+        "Blocks",
+        "Collapsed",
+        "None"
+      ]
+    },
+    {
+      "symbol": "WireUnit",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "pub enum WireUnit",
+      "members": [
+        "Canonical",
+        "Scalar",
+        "Utf16",
+        "Utf8",
+        "pub fn as_str(self) -> &'static str",
+        "pub fn parse(s: &str) -> Result<Self, ApiError>",
+        "pub fn to_render_unit(self) -> OffsetUnit"
+      ]
+    }
+  ]
+}

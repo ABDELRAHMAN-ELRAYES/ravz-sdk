@@ -1,0 +1,183 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "swift",
+  "package": "RavzCore",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "6ad033bda09ff41f8924d75b54fe1266dfb906b3b6ef7902c74b05b324d6565a",
+  "symbols": [
+    {
+      "symbol": "RavzBoundaryErrorPayload",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public struct RavzBoundaryErrorPayload: Codable, Equatable, Sendable",
+      "members": [
+        "public let code: String",
+        "public let context: [String: String]",
+        "public let errorClass: RavzErrorClass",
+        "public let message: String?"
+      ]
+    },
+    {
+      "symbol": "RavzEditor",
+      "kind": "class",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public final class RavzEditor: @unchecked Sendable",
+      "members": [
+        "public func call(batchJson: String) throws -> Data",
+        "public func close()",
+        "public func drain() throws -> Data",
+        "public func executeExtensionCommand(commandId: String, argsJson: String",
+        "public func queryExtensions() throws -> Data",
+        "public func queryUiItems(kind: String?",
+        "public let handleId: UInt64",
+        "public static func create(configJson: String"
+      ]
+    },
+    {
+      "symbol": "RavzError",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public struct RavzError: Error, Equatable, Sendable",
+      "members": [
+        "public init(",
+        "public let context: [String: String]",
+        "public let errorClass: RavzErrorClass",
+        "public let knownCode: RavzRegisteredErrorCode?",
+        "public let message: String",
+        "public let rawCode: String",
+        "public var code: String"
+      ]
+    },
+    {
+      "symbol": "RavzErrorClass",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzErrorClass: String, Codable, Sendable",
+      "members": [
+        "case `internal`",
+        "case limit",
+        "case security",
+        "case semantic",
+        "case syntax",
+        "case unsupported"
+      ]
+    },
+    {
+      "symbol": "RavzExtensionConflictPolicy",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzExtensionConflictPolicy: String, Codable, Sendable",
+      "members": [
+        "case lenient",
+        "case strict"
+      ]
+    },
+    {
+      "symbol": "RavzExtensionState",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzExtensionState: String, Codable, Sendable",
+      "members": [
+        "case activating",
+        "case active",
+        "case deactivating",
+        "case disposed",
+        "case faulted",
+        "case inactive",
+        "case registered",
+        "case resolved"
+      ]
+    },
+    {
+      "symbol": "RavzHostHello",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public struct RavzHostHello: Codable, Equatable, Sendable",
+      "members": [
+        "public init(",
+        "public let contractBuildHash: String",
+        "public let hostPlatform: String",
+        "public let requestedCapabilities: [String]?",
+        "public let supportedProtocols: [String]"
+      ]
+    },
+    {
+      "symbol": "RavzProtocolConstants",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzProtocolConstants",
+      "members": [
+        "public static let contractBuildHash: String",
+        "public static let extensionApiVersion: String",
+        "public static let protocolVersion: String",
+        "public static let sdkVersion: String"
+      ]
+    },
+    {
+      "symbol": "RavzRegisteredErrorCode",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzRegisteredErrorCode: String, Codable, Sendable, CaseIterable",
+      "members": [
+        "/* 173 registered error cases */"
+      ]
+    },
+    {
+      "symbol": "RavzRuntime",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzRuntime",
+      "members": [
+        "public static func negotiate(_ hello: RavzHostHello"
+      ]
+    },
+    {
+      "symbol": "RavzWireOffset",
+      "kind": "struct",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public struct RavzWireOffset: Codable, Equatable, Sendable",
+      "members": [
+        "public init(unit: RavzWireUnit, value: UInt32)",
+        "public let unit: RavzWireUnit",
+        "public let value: UInt32"
+      ]
+    },
+    {
+      "symbol": "RavzWireUnit",
+      "kind": "enum",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "public enum RavzWireUnit: String, Codable, Sendable",
+      "members": [
+        "case canonical",
+        "case scalar",
+        "case utf16",
+        "case utf8"
+      ]
+    }
+  ]
+}
