@@ -1023,6 +1023,312 @@
       "summary": "Dispose releases all core and wrapper resources; repeated create/dispose cycles reach a bounded memory plateau",
       "since": 1,
       "status": "active"
+    },
+    {
+      "code": "EXT-001",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "syntax",
+      "summary": "Extension manifest malformed or violates its schema",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-002",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Extension id invalid or in a reserved namespace (ravz. / ravz-)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-003",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Registration with the same id but different manifest content",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-004",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "unsupported",
+      "summary": "Extension requires an incompatible extension API range",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-005",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Required dependency missing or unsatisfied",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-006",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Dependency cycle between extensions",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-007",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Contribution kind not declared in manifest capabilities",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-008",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Contribution invalid (builder rejection, missing accessible name or semantics, bad template)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-009",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Name collision (kind, atom, command, UI item) or claim of a reserved name",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-010",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Shortcut (chord) conflict between contributions",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-011",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Input-rule conflict or invalid pattern",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-012",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "internal",
+      "summary": "Extension handler failed (threw or panicked)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-013",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Extension handler returned an invalid outcome",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-014",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Extension handler exceeded its time budget (diagnostic)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-015",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Illegal extension lifecycle transition",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-016",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Re-entrant dispatch attempted from an extension handler",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-017",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "unsupported",
+      "summary": "Schema reconfiguration not permitted after editor creation",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-018",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Document extension kind version differs from installed extension kind version",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-019",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Document uses extension kinds that are not installed (diagnostic)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-020",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "internal",
+      "summary": "Extension quarantined after repeated faults",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-021",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "unsupported",
+      "summary": "Contribution unsupported on this platform (diagnostic)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "EXT-022",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "semantic",
+      "summary": "Operation on a disposed extension or handle",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-EXTENSIONS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many extensions registered",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-MANIFEST-BYTES",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Extension manifest exceeds maximum byte size",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-CONTRIBUTIONS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many contributions of one kind",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-STRING",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Extension string exceeds maximum length",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-TEMPLATE-STEPS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Command template exceeds maximum step count",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-PATTERN",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Input-rule pattern exceeds maximum size or window",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-RULES",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many input rules",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-DEPTH",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Dependency chain exceeds maximum depth",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-DEPENDENCIES",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many dependencies declared",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-DIAGNOSTICS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Diagnostic collection exceeded its bound (truncated)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-UI-ITEMS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many UI items",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-EXT-HANDLERS",
+      "domain": "extension-host",
+      "phase": 5,
+      "class": "limit",
+      "summary": "Too many host handlers declared",
+      "since": 1,
+      "status": "active"
     }
   ]
 }
