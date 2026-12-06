@@ -1,6 +1,6 @@
 # Phase 04 — Performance & Size Budget Reconciliation (`§19`)
 
-- **Baseline File:** [phase4-boundary-baseline.json](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/tests/perf/baselines/phase4-boundary-baseline.json) & [size-report.json](file:///home/abdelrahman/elrayes/2026/projects/ravz-sdk/dist/size-report.json)
+- **Baseline File:** [phase4-boundary-baseline.json](/tests/perf/baselines/phase4-boundary-baseline.json) & [size-report.json](/dist/size-report.json)
 - **Host Environment:** Linux `x86_64` (`12th Gen Intel Core i7-12700H`, 20 logical cores), `rustc 1.100.0`, `Node v26.13.1`, release profile (`opt-level=z`, `lto=true`, `codegen-units=1`, `strip=symbols`).
 - **Mobile Hardware Status:** **UNBASELINED** — Physical iOS (iPhone) and low-end Android hardware latency, cold-start, and RSS budgets are **not measured in this Linux environment** (`§19.3`, `§21.4`, `R-12`) and remain gated on Phase 08 device execution.
 
