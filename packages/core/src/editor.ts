@@ -10,6 +10,13 @@ import type {
 import { assertNoLoneSurrogates, RavzError } from './errors';
 import { createInitialSnapshot } from './events';
 import {
+  assertSafeManifestValue,
+  createExtensionHandlerCallbacks,
+  type CoreHostCallbacks,
+  type ExtensionDefinition,
+  type ExtensionHandlerPort,
+} from './extensions';
+import {
   CONTRACT_BUILD_HASH,
   PROTOCOL_VERSION,
   type BatchEnvelope,
@@ -19,11 +26,15 @@ import {
   type CommandPayload,
   type CoreHello,
   type CreateConfig,
+  type ExtensionKeymapPlatform,
+  type ExtensionQueryResultWire,
   type HostHello,
   type IntentPayload,
+  type KeymapResolveResultWire,
   type LoadMode,
   type ProtocolRequest,
   type RequestResultWire,
+  type UiItemsQueryResultWire,
 } from './generated/protocol';
 import {
   getOrInitSharedCarrier,
@@ -36,11 +47,49 @@ import { CoreStoreController, type RavzExternalStore } from './store';
 const symDispose: symbol =
   (Symbol as unknown as { dispose?: symbol }).dispose ?? Symbol.for('Symbol.dispose');
 
-export interface CreateCoreEditorOptions extends Omit<CreateConfig, 'protocol'> {
-  readonly wasm?: WasmInitOptions;
-  readonly carrier?: RavzWasmCarrier;
-  readonly services?: WasmHostCallbacks;
-  readonly devHooks?: LeakBackstopHooks;
+export interface CoreWasmLoadOptions {
+  readonly wasmBytes?: Uint8Array | ArrayBuffer;
+  readonly wasmUrl?: string | URL;
+  readonly fetchImpl?: (input: string | URL) => Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly headers?: { get(name: string): string | null };
+    arrayBuffer(): Promise<ArrayBuffer>;
+  }>;
+}
+
+export interface CoreLeakDiagnosticsHooks {
+  readonly onUnclosedFinalized?: (handleId: string) => void;
+}
+
+export interface CreateCoreEditorOptions extends Omit<CreateConfig, 'protocol' | 'extensions'> {
+  readonly extensions?: readonly (ExtensionDefinition | Record<string, unknown> | string)[];
+  readonly extensionHandlers?: Readonly<Record<string, ExtensionHandlerPort>>;
+  readonly wasm?: CoreWasmLoadOptions;
+  readonly carrier?: unknown;
+  readonly services?: CoreHostCallbacks;
+  readonly devHooks?: CoreLeakDiagnosticsHooks;
+}
+
+function normalizeExtensionEntry(
+  ext: ExtensionDefinition | Record<string, unknown> | string,
+  label: string,
+): Record<string, unknown> | string {
+  if (typeof ext === 'string') {
+    assertNoLoneSurrogates(ext, label);
+    return ext;
+  }
+  if (
+    typeof ext === 'object' &&
+    ext !== null &&
+    'manifestJson' in ext &&
+    'manifest' in ext &&
+    typeof (ext as ExtensionDefinition).manifestJson === 'string'
+  ) {
+    return (ext as ExtensionDefinition).manifest as unknown as Record<string, unknown>;
+  }
+  assertSafeManifestValue(ext, label);
+  return ext as Record<string, unknown>;
 }
 
 export type CommandDispatchOutcome =
@@ -74,9 +123,9 @@ function validateRequestStrings(req: ProtocolRequest): void {
 
 export async function negotiate(
   hello?: Partial<HostHello>,
-  wasmOptions?: WasmInitOptions,
+  wasmOptions?: CoreWasmLoadOptions,
 ): Promise<CoreHello> {
-  const carrier = await getOrInitSharedCarrier(wasmOptions);
+  const carrier = await getOrInitSharedCarrier(wasmOptions as WasmInitOptions | undefined);
   const fullHello: HostHello = {
     supportedProtocols: hello?.supportedProtocols ?? [PROTOCOL_VERSION],
     contractBuildHash: hello?.contractBuildHash ?? CONTRACT_BUILD_HASH,
@@ -102,22 +151,26 @@ export class RavzCoreEditor {
   private nextBatchCounter = 1;
   private isDisposedFlag = false;
 
+  /** @internal */
   public constructor(
-    carrier: RavzWasmCarrier,
+    carrier: unknown,
     handleId: string,
     initialEvent: BoundaryEventWire,
-    services: WasmHostCallbacks | undefined,
-    devHooks: LeakBackstopHooks | undefined,
+    services: CoreHostCallbacks | undefined,
+    devHooks: CoreLeakDiagnosticsHooks | undefined,
   ) {
-    this.carrier = carrier;
+    const typedCarrier = carrier as RavzWasmCarrier;
+    this.carrier = typedCarrier;
     this.handleId = handleId;
-    this.services = services;
+    this.services = services as WasmHostCallbacks | undefined;
     this.storeCtrl = new CoreStoreController(createInitialSnapshot(initialEvent));
     this.store = this.storeCtrl;
     registerFinalizerBackstop(
       this,
       this.finalizerToken,
-      devHooks ? { carrier, handleId, hooks: devHooks } : { carrier, handleId },
+      devHooks
+        ? { carrier: typedCarrier, handleId, hooks: devHooks as LeakBackstopHooks }
+        : { carrier: typedCarrier, handleId },
     );
   }
 
@@ -225,6 +278,97 @@ export class RavzCoreEditor {
     return unwrapSingleOk(res.results[0]!);
   }
 
+  /** Registers an extension manifest idempotently on a non-schema-contributing post-create path (`§15.2`). */
+  public registerExtension(
+    ext: ExtensionDefinition | Record<string, unknown> | string,
+  ): Record<string, unknown> {
+    const manifest = normalizeExtensionEntry(ext, 'registerExtension.manifest');
+    const res = this.callBatch([{ kind: 'register_extension', payload: { manifest } }]);
+    return unwrapSingleOk(res.results[0]!);
+  }
+
+  /** Activates one extension or all resolved extensions when `extensionId` is omitted (`§8.1`). */
+  public activateExtension(extensionId?: string): Record<string, unknown> {
+    const res = this.callBatch([
+      {
+        kind: 'activate_extension',
+        payload: extensionId !== undefined ? { extensionId } : {},
+      },
+    ]);
+    return unwrapSingleOk(res.results[0]!);
+  }
+
+  /** Deactivates an active extension cleanly (`EXT-015` if non-optional dependents are active). */
+  public deactivateExtension(extensionId: string): Record<string, unknown> {
+    const res = this.callBatch([{ kind: 'deactivate_extension', payload: { extensionId } }]);
+    return unwrapSingleOk(res.results[0]!);
+  }
+
+  /** Terminal disposal of an inactive or faulted extension (`§8.1`). */
+  public disposeExtension(extensionId: string): Record<string, unknown> {
+    const res = this.callBatch([{ kind: 'dispose_extension', payload: { extensionId } }]);
+    return unwrapSingleOk(res.results[0]!);
+  }
+
+  /** Explicitly clears quarantine and re-activates a faulted extension (`§10.4`). */
+  public reenableExtension(extensionId: string): Record<string, unknown> {
+    const res = this.callBatch([{ kind: 'reenable_extension', payload: { extensionId } }]);
+    return unwrapSingleOk(res.results[0]!);
+  }
+
+  /** Dispatches an extension command (`T1` template or `T2` host handler) in ONE crossing (`§9.2`). */
+  public executeExtensionCommand(
+    commandId: string,
+    args?: Record<string, unknown>,
+  ): CommandDispatchOutcome {
+    assertNoLoneSurrogates(commandId, 'commandId');
+    const batchRes = this.callBatch([
+      {
+        kind: 'ext_command',
+        payload: args !== undefined ? { commandId, args } : { commandId },
+      },
+    ]);
+    return mapSingleOutcome(batchRes.results[0]!, batchRes.events);
+  }
+
+  /** Queries extension statuses, topological order, schema fingerprint, and structured diagnostics (`§15.1`). */
+  public queryExtensions(): ExtensionQueryResultWire {
+    const res = this.callBatch([{ kind: 'query_extensions', payload: {} }]);
+    return unwrapSingleOk(res.results[0]!) as unknown as ExtensionQueryResultWire;
+  }
+
+  /** Queries plain-data toolbar/menu/slash UI items with live `enabled`/`active`/`shortcutHint` (`§9.5`). */
+  public queryUiItems(options?: {
+    readonly kind?: string;
+    readonly platform?: ExtensionKeymapPlatform;
+  }): UiItemsQueryResultWire {
+    const res = this.callBatch([
+      {
+        kind: 'query_ui_items',
+        payload: {
+          ...(options?.kind !== undefined ? { kind: options.kind } : {}),
+          ...(options?.platform !== undefined ? { platform: options.platform } : {}),
+        },
+      },
+    ]);
+    return unwrapSingleOk(res.results[0]!) as unknown as UiItemsQueryResultWire;
+  }
+
+  /** Resolves a normalized shortcut chord (or two-stroke sequence) against active extension keymaps (`§9.3`). */
+  public resolveKeymap(
+    chord: string,
+    previousChord?: string | null,
+  ): KeymapResolveResultWire {
+    const res = this.callBatch([
+      {
+        kind: 'resolve_keymap',
+        payload:
+          previousChord !== undefined ? { chord, previousChord } : { chord },
+      },
+    ]);
+    return unwrapSingleOk(res.results[0]!) as unknown as KeymapResolveResultWire;
+  }
+
   public drain(): readonly BoundaryEventWire[] {
     const raw = this.carrier.drain(this.handleId);
     if (!raw.ok) {
@@ -290,7 +434,9 @@ export async function createEditor(options?: CreateCoreEditorOptions): Promise<R
   if (options?.documentJson !== undefined) {
     assertNoLoneSurrogates(options.documentJson, 'CreateConfig.documentJson');
   }
-  const carrier = options?.carrier ?? (await getOrInitSharedCarrier(options?.wasm));
+  const carrier =
+    (options?.carrier as RavzWasmCarrier | undefined) ??
+    (await getOrInitSharedCarrier(options?.wasm as WasmInitOptions | undefined));
 
   // Verify protocol & contractBuildHash negotiation before first create (`BND-015`)
   const neg = carrier.negotiate(
@@ -303,6 +449,10 @@ export async function createEditor(options?: CreateCoreEditorOptions): Promise<R
   if (!neg.ok) {
     throw RavzError.fromWire(neg.error as Parameters<typeof RavzError.fromWire>[0]);
   }
+
+  const normalizedExts = options?.extensions?.map((e, idx) =>
+    normalizeExtensionEntry(e, `CreateConfig.extensions[${idx}]`),
+  );
 
   const wireCfg: CreateConfig = {
     protocol: PROTOCOL_VERSION,
@@ -320,14 +470,31 @@ export async function createEditor(options?: CreateCoreEditorOptions): Promise<R
       ? { enableInputRules: options.enableInputRules }
       : {}),
     ...(options?.limits !== undefined ? { limits: options.limits } : {}),
-    ...(options?.extensions !== undefined ? { extensions: options.extensions } : {}),
+    ...(normalizedExts !== undefined ? { extensions: normalizedExts } : {}),
+    ...(options?.conflictPolicy !== undefined ? { conflictPolicy: options.conflictPolicy } : {}),
+    ...(options?.extensionPlatform !== undefined
+      ? { extensionPlatform: options.extensionPlatform }
+      : {}),
+    ...(options?.includeBuiltinDogfood !== undefined
+      ? { includeBuiltinDogfood: options.includeBuiltinDogfood }
+      : {}),
+    ...(options?.preserveUnknownBlocks !== undefined
+      ? { preserveUnknownBlocks: options.preserveUnknownBlocks }
+      : {}),
   };
 
-  carrier.setActiveCallbacks(options?.services);
+  const mergedServices: CoreHostCallbacks | undefined = options?.extensionHandlers
+    ? createExtensionHandlerCallbacks(options.extensionHandlers, options.services)
+    : options?.services;
+
+  carrier.setActiveCallbacks(mergedServices as WasmHostCallbacks | undefined);
   const raw = carrier.create(JSON.stringify(wireCfg), {
-    hasGeometry: Boolean(options?.services?.onGeometry),
-    hasNotify: Boolean(options?.services?.onNotify),
-    hasEntropy: Boolean(options?.services?.onEntropy),
+    hasGeometry: Boolean(mergedServices?.onGeometry),
+    hasNotify: Boolean(mergedServices?.onNotify),
+    hasEntropy: Boolean(mergedServices?.onEntropy),
+    hasExtensionHandlers: Boolean(
+      mergedServices?.onExtensionHandler || mergedServices?.onExtensionIdentity,
+    ),
   });
   carrier.setActiveCallbacks(undefined);
 
@@ -342,7 +509,7 @@ export async function createEditor(options?: CreateCoreEditorOptions): Promise<R
     carrier,
     created.handle,
     created.initialEvent,
-    options?.services,
+    mergedServices,
     options?.devHooks,
   );
 }

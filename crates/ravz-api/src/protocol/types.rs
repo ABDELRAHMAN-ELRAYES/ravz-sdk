@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 
 use ravz_doc::{BlockId, PropertyMap};
+use ravz_editor::plugins::{KeyPlatform, KeyStroke};
 use ravz_editor::{Command, EditorMode, InputIntent};
+use ravz_extension::{ConflictPolicy, PlatformTarget};
 use ravz_render::{OffsetUnit, ThemeMode};
 
 use crate::errors::ApiError;
@@ -276,7 +278,11 @@ pub struct CreateConfig {
     pub initial_clock_ms: Option<u64>,
     pub enable_input_rules: bool,
     pub limits_override: Option<BoundaryLimits>,
-    pub has_extensions_seam: bool,
+    pub extensions: Vec<String>,
+    pub conflict_policy: ConflictPolicy,
+    pub extension_platform: PlatformTarget,
+    pub include_builtin_dogfood: bool,
+    pub preserve_unknown_blocks: bool,
 }
 
 impl Default for CreateConfig {
@@ -293,7 +299,11 @@ impl Default for CreateConfig {
             initial_clock_ms: None,
             enable_input_rules: false,
             limits_override: None,
-            has_extensions_seam: false,
+            extensions: Vec::new(),
+            conflict_policy: ConflictPolicy::Strict,
+            extension_platform: PlatformTarget::Web,
+            include_builtin_dogfood: false,
+            preserve_unknown_blocks: false,
         }
     }
 }
@@ -381,6 +391,32 @@ pub enum ProtocolRequest {
     MoveCaretLayout {
         direction: String,
     },
+    RegisterExtension {
+        manifest_json: String,
+        activate: bool,
+    },
+    ActivateExtension {
+        extension_id: String,
+    },
+    DeactivateExtension {
+        extension_id: String,
+    },
+    DisposeExtension {
+        extension_id: String,
+    },
+    ReenableExtension {
+        extension_id: String,
+    },
+    ExecuteExtensionCommand {
+        command_id: String,
+        args: PropertyMap,
+    },
+    QueryExtensions,
+    QueryUiItems,
+    ResolveKeymap {
+        strokes: Vec<KeyStroke>,
+        platform: KeyPlatform,
+    },
 }
 
 impl ProtocolRequest {
@@ -390,12 +426,21 @@ impl ProtocolRequest {
             Self::LoadDocument { .. } => RequestKindTag::LoadDocument,
             Self::ReplaceDocument { .. } => RequestKindTag::ReplaceDocument,
             Self::ExportDocument { .. } => RequestKindTag::ExportDocument,
-            Self::Command { .. } | Self::MoveCaretLayout { .. } => RequestKindTag::Command,
+            Self::Command { .. }
+            | Self::MoveCaretLayout { .. }
+            | Self::RegisterExtension { .. }
+            | Self::ActivateExtension { .. }
+            | Self::DeactivateExtension { .. }
+            | Self::DisposeExtension { .. }
+            | Self::ReenableExtension { .. }
+            | Self::ExecuteExtensionCommand { .. } => RequestKindTag::Command,
             Self::Intent { .. } => RequestKindTag::Intent,
             Self::SetSelection { .. } => RequestKindTag::SetSelection,
             Self::Group { .. } => RequestKindTag::Group,
-            Self::QueryCapabilities { .. } => RequestKindTag::QueryCapabilities,
-            Self::QueryState { .. } => RequestKindTag::QueryState,
+            Self::QueryCapabilities { .. } | Self::QueryUiItems | Self::ResolveKeymap { .. } => {
+                RequestKindTag::QueryCapabilities
+            }
+            Self::QueryState { .. } | Self::QueryExtensions => RequestKindTag::QueryState,
             Self::QuerySnapshot => RequestKindTag::QuerySnapshot,
             Self::SetMode { .. } => RequestKindTag::SetMode,
             Self::SetHostInfo { .. } => RequestKindTag::SetHostInfo,

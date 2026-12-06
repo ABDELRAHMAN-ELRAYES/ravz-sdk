@@ -29,6 +29,20 @@ typedef int32_t (*RavzHostGeometryFn)(
 );
 typedef void (*RavzHostNotifyFn)(void* user_data, uint64_t handle_id, uint64_t revision);
 typedef void (*RavzHostDropUserDataFn)(void* user_data);
+typedef int32_t (*RavzHostExtIdentityFn)(
+    void* user_data,
+    const uint8_t* ext_ptr,
+    size_t ext_len,
+    uint8_t* out_ptr,
+    size_t out_cap
+);
+typedef int32_t (*RavzHostExtHandlerFn)(
+    void* user_data,
+    const uint8_t* req_ptr,
+    size_t req_len,
+    uint8_t* resp_ptr,
+    size_t resp_cap
+);
 
 typedef struct RavzHostServicesVTable {
     void* user_data;
@@ -36,6 +50,8 @@ typedef struct RavzHostServicesVTable {
     RavzHostGeometryFn on_geometry;
     RavzHostNotifyFn on_notify;
     RavzHostDropUserDataFn on_drop;
+    RavzHostExtIdentityFn on_ext_identity;
+    RavzHostExtHandlerFn on_ext_handler;
 } RavzHostServicesVTable;
 
 RavzRustBuffer ravz_uniffi_rustbuffer_from_bytes(

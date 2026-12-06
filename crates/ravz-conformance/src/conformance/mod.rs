@@ -29,6 +29,7 @@ pub struct ConformanceReport {
     pub extension_vectors: usize,
     pub render_vectors: usize,
     pub api_vectors: usize,
+    pub ext_vectors: usize,
 }
 
 impl ConformanceReport {
@@ -44,6 +45,7 @@ impl ConformanceReport {
             + self.extension_vectors
             + self.render_vectors
             + self.api_vectors
+            + self.ext_vectors
     }
 }
 
@@ -98,6 +100,16 @@ pub fn run_all_conformance_suites(vectors_root: &Path) -> ConformanceReport {
         if api_dir.exists() {
             for file in walk_sorted_json_files(&api_dir) {
                 report.api_vectors += crate::targets::api::run_api_vector_file(&file);
+            }
+        }
+    }
+
+    #[cfg(feature = "ext-target")]
+    {
+        let ext_v_dir = vectors_root.join("extension");
+        if ext_v_dir.exists() {
+            for file in walk_sorted_json_files(&ext_v_dir) {
+                report.ext_vectors += crate::targets::ext::run_ext_vector_file(&file);
             }
         }
     }

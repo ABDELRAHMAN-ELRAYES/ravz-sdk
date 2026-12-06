@@ -1,0 +1,78 @@
+{
+  "id": "ext-schema-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Custom block acme.alert.banner with NodeView semanticsRole 'note' and convertibleBuiltins ['core.paragraph'] inserts cleanly and renders as note without placeholder fallback.",
+  "description": "Custom block schema + declarative NodeView registers, inserts via template command, and projects with note semantics.",
+  "covers": ["EXT-008"],
+  "requires": ["ext_host.v1"],
+  "tags": ["schema", "node-views"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "seed": "1",
+      "extensions": [
+        {
+          "id": "acme.alert",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["schema", "node_views", "commands"],
+          "contributes": {
+            "blocks": [
+              {
+                "kind": "acme.alert.banner",
+                "kindVersion": 1,
+                "textCapability": "rich",
+                "convertibleBuiltins": ["core.paragraph"],
+                "properties": [
+                  { "name": "severity", "type": "enum", "default": "info", "allowed": ["info", "warn", "danger"] }
+                ]
+              }
+            ],
+            "nodeViews": [
+              {
+                "blockKind": "acme.alert.banner",
+                "semanticsRole": "note",
+                "viewClass": "text",
+                "blockRole": "callout",
+                "contentMapping": "richText",
+                "attrMappings": [{ "propertyKey": "severity", "attrKey": "variant" }]
+              }
+            ],
+            "commands": [
+              {
+                "id": "acme.alert.insert",
+                "template": [
+                  {
+                    "op": "insert_block",
+                    "blockType": "acme.alert.banner",
+                    "properties": { "severity": "warn" },
+                    "initialText": "Heads up"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-sch-1",
+          "onError": "stop",
+          "requests": [
+            { "kind": "ext_command", "payload": { "commandId": "acme.alert.insert", "args": {} } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "exportedBlockKinds": ["core.paragraph", "acme.alert.banner"]
+  }
+}

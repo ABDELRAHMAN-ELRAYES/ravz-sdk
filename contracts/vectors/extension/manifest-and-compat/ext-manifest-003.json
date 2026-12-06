@@ -1,0 +1,46 @@
+{
+  "id": "ext-manifest-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §7.3 (EXT-007 capability declaration contract)",
+  "description": "Contributing commands without declaring the commands capability fails validation with EXT-007.",
+  "covers": [
+    "EXT-007"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "manifest",
+    "capabilities",
+    "error"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "acme.undeclared",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": [],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.undeclared.cmd",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "x"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "expected_error": "EXT-007"
+}

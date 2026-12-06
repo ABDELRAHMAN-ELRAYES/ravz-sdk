@@ -1,0 +1,57 @@
+{
+  "id": "ext-contrib-005",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §8.6 (H-X4 built-in dogfooding through ExtensionHost)",
+  "description": "Enabling includeBuiltinDogfood registers ravz.builtins with Mod+B / Mod+I shortcuts and formatting UI items.",
+  "covers": [
+    "EXT-008"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "contributions",
+    "dogfooding"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "includeBuiltinDogfood": true
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-dogfood",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "query_ui_items",
+              "payload": {}
+            },
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "resolvedOrder": [
+      "ravz.builtins"
+    ],
+    "uiItemIds": [
+      "ravz.builtins.ui_bold",
+      "ravz.builtins.ui_italic"
+    ],
+    "uiShortcutHints": [
+      "Mod+B",
+      "Mod+I"
+    ]
+  }
+}

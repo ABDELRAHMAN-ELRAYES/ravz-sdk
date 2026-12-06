@@ -1,0 +1,60 @@
+{
+  "id": "ext-lifecycle-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Canonical JSON hashing ignores object key order and whitespace, so re-registering an equivalent manifest is a no-op while altering template text changes SHA-256 and triggers EXT-003.",
+  "description": "Re-registering an identical manifest with different key order is idempotent; modified manifest under same ID rejects with EXT-003.",
+  "covers": [
+    "EXT-003"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "lifecycle",
+    "idempotency"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        "{\"id\":\"acme.idem\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[\"commands\"],\"contributes\":{\"commands\":[{\"id\":\"acme.idem.say\",\"template\":[{\"op\":\"insert_text\",\"text\":\"v1\"}]}]}}"
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-idem",
+          "onError": "continue",
+          "requests": [
+            {
+              "kind": "register_extension",
+              "payload": {
+                "manifestJson": "{ \"ravzApi\": \"^1.0\", \"version\": \"1.0.0\", \"id\": \"acme.idem\", \"capabilities\": [\"commands\"], \"contributes\": { \"commands\": [{ \"template\": [{ \"text\": \"v1\", \"op\": \"insert_text\" }], \"id\": \"acme.idem.say\" }] } }",
+                "activate": false
+              }
+            },
+            {
+              "kind": "register_extension",
+              "payload": {
+                "manifestJson": "{\"id\":\"acme.idem\",\"version\":\"1.0.0\",\"ravzApi\":\"^1.0\",\"capabilities\":[\"commands\"],\"contributes\":{\"commands\":[{\"id\":\"acme.idem.say\",\"template\":[{\"op\":\"insert_text\",\"text\":\"v2\"}]}]}}",
+                "activate": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [
+      [
+        "ok",
+        "rejected:EXT-003"
+      ]
+    ]
+  }
+}

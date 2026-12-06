@@ -1,6 +1,5 @@
-// Thin ergonomic Kotlin layer over `libravz_uniffi.so` (`Phase 4 §14.2`, `ADR-B01`, `ADR-B04`, `ADR-B07`).
+// Thin ergonomic Kotlin layer over `libravz_uniffi.so` (`Phase 4 §14.2`, `Phase 5 §12–§13` Freeze Candidate).
 // Contains zero Kotlin Flow, Android View/Compose, or InputConnection logic (owned by Phase 8).
-// Stability tier: experimental (`§7.6`).
 
 package dev.ravz.core
 
@@ -15,6 +14,7 @@ import java.io.Closeable
 import java.lang.ref.Cleaner
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** @tier stable */
 class RavzException(
     val rawCode: String,
     val errorClass: RavzErrorClass,
@@ -82,6 +82,7 @@ internal object RavzUniffiBridge {
     }
 }
 
+/** @tier stable */
 object RavzRuntime {
     fun negotiate(
         helloJson: String =
@@ -96,6 +97,7 @@ object RavzRuntime {
 
 /**
  * Explicit-disposal Kotlin handle (`AutoCloseable` / `Closeable` primary, `Cleaner` backstop only per `§11`).
+ * @tier stable
  */
 class RavzEditor private constructor(val handleId: Long) : AutoCloseable, Closeable {
     private val closed = AtomicBoolean(false)
@@ -126,6 +128,20 @@ class RavzEditor private constructor(val handleId: Long) : AutoCloseable, Closea
         RavzUniffiBridge.checkStatus(st)
         return RavzUniffiBridge.consumeString(out)
     }
+
+    /** Queries registered extension statuses, topological order, and diagnostics (`Phase 5 §15.2`). */
+    fun queryExtensions(): String =
+        call("""{"protocol":"1.0","batchId":"kt-qext","onError":"stop","requests":[{"kind":"query_extensions","payload":{}}]}""")
+
+    /** Queries plain-data UI items (toolbar, menu, slash) from active extensions (`Phase 5 §9.5`). */
+    fun queryUiItems(kind: String? = null): String {
+        val payload = if (kind != null) """{"kind":"$kind"}""" else "{}"
+        return call("""{"protocol":"1.0","batchId":"kt-qui","onError":"stop","requests":[{"kind":"query_ui_items","payload":$payload}]}""")
+    }
+
+    /** Dispatches an extension command (`T1` template or `T2` host handler) (`Phase 5 §9.2`). */
+    fun executeExtensionCommand(commandId: String, argsJson: String = "{}"): String =
+        call("""{"protocol":"1.0","batchId":"kt-extcmd","onError":"stop","requests":[{"kind":"ext_command","payload":{"commandId":"$commandId","args":$argsJson}}]}""")
 
     override fun close() {
         cleanable.clean()

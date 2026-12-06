@@ -42,10 +42,16 @@ fn executes_all_pillar_1_pillar_2_and_render_conformance_vectors() {
         "expected >= 20 Phase 4 api conformance vectors, got {}",
         report.api_vectors
     );
-    assert!(report.total() >= 116);
+    assert!(
+        report.ext_vectors >= 25,
+        "expected >= 25 Phase 5 ext conformance vectors, got {}",
+        report.ext_vectors
+    );
+    assert!(report.total() >= 141);
 
-    // Negative proof (§18.4, §24.4): a deliberately wrong conformance target MUST fail!
+    // Negative proofs (§18.4, §24.4, Phase 5 §17): deliberately wrong conformance targets MUST fail!
     ravz_conformance::targets::api::verify_deliberate_wrong_target_fails(&vectors_dir);
+    ravz_conformance::targets::ext::verify_deliberate_wrong_ext_target_fails(&vectors_dir);
 }
 
 #[test]

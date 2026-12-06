@@ -1,0 +1,82 @@
+{
+  "id": "ext-lifecycle-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §8.1 (EXT-015 active dependent guard)",
+  "description": "Deactivating a base extension while an active dependent requires it is rejected with EXT-015.",
+  "covers": [
+    "EXT-015"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "lifecycle",
+    "dependencies"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "acme.base",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": []
+        },
+        {
+          "id": "acme.child",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "dependencies": [
+            {
+              "id": "acme.base",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-dep-deact",
+          "onError": "continue",
+          "requests": [
+            {
+              "kind": "deactivate_extension",
+              "payload": {
+                "extensionId": "acme.base"
+              }
+            },
+            {
+              "kind": "deactivate_extension",
+              "payload": {
+                "extensionId": "acme.child"
+              }
+            },
+            {
+              "kind": "deactivate_extension",
+              "payload": {
+                "extensionId": "acme.base"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [
+      [
+        "rejected:EXT-015",
+        "ok",
+        "ok"
+      ]
+    ]
+  }
+}

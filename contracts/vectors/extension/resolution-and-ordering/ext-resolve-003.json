@@ -1,0 +1,62 @@
+{
+  "id": "ext-resolve-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §8.4 (EXT-005 optional vs required dependencies)",
+  "description": "Missing optional dependency emits EXT-005 warning while allowing resolution and activation to succeed.",
+  "covers": [
+    "EXT-005"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "resolve",
+    "optional-dep"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "ext.opt_consumer",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "dependencies": [
+            {
+              "id": "ext.absent_helper",
+              "range": "^1.0",
+              "optional": true
+            }
+          ],
+          "capabilities": []
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-opt",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "resolvedOrder": [
+      "ext.opt_consumer"
+    ],
+    "diagnosticCodes": [
+      "EXT-005"
+    ]
+  }
+}

@@ -20,6 +20,8 @@ export interface WasmHostCallbacks {
   readonly onEntropy?: (dest: Uint8Array) => void;
   readonly onGeometry?: (query: HostGeometryCallbackInput) => HostGeometryCallbackAnswer | null;
   readonly onNotify?: (handleId: string, revision: string) => void;
+  readonly onExtensionIdentity?: (extensionId: string) => string | null | undefined;
+  readonly onExtensionHandler?: (requestJson: string) => string;
 }
 
 export interface WasmInitOptions {
@@ -53,7 +55,14 @@ interface RawWasmExports {
   ravz_wasm_result_is_err(boxPtr: number): number;
   ravz_wasm_result_free(boxPtr: number): void;
   ravz_wasm_negotiate(ptr: number, len: number): number;
-  ravz_wasm_create(ptr: number, len: number, hasGeom: number, hasNotify: number, hasEntropy: number): number;
+  ravz_wasm_create(
+    ptr: number,
+    len: number,
+    hasGeom: number,
+    hasNotify: number,
+    hasEntropy: number,
+    hasExtHandlers: number,
+  ): number;
   ravz_wasm_call(handle: bigint, ptr: number, len: number): number;
   ravz_wasm_drain(handle: bigint): number;
   ravz_wasm_dispose(handle: bigint): number;
@@ -70,7 +79,7 @@ export interface RavzWasmCarrier {
   readonly negotiate: (helloJson: string) => WasmRawResult;
   readonly create: (
     configJson: string,
-    flags: { hasGeometry: boolean; hasNotify: boolean; hasEntropy: boolean },
+    flags: { hasGeometry: boolean; hasNotify: boolean; hasEntropy: boolean; hasExtensionHandlers?: boolean },
   ) => WasmRawResult;
   readonly call: (handleId: string, batchJson: string) => WasmRawResult;
   readonly drain: (handleId: string) => WasmRawResult;
@@ -191,6 +200,46 @@ export async function instantiateRavzWasm(options?: WasmInitOptions): Promise<Ra
           activeCallbacks.onNotify(h.toString(10), r.toString(10));
         } catch {
           // Swallow notify observer error
+        }
+      },
+      ravz_host_ext_identity(extPtr: number, extLen: number, outPtr: number, outCap: number): number {
+        try {
+          if (!exportsRef || !activeCallbacks?.onExtensionIdentity) return 0;
+          const extId = textDecoder.decode(new Uint8Array(exportsRef.memory.buffer, extPtr, extLen));
+          const idStr = activeCallbacks.onExtensionIdentity(extId);
+          if (!idStr) return 0;
+          const encoded = textEncoder.encode(idStr);
+          if (encoded.byteLength > outCap) return -1;
+          new Uint8Array(exportsRef.memory.buffer, outPtr, encoded.byteLength).set(encoded);
+          return encoded.byteLength;
+        } catch {
+          return -1;
+        }
+      },
+      ravz_host_ext_handler(reqPtr: number, reqLen: number, respPtr: number, respCap: number): number {
+        if (!exportsRef || !activeCallbacks?.onExtensionHandler) return -1;
+        try {
+          const reqStr = textDecoder.decode(new Uint8Array(exportsRef.memory.buffer, reqPtr, reqLen));
+          const respStr = activeCallbacks.onExtensionHandler(reqStr);
+          const encoded = textEncoder.encode(respStr);
+          if (encoded.byteLength > respCap) return -1;
+          new Uint8Array(exportsRef.memory.buffer, respPtr, encoded.byteLength).set(encoded);
+          return encoded.byteLength;
+        } catch (err) {
+          // Catch any JS host exception before it reaches the WASM frame (§10.2, §15.2, BND-011)
+          const msg = err instanceof Error ? err.message : String(err);
+          const errCode = (err as { code?: string } | null)?.code;
+          const isReentrant = errCode === 'REENTRANT_CALL' || msg.includes('REENTRANT_CALL');
+          const faultJson = JSON.stringify({
+            status: 'fault',
+            faultKind: isReentrant ? 'reentrant' : 'threw',
+            detail: isReentrant ? `REENTRANT_CALL: ${msg}` : msg,
+            elapsedUs: 10,
+          });
+          const encoded = textEncoder.encode(faultJson);
+          if (!exportsRef || encoded.byteLength > respCap) return -1;
+          new Uint8Array(exportsRef.memory.buffer, respPtr, encoded.byteLength).set(encoded);
+          return encoded.byteLength;
         }
       },
     },
@@ -318,6 +367,7 @@ export async function instantiateRavzWasm(options?: WasmInitOptions): Promise<Ra
           flags.hasGeometry ? 1 : 0,
           flags.hasNotify ? 1 : 0,
           flags.hasEntropy ? 1 : 0,
+          flags.hasExtensionHandlers ? 1 : 0,
         ),
       );
     },

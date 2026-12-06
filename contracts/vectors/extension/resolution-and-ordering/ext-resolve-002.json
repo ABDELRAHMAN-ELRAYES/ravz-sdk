@@ -1,0 +1,62 @@
+{
+  "id": "ext-resolve-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "oracle",
+  "description": "Three-node extension dependency cycle is rejected during resolution with EXT-006.",
+  "covers": [
+    "EXT-006"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "resolve",
+    "cycle",
+    "error"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "ext.a",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "dependencies": [
+            {
+              "id": "ext.b",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        },
+        {
+          "id": "ext.b",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "dependencies": [
+            {
+              "id": "ext.c",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        },
+        {
+          "id": "ext.c",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "dependencies": [
+            {
+              "id": "ext.a",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        }
+      ]
+    }
+  },
+  "expected_error": "EXT-006"
+}

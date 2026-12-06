@@ -1,0 +1,56 @@
+{
+  "id": "ext-contrib-003",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Typing ':::alert ' triggers the block_prefix input rule converting core.paragraph into acme.alert.banner and deleting the trigger prefix.",
+  "description": "Linear-time block_prefix input rule converts paragraph to custom alert block on typing trigger prefix and undoes cleanly.",
+  "covers": ["EXT-011"],
+  "requires": ["ext_host.v1"],
+  "tags": ["contributions", "input-rules"],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "enableInputRules": true,
+      "extensions": [
+        {
+          "id": "acme.alert",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": ["schema", "node_views", "input_rules"],
+          "contributes": {
+            "blocks": [
+              { "kind": "acme.alert.banner", "kindVersion": 1, "textCapability": "rich", "convertibleBuiltins": ["core.paragraph"] }
+            ],
+            "nodeViews": [{ "blockKind": "acme.alert.banner", "semanticsRole": "note", "blockRole": "callout" }],
+            "inputRules": [
+              {
+                "id": "acme.alert.prefix",
+                "pattern": { "kind": "block_prefix", "prefix": ":::alert " },
+                "action": { "kind": "convert_block", "blockType": "acme.alert.banner" }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-ir",
+          "onError": "stop",
+          "requests": [
+            { "kind": "intent", "payload": { "intentKind": "insert_text", "text": ":::alert " } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "exportedBlockKinds": ["acme.alert.banner"],
+    "exportedPlainTexts": [""]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "ext-fault-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "Standard Test Handler Pack 'echo_insert' proposes inserting 'echo:world' at the collapsed caret, triggers post-commit 'observe_commits' and 'provide_sample_decorations', and reverts cleanly on Undo.",
+  "description": "T2 host handler echo_insert proposes atomic text insertion, runs commit observer and decoration provider, and undoes cleanly.",
+  "covers": ["EXT-004", "EXT-013"],
+  "requires": ["ext_host.v1", "ext_handlers.v1"],
+  "tags": ["handlers", "proposals", "test-pack"],
+  "input": {
+    "useTestHandlerPack": true,
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "test.pack",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "usesExperimental": true,
+          "capabilities": ["commands", "events", "decorations", "handlers"],
+          "handlers": ["echo_insert", "observe_commits", "provide_sample_decorations"],
+          "contributes": {
+            "commands": [
+              {
+                "id": "test.pack.echo",
+                "params": [{ "name": "text", "type": "string", "default": "ok", "maxBytes": 64 }],
+                "handler": "echo_insert"
+              }
+            ],
+            "events": [{ "id": "test.pack.ev", "topic": "commit", "handler": "observe_commits" }],
+            "decorations": [{ "id": "test.pack.dec", "handler": "provide_sample_decorations", "maxDecorations": 8 }]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-h-ok",
+          "onError": "stop",
+          "requests": [
+            { "kind": "ext_command", "payload": { "commandId": "test.pack.echo", "args": { "text": "world" } } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } },
+            { "kind": "command", "payload": { "name": "Undo" } },
+            { "kind": "export_document", "payload": { "includeFingerprint": false } }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "exportedPlainTexts": ["echo:world", ""]
+  }
+}

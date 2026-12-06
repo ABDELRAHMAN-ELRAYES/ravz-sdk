@@ -12,12 +12,13 @@ workspace = true
 
 [features]
 default = []
-testing = ["ravz-render/testing"]
+testing = ["ravz-render/testing", "ravz-extension/testing"]
 
 [dependencies]
 ravz-doc = { path = "../ravz-doc" }
 ravz-editor = { path = "../ravz-editor" }
 ravz-render = { path = "../ravz-render" }
+ravz-extension = { path = "../ravz-extension" }
 
 [dev-dependencies]
 ravz-api = { path = ".", features = ["testing"] }

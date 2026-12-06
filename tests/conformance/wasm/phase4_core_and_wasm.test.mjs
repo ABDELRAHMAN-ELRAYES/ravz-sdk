@@ -39,6 +39,8 @@ test('WASM binary import/export allow-lists & zero testing symbols in release (ย
   const imports = WebAssembly.Module.imports(mod).map((i) => `${i.module}.${i.name}`).sort();
   const allowedImports = [
     'ravz_host.ravz_host_entropy',
+    'ravz_host.ravz_host_ext_handler',
+    'ravz_host.ravz_host_ext_identity',
     'ravz_host.ravz_host_geometry',
     'ravz_host.ravz_host_notify',
   ];
@@ -69,9 +71,10 @@ test('WASM binary import/export allow-lists & zero testing symbols in release (ย
 test('SSR/Node bare import safety, URL MIME fallback, load error, and zero stable exports (ยง13.3, ยง7.6)', async () => {
   assert.equal(typeof globalThis.window, 'undefined');
   assert.equal(typeof globalThis.document, 'undefined');
-  for (const item of CORE_EXPORT_MANIFEST) {
-    assert.notEqual(item.tier, 'stable');
-  }
+  const stableItems = CORE_EXPORT_MANIFEST.filter((i) => i.tier === 'stable');
+  const expItems = CORE_EXPORT_MANIFEST.filter((i) => i.tier === 'experimental');
+  assert.ok(stableItems.length >= 10, 'Phase 5 freeze candidate promotes core runtime exports to stable');
+  assert.ok(expItems.some((i) => i.symbol === 'createExtensionHandlerCallbacks'));
 
   // Test wasmUrl with wrong MIME type (application/octet-stream) falling back to arrayBuffer() (ยง13.3)
   const rawBytes = fs.readFileSync(WASM_PATH);

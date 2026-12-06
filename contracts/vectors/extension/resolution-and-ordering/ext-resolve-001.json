@@ -1,0 +1,102 @@
+{
+  "id": "ext-resolve-001",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "oracle",
+  "description": "Diamond dependency graph resolves in topological + (priority DESC, id ASC) order identically regardless of registration order.",
+  "covers": [
+    "EXT-005"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "resolve",
+    "determinism"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensions": [
+        {
+          "id": "ext.top",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 100,
+          "dependencies": [
+            {
+              "id": "ext.high",
+              "range": "^1.0"
+            },
+            {
+              "id": "ext.low",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        },
+        {
+          "id": "ext.low",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 10,
+          "dependencies": [
+            {
+              "id": "ext.base",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        },
+        {
+          "id": "ext.high",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 50,
+          "dependencies": [
+            {
+              "id": "ext.base",
+              "range": "^1.0"
+            }
+          ],
+          "capabilities": []
+        },
+        {
+          "id": "ext.base",
+          "version": "1.2.0",
+          "ravzApi": "^1.0",
+          "priority": 0,
+          "capabilities": []
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "check_reverse_registration_order"
+      },
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-res",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "resolvedOrder": [
+      "ext.base",
+      "ext.high",
+      "ext.low",
+      "ext.top"
+    ],
+    "reversedMatchesForward": true
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "ext-conflict-002",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "oracle",
+  "description": "Under lenient conflictPolicy, higher-priority extension wins Mod+Shift+K with EXT-010 warning, and deactivating winner restores shadowed loser.",
+  "covers": [
+    "EXT-010"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "conflicts",
+    "lenient"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "conflictPolicy": "lenient",
+      "extensions": [
+        {
+          "id": "acme.loser",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 10,
+          "capabilities": [
+            "commands",
+            "keymaps"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.loser.run",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "L"
+                  }
+                ]
+              }
+            ],
+            "keymaps": [
+              {
+                "id": "acme.loser.km",
+                "chord": "Mod+Shift+K",
+                "command": "acme.loser.run"
+              }
+            ]
+          }
+        },
+        {
+          "id": "acme.winner",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "priority": 100,
+          "capabilities": [
+            "commands",
+            "keymaps"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.winner.run",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "W"
+                  }
+                ]
+              }
+            ],
+            "keymaps": [
+              {
+                "id": "acme.winner.km",
+                "chord": "Mod+Shift+K",
+                "command": "acme.winner.run"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-lenient",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "resolve_keymap",
+              "payload": {
+                "platform": "standard",
+                "strokes": [
+                  {
+                    "key": "K",
+                    "ctrl": true,
+                    "meta": false,
+                    "alt": false,
+                    "shift": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "deactivate_extension",
+              "payload": {
+                "extensionId": "acme.winner"
+              }
+            },
+            {
+              "kind": "resolve_keymap",
+              "payload": {
+                "platform": "standard",
+                "strokes": [
+                  {
+                    "key": "K",
+                    "ctrl": true,
+                    "meta": false,
+                    "alt": false,
+                    "shift": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "diagnosticCodes": [
+      "EXT-010"
+    ],
+    "keymapMatches": [
+      "acme.winner.run",
+      "acme.loser.run"
+    ]
+  }
+}

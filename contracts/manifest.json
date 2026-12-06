@@ -43,6 +43,12 @@
       "path": "contracts/vectors/api",
       "schema": "contracts/schemas/v1/vector.schema.json",
       "version": 1
+    },
+    {
+      "name": "extension-vectors",
+      "path": "contracts/vectors/extension",
+      "schema": "contracts/schemas/v1/vector.schema.json",
+      "version": 1
     }
   ],
   "generators": [

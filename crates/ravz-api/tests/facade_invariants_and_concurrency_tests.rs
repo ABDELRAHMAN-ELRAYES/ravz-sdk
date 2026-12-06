@@ -63,16 +63,36 @@ fn extract_export_doc_json(rt: &RavzRuntime, h: HandleId, batch_id: &str) -> Str
 }
 
 #[test]
-fn export_manifest_has_zero_stable_items_before_phase5() {
+fn export_manifest_enforces_phase5_tiered_freeze_candidate() {
     assert!(!EXPORT_MANIFEST.is_empty());
+    let mut stable_count = 0usize;
+    let mut experimental_count = 0usize;
+    let mut internal_count = 0usize;
+    let mut seen = std::collections::BTreeSet::new();
     for entry in EXPORT_MANIFEST {
-        assert_ne!(
-            entry.tier,
-            ExportTier::Stable,
-            "symbol '{}' must not be tiered Stable before Phase 5 freeze (§7.6)",
+        assert!(
+            seen.insert(entry.symbol),
+            "duplicate symbol '{}' in EXPORT_MANIFEST",
             entry.symbol
         );
+        match entry.tier {
+            ExportTier::Stable => stable_count += 1,
+            ExportTier::Experimental => experimental_count += 1,
+            ExportTier::Internal => internal_count += 1,
+        }
     }
+    assert!(
+        stable_count >= 35,
+        "Phase 5 freeze candidate must classify reviewed core/T1 exports as Stable"
+    );
+    assert!(
+        experimental_count >= 10,
+        "T2 handlers and host services must remain Experimental"
+    );
+    assert_eq!(
+        internal_count, 4,
+        "Only the 4 #[doc(hidden)] carrier helpers may be Internal"
+    );
 }
 
 #[test]
@@ -135,17 +155,17 @@ fn negotiation_enforces_version_build_hash_and_capabilities_bnd_015() {
         .unwrap_err();
     assert_eq!(bad_cap.code, codes::UNSUPPORTED_CAPABILITY);
 
-    // CreateConfig with extensions seam -> UNSUPPORTED_CAPABILITY
+    // CreateConfig with malformed extension manifest -> EXT-001
     let ext_err = rt
         .create(
             CreateConfig {
-                has_extensions_seam: true,
+                extensions: vec!["{ malformed".to_owned()],
                 ..CreateConfig::default()
             },
             HostServices::default(),
         )
         .unwrap_err();
-    assert_eq!(ext_err.code, codes::UNSUPPORTED_CAPABILITY);
+    assert_eq!(ext_err.code, codes::EXT_001);
 }
 
 #[test]
@@ -849,6 +869,7 @@ fn host_callbacks_no_lock_held_reentrancy_validation_and_threads_bnd_007_008_019
                 geometry: Some(geom),
                 notify: Some(Arc::new(NotifyProbe(Arc::clone(&notify_count)))),
                 entropy: None,
+                ..HostServices::default()
             },
         )
         .unwrap();

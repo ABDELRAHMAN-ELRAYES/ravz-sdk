@@ -1,0 +1,101 @@
+{
+  "id": "ext-lifecycle-004",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "spec",
+  "citation": "Phase 5 §8.5 (EXT-017 schema sealed at editor creation)",
+  "description": "Dynamic post-creation registration succeeds for command/UI extensions and rejects schema-bearing extensions with EXT-017.",
+  "covers": [
+    "EXT-017"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "lifecycle",
+    "schema-seal"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0"
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-dyn",
+          "onError": "continue",
+          "requests": [
+            {
+              "kind": "register_extension",
+              "payload": {
+                "manifest": {
+                  "id": "acme.dyn_cmd",
+                  "version": "1.0.0",
+                  "ravzApi": "^1.0",
+                  "capabilities": [
+                    "commands"
+                  ],
+                  "contributes": {
+                    "commands": [
+                      {
+                        "id": "acme.dyn_cmd.insert",
+                        "template": [
+                          {
+                            "op": "insert_text",
+                            "text": "dyn"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "activate": true
+              }
+            },
+            {
+              "kind": "register_extension",
+              "payload": {
+                "manifest": {
+                  "id": "acme.dyn_schema",
+                  "version": "1.0.0",
+                  "ravzApi": "^1.0",
+                  "capabilities": [
+                    "schema"
+                  ],
+                  "contributes": {
+                    "blocks": [
+                      {
+                        "kind": "acme.dyn_schema.box",
+                        "kindVersion": 1,
+                        "textCapability": "rich"
+                      }
+                    ]
+                  }
+                },
+                "activate": true
+              }
+            },
+            {
+              "kind": "ext_command",
+              "payload": {
+                "commandId": "acme.dyn_cmd.insert",
+                "args": {}
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "stepStatuses": [
+      [
+        "ok",
+        "rejected:EXT-017",
+        "ok"
+      ]
+    ]
+  }
+}

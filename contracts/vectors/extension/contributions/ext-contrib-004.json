@@ -1,0 +1,111 @@
+{
+  "id": "ext-contrib-004",
+  "contract_version": 1,
+  "area": "ext",
+  "provenance": "hand-derived",
+  "rationale": "On platform ios, web-only UI item emits EXT-021 warning and is omitted, while universal UI item appears with derived shortcutHint 'Mod+Shift+D'.",
+  "description": "query_ui_items returns ordered items with derived shortcutHint and omits non-applicable platform items with EXT-021 warning.",
+  "covers": [
+    "EXT-021"
+  ],
+  "requires": [
+    "ext_host.v1"
+  ],
+  "tags": [
+    "contributions",
+    "ui-items",
+    "platform"
+  ],
+  "input": {
+    "create": {
+      "protocol": "1.0",
+      "extensionPlatform": "ios",
+      "extensions": [
+        {
+          "id": "acme.ui",
+          "version": "1.0.0",
+          "ravzApi": "^1.0",
+          "capabilities": [
+            "commands",
+            "keymaps",
+            "ui_items"
+          ],
+          "contributes": {
+            "commands": [
+              {
+                "id": "acme.ui.insert_date",
+                "template": [
+                  {
+                    "op": "insert_text",
+                    "text": "2026"
+                  }
+                ]
+              }
+            ],
+            "keymaps": [
+              {
+                "id": "acme.ui.km_date",
+                "chord": "Mod+Shift+D",
+                "command": "acme.ui.insert_date"
+              }
+            ],
+            "uiItems": [
+              {
+                "id": "acme.ui.btn_date",
+                "kind": "button",
+                "command": "acme.ui.insert_date",
+                "label": "Date",
+                "accessibleName": "Insert date",
+                "group": "insert",
+                "order": 5
+              },
+              {
+                "id": "acme.ui.btn_web_print",
+                "kind": "button",
+                "command": "acme.ui.insert_date",
+                "label": "Print",
+                "accessibleName": "Print page",
+                "platforms": [
+                  "web"
+                ],
+                "group": "insert",
+                "order": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "steps": [
+      {
+        "op": "call",
+        "batch": {
+          "protocol": "1.0",
+          "batchId": "b-ui",
+          "onError": "stop",
+          "requests": [
+            {
+              "kind": "query_ui_items",
+              "payload": {}
+            },
+            {
+              "kind": "query_extensions",
+              "payload": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "uiItemIds": [
+      "acme.ui.btn_date"
+    ],
+    "uiShortcutHints": [
+      "Mod+Shift+D"
+    ],
+    "diagnosticCodes": [
+      "EXT-021"
+    ]
+  }
+}

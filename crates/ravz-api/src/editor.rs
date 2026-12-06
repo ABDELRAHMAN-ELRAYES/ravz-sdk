@@ -1,5 +1,6 @@
 //! `RavzRuntime` & per-editor execution orchestrator (`§7`, `§8`, `§9`, `§10`, `BND-001`..`020`).
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
@@ -7,10 +8,16 @@ use ravz_doc::kernel::{ChangeSet, Selection, SelectionDirection, TextPosition};
 use ravz_doc::{
     builtin, codes, compute_document_fingerprint, decode_document_with_limits_and_cancel,
     decode_document_with_mode, encode_document_with_limits, BlockRegistry, CancellationHook,
-    CodecLimits, Document, LoadMode, NewBlock, ParentId, SeededIdGenerator,
+    CodecLimits, Document, LoadMode, NewBlock, ParentId, PropertyMap, SeededIdGenerator,
+    UnknownBlockPolicy,
 };
 use ravz_editor::{
     Capabilities, EditorConfig, EditorEngine, EditorMode, InputIntent, SnapDirection,
+};
+use ravz_extension::{
+    inspect_document_extension_compat, stamp_document_extension_requirements, CommitEventView,
+    DiagnosticSink, ExtCommandRunOutcome, ExtensionHost, ExtensionHostConfig, ExtensionLimits,
+    ExtensionManifest, HandlerPort, PreparedCommandCall, StagedPlanSlot,
 };
 use ravz_render::{
     encode_reset_update_canonical, encode_selection_view_json, encode_update_canonical,
@@ -20,6 +27,10 @@ use ravz_render::{
 use crate::batch::BatchReplayCache;
 use crate::errors::{is_not_applicable_editor_error, ApiError};
 use crate::events::EventStreamManager;
+use crate::ext_bridge::{
+    encode_query_extensions_canonical, encode_ui_items_canonical, ext_diag_to_api_error,
+    extract_assembled_meta, WireExtensionHandlerPort,
+};
 use crate::fault::{LifecycleState, RecoveryCache, RequestKindTag};
 use crate::handles::{EditorSlot, HandleId, HandleRegistry};
 use crate::panic_guard::{catch_panic, catch_panic_result};
@@ -52,6 +63,12 @@ struct ManagedEditor {
     replay_cache: BatchReplayCache,
     cancellations: CancellationRegistry,
     services: HostServices,
+    enable_input_rules: bool,
+    ext_host: Option<ExtensionHost>,
+    ext_staged_slot: Option<StagedPlanSlot>,
+    ext_assembled_meta: Option<(String, Vec<String>)>,
+    ext_kind_versions: BTreeMap<String, (String, u32)>,
+    ext_id_gen: SeededIdGenerator,
 }
 
 /// Output returned on successful [`RavzRuntime::create`] containing the new [`HandleId`] and its
@@ -153,6 +170,8 @@ impl RavzRuntime {
             "services.geometry.v1".to_owned(),
             "services.notify.v1".to_owned(),
             "services.entropy.v1".to_owned(),
+            "ext_host.v1".to_owned(),
+            "ext_handlers.v1".to_owned(),
         ];
         #[cfg(any(test, feature = "testing"))]
         {
@@ -217,13 +236,6 @@ impl RavzRuntime {
         let res = catch_panic_result(|| {
             self.check_armed_entry_panic(2);
             validate_protocol_field(&cfg.protocol)?;
-            if cfg.has_extensions_seam {
-                return Err(ApiError::new(
-                    codes::UNSUPPORTED_CAPABILITY,
-                    "extensions seam is reserved for Phase 5 and inert in Phase 4",
-                )
-                .with_ctx("seam", "extensions"));
-            }
             let effective_limits = match cfg.limits_override {
                 Some(lim) => {
                     lim.validate()?;
@@ -233,33 +245,160 @@ impl RavzRuntime {
             };
 
             let mut id_gen = build_id_generator(cfg.seed, services.entropy.as_ref())?;
+            let ext_id_gen = SeededIdGenerator::new(cfg.seed.unwrap_or(1).max(1) ^ 0x55AA_55AA, 1);
             let clock = MonotonicHostClock::new(cfg.initial_clock_ms.unwrap_or(0));
-            let registry = BlockRegistry::with_builtins();
-            let views = Arc::new(ViewRegistry::with_builtins(&registry)?);
 
-            let doc = if let Some(raw_bytes) = &cfg.document_bytes {
-                let text = std::str::from_utf8(raw_bytes)
-                    .map_err(|_| ApiError::invalid_arg("documentBytesBase64 is invalid UTF-8"))?;
-                decode_initial_doc(text, cfg.load_mode, &registry, &effective_limits, None)?.0
-            } else if let Some(doc_json) = &cfg.document_json {
-                decode_initial_doc(doc_json, cfg.load_mode, &registry, &effective_limits, None)?.0
+            let has_ext_config = !cfg.extensions.is_empty()
+                || cfg.include_builtin_dogfood
+                || cfg.preserve_unknown_blocks;
+
+            let (
+                mut engine,
+                views,
+                ext_host,
+                ext_staged_slot,
+                ext_assembled_meta,
+                ext_kind_versions,
+            ) = if !has_ext_config {
+                // Zero-extension fast path (`Phase 5 §18.1` — zero allocations or branches added):
+                let registry = BlockRegistry::with_builtins();
+                let views = Arc::new(ViewRegistry::with_builtins(&registry)?);
+                let doc = if let Some(raw_bytes) = &cfg.document_bytes {
+                    let text = std::str::from_utf8(raw_bytes).map_err(|_| {
+                        ApiError::invalid_arg("documentBytesBase64 is invalid UTF-8")
+                    })?;
+                    decode_initial_doc(text, cfg.load_mode, &registry, &effective_limits, None)?.0
+                } else if let Some(doc_json) = &cfg.document_json {
+                    decode_initial_doc(doc_json, cfg.load_mode, &registry, &effective_limits, None)?
+                        .0
+                } else {
+                    let mut d = Document::with_generator(&mut id_gen);
+                    d.insert_block(
+                        ParentId::Root,
+                        None,
+                        NewBlock::paragraph(""),
+                        &registry,
+                        &mut id_gen,
+                    )?;
+                    d
+                };
+                let ed_cfg = EditorConfig {
+                    enable_input_rules: cfg.enable_input_rules,
+                    ..EditorConfig::default()
+                };
+                let engine = EditorEngine::new(doc, registry, id_gen, clock.clone(), ed_cfg)?;
+                (engine, views, None, None, None, BTreeMap::new())
             } else {
-                let mut d = Document::with_generator(&mut id_gen);
-                d.insert_block(
-                    ParentId::Root,
-                    None,
-                    NewBlock::paragraph(""),
-                    &registry,
-                    &mut id_gen,
+                // Extension-enabled creation (`Phase 5 §8, §9, §15`):
+                let host_cfg = ExtensionHostConfig {
+                    platform: cfg.extension_platform,
+                    conflict_policy: cfg.conflict_policy,
+                    ..ExtensionHostConfig::default()
+                };
+                let mut host = if cfg.include_builtin_dogfood {
+                    ExtensionHost::with_dogfooded_builtins(host_cfg)
+                        .map_err(|d| ext_diag_to_api_error(&d))?
+                } else {
+                    ExtensionHost::new(host_cfg)
+                };
+
+                for raw_m in &cfg.extensions {
+                    let parsed = ExtensionManifest::parse_json(raw_m, &ExtensionLimits::default())
+                        .map_err(|d| ext_diag_to_api_error(&d))?;
+                    let port = resolve_handler_port_for_manifest(
+                        &parsed,
+                        &services,
+                        effective_limits.max_callback_result_bytes,
+                    );
+                    host.register_manifest(parsed, port)
+                        .map_err(|d| ext_diag_to_api_error(&d))?;
+                }
+                if !cfg.extensions.is_empty() || cfg.include_builtin_dogfood {
+                    host.resolve().map_err(|d| ext_diag_to_api_error(&d))?;
+                    host.activate_all().map_err(|d| ext_diag_to_api_error(&d))?;
+                }
+                host.seal_schema();
+
+                let (assembled, views_reg) = host
+                    .assemble_schema_and_views(true)
+                    .map_err(|d| ext_diag_to_api_error(&d))?;
+                let meta_pair = extract_assembled_meta(&assembled);
+                let kind_vers = assembled.kind_versions.clone();
+                let mut registry = assembled.block_registry;
+                if !cfg.preserve_unknown_blocks
+                    && cfg.extensions.is_empty()
+                    && !cfg.include_builtin_dogfood
+                {
+                    registry.set_unknown_block_policy(UnknownBlockPolicy::Reject);
+                }
+                let views = Arc::new(views_reg);
+
+                let doc = if let Some(raw_bytes) = &cfg.document_bytes {
+                    let text = std::str::from_utf8(raw_bytes).map_err(|_| {
+                        ApiError::invalid_arg("documentBytesBase64 is invalid UTF-8")
+                    })?;
+                    decode_initial_doc(text, cfg.load_mode, &registry, &effective_limits, None)?.0
+                } else if let Some(doc_json) = &cfg.document_json {
+                    decode_initial_doc(doc_json, cfg.load_mode, &registry, &effective_limits, None)?
+                        .0
+                } else {
+                    let mut d = Document::with_generator(&mut id_gen);
+                    d.insert_block(
+                        ParentId::Root,
+                        None,
+                        NewBlock::paragraph(""),
+                        &registry,
+                        &mut id_gen,
+                    )?;
+                    d
+                };
+
+                // Record document <-> extension compatibility warnings (`EXT-018`, `EXT-019`)
+                let active_ids: BTreeSet<String> = host
+                    .statuses()
+                    .into_iter()
+                    .filter(|s| s.state == ravz_extension::LifecycleState::Active)
+                    .map(|s| s.id)
+                    .collect();
+                let mut compat_sink = DiagnosticSink::new(64);
+                let _ = inspect_document_extension_compat(
+                    &doc,
+                    &active_ids,
+                    &kind_vers,
+                    &mut compat_sink,
+                );
+                for d in compat_sink.into_vec() {
+                    host.push_diagnostic(d);
+                }
+
+                let (schema_for_bridge, _) = host
+                    .assemble_schema_and_views(true)
+                    .map_err(|d| ext_diag_to_api_error(&d))?;
+                let (bridge, staged_slot) = host.build_editor_extension_bridge_for_schema(
+                    Arc::new(schema_for_bridge.block_registry),
+                );
+                let ed_cfg = EditorConfig {
+                    enable_input_rules: cfg.enable_input_rules,
+                    ..EditorConfig::default()
+                };
+                let engine = EditorEngine::new_with_extensions(
+                    doc,
+                    registry,
+                    vec![bridge],
+                    id_gen,
+                    clock.clone(),
+                    ed_cfg,
                 )?;
-                d
+                (
+                    engine,
+                    views,
+                    Some(host),
+                    Some(staged_slot),
+                    Some(meta_pair),
+                    kind_vers,
+                )
             };
 
-            let ed_cfg = EditorConfig {
-                enable_input_rules: cfg.enable_input_rules,
-                ..EditorConfig::default()
-            };
-            let mut engine = EditorEngine::new(doc, registry, id_gen, clock.clone(), ed_cfg)?;
             if cfg.editor_mode == EditorMode::ReadOnly {
                 engine.set_mode(EditorMode::ReadOnly);
             }
@@ -316,6 +455,12 @@ impl RavzRuntime {
                 replay_cache: BatchReplayCache::default(),
                 cancellations: cancellations.clone(),
                 services,
+                enable_input_rules: cfg.enable_input_rules,
+                ext_host,
+                ext_staged_slot,
+                ext_assembled_meta,
+                ext_kind_versions,
+                ext_id_gen,
             };
             let slot = self
                 .handles
@@ -636,6 +781,9 @@ fn execute_single_request_on_slot(
     if let ProtocolRequest::MoveCaretLayout { direction } = req {
         return execute_move_caret_layout_unlocked(slot, handle, direction);
     }
+    if let ProtocolRequest::ExecuteExtensionCommand { command_id, args } = req {
+        return execute_ext_command_unlocked(slot, handle, command_id, args);
+    }
     if let ProtocolRequest::FaultInject {
         target: FaultTargetWire::TriggerHostCallbackCheck,
     } = req
@@ -847,6 +995,7 @@ fn execute_locked_request(
                 | ProtocolRequest::ReplaceDocument { .. }
                 | ProtocolRequest::ExportDocument { .. }
                 | ProtocolRequest::QueryState { .. }
+                | ProtocolRequest::QueryExtensions
         )
     {
         return Ok((
@@ -895,6 +1044,24 @@ fn execute_locked_request(
                     ))
                 }
             };
+            if let Some(host) = ed.ext_host.as_mut() {
+                let active_ids: BTreeSet<String> = host
+                    .statuses()
+                    .into_iter()
+                    .filter(|s| s.state == ravz_extension::LifecycleState::Active)
+                    .map(|s| s.id)
+                    .collect();
+                let mut compat_sink = DiagnosticSink::new(64);
+                let _ = inspect_document_extension_compat(
+                    &doc,
+                    &active_ids,
+                    &ed.ext_kind_versions,
+                    &mut compat_sink,
+                );
+                for d in compat_sink.into_vec() {
+                    host.push_diagnostic(d);
+                }
+            }
             let cs = match ed.engine.replace_document(doc) {
                 Ok(cs) => cs,
                 Err(e) => {
@@ -949,14 +1116,27 @@ fn execute_locked_request(
                     ed.recovery.last_committed_revision(),
                 )
             } else {
-                let encoded = encode_document_with_limits(
-                    ed.engine.document(),
-                    &CodecLimits {
-                        max_payload_bytes: ed.limits.max_request_bytes,
-                        ..CodecLimits::default()
-                    },
-                )
-                .map_err(ApiError::from)?;
+                let encoded = if ed.ext_kind_versions.is_empty() {
+                    encode_document_with_limits(
+                        ed.engine.document(),
+                        &CodecLimits {
+                            max_payload_bytes: ed.limits.max_request_bytes,
+                            ..CodecLimits::default()
+                        },
+                    )
+                    .map_err(ApiError::from)?
+                } else {
+                    let mut stamped = ed.engine.document().clone();
+                    stamp_document_extension_requirements(&mut stamped, &ed.ext_kind_versions);
+                    encode_document_with_limits(
+                        &stamped,
+                        &CodecLimits {
+                            max_payload_bytes: ed.limits.max_request_bytes,
+                            ..CodecLimits::default()
+                        },
+                    )
+                    .map_err(ApiError::from)?
+                };
                 (encoded, ed.engine.state().revision)
             };
             let mut data = String::from("{\"documentJson\":");
@@ -1011,8 +1191,26 @@ fn execute_locked_request(
                     ))
                 }
             };
+            let is_insert_text = matches!(&resolved_intent, InputIntent::InsertText { .. });
             match ed.engine.dispatch_intent(resolved_intent) {
-                Ok(cs) => finalize_mutation_events(ed, &cs, "{\"applied\":true}".to_owned()),
+                Ok(mut cs) => {
+                    if is_insert_text && ed.enable_input_rules {
+                        if let (Some(host), Some(slot)) = (&ed.ext_host, &ed.ext_staged_slot) {
+                            if let Some((_rule_id, rule_plan)) =
+                                host.match_input_rules(ed.engine.state())
+                            {
+                                if let Ok(rule_cs) = ed
+                                    .engine
+                                    .dispatch_command(slot.stage_into_command(rule_plan))
+                                {
+                                    cs = rule_cs;
+                                }
+                            }
+                        }
+                    }
+                    run_post_commit_ext_hooks_in_proc(ed, None, cs.selection_changed);
+                    finalize_mutation_events(ed, &cs, "{\"applied\":true}".to_owned())
+                }
                 Err(err) if is_not_applicable_editor_error(&err) => Ok((
                     RequestResult::NotApplicable {
                         reason: err.to_string(),
@@ -1243,6 +1441,595 @@ fn execute_locked_request(
         ProtocolRequest::MoveCaretLayout { .. } => Err(ApiError::invalid_arg(
             "MoveCaretLayout inside group is unsupported",
         )),
+        ProtocolRequest::RegisterExtension {
+            manifest_json,
+            activate,
+        } => execute_register_extension_locked(ed, manifest_json, *activate),
+        ProtocolRequest::ActivateExtension { extension_id } => {
+            ensure_ext_host_initialized(ed)?;
+            let host = ed
+                .ext_host
+                .as_mut()
+                .ok_or_else(|| ApiError::invalid_arg("extension host missing"))?;
+            if host.resolved_order().is_empty() {
+                if let Err(d) = host.resolve() {
+                    return Ok((
+                        RequestResult::Rejected {
+                            error: ext_diag_to_api_error(&d),
+                        },
+                        Vec::new(),
+                        SliceFlags::default(),
+                    ));
+                }
+            }
+            match host.activate(extension_id) {
+                Ok(()) => Ok((
+                    RequestResult::Ok {
+                        data_json: format!(
+                            "{{\"extensionId\":\"{extension_id}\",\"state\":\"active\"}}"
+                        ),
+                    },
+                    Vec::new(),
+                    SliceFlags {
+                        capabilities: true,
+                        ..SliceFlags::default()
+                    },
+                )),
+                Err(d) => Ok((
+                    RequestResult::Rejected {
+                        error: ext_diag_to_api_error(&d),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                )),
+            }
+        }
+        ProtocolRequest::DeactivateExtension { extension_id } => {
+            let Some(host) = ed.ext_host.as_mut() else {
+                return Ok((
+                    RequestResult::Rejected {
+                        error: ApiError::new(codes::EXT_015, "extension is not registered"),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                ));
+            };
+            match host.deactivate(extension_id) {
+                Ok(()) => Ok((
+                    RequestResult::Ok {
+                        data_json: format!(
+                            "{{\"extensionId\":\"{extension_id}\",\"state\":\"inactive\"}}"
+                        ),
+                    },
+                    Vec::new(),
+                    SliceFlags {
+                        capabilities: true,
+                        ..SliceFlags::default()
+                    },
+                )),
+                Err(d) => Ok((
+                    RequestResult::Rejected {
+                        error: ext_diag_to_api_error(&d),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                )),
+            }
+        }
+        ProtocolRequest::DisposeExtension { extension_id } => {
+            let Some(host) = ed.ext_host.as_mut() else {
+                return Ok((
+                    RequestResult::Rejected {
+                        error: ApiError::new(codes::EXT_022, "extension is not registered"),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                ));
+            };
+            match host.dispose(extension_id) {
+                Ok(()) => Ok((
+                    RequestResult::Ok {
+                        data_json: format!(
+                            "{{\"extensionId\":\"{extension_id}\",\"state\":\"disposed\"}}"
+                        ),
+                    },
+                    Vec::new(),
+                    SliceFlags {
+                        capabilities: true,
+                        ..SliceFlags::default()
+                    },
+                )),
+                Err(d) => Ok((
+                    RequestResult::Rejected {
+                        error: ext_diag_to_api_error(&d),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                )),
+            }
+        }
+        ProtocolRequest::ReenableExtension { extension_id } => {
+            let Some(host) = ed.ext_host.as_mut() else {
+                return Ok((
+                    RequestResult::Rejected {
+                        error: ApiError::new(codes::EXT_015, "extension is not registered"),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                ));
+            };
+            match host.reenable_quarantined(extension_id) {
+                Ok(()) => Ok((
+                    RequestResult::Ok {
+                        data_json: format!(
+                            "{{\"extensionId\":\"{extension_id}\",\"state\":\"active\"}}"
+                        ),
+                    },
+                    Vec::new(),
+                    SliceFlags {
+                        capabilities: true,
+                        ..SliceFlags::default()
+                    },
+                )),
+                Err(d) => Ok((
+                    RequestResult::Rejected {
+                        error: ext_diag_to_api_error(&d),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                )),
+            }
+        }
+        ProtocolRequest::ExecuteExtensionCommand { command_id, args } => {
+            execute_ext_command_locked_in_group(ed, command_id, args)
+        }
+        ProtocolRequest::QueryExtensions => {
+            let data = encode_query_extensions_canonical(
+                ed.ext_host.as_ref(),
+                ed.ext_assembled_meta.as_ref(),
+            );
+            Ok((
+                RequestResult::Ok { data_json: data },
+                Vec::new(),
+                SliceFlags::default(),
+            ))
+        }
+        ProtocolRequest::QueryUiItems => {
+            let items = match ed.ext_host.as_mut() {
+                Some(host) => host.query_ui_items(ed.engine.state()),
+                None => Vec::new(),
+            };
+            Ok((
+                RequestResult::Ok {
+                    data_json: encode_ui_items_canonical(&items),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            ))
+        }
+        ProtocolRequest::ResolveKeymap { strokes, platform } => {
+            let matched = ed
+                .ext_host
+                .as_ref()
+                .and_then(|h| h.resolve_keymap(strokes, *platform, ed.engine.state()));
+            let mut data = String::from("{\"commandId\":");
+            match matched {
+                Some(cmd_id) => json_escape(&cmd_id, &mut data),
+                None => data.push_str("null"),
+            }
+            data.push('}');
+            Ok((
+                RequestResult::Ok { data_json: data },
+                Vec::new(),
+                SliceFlags::default(),
+            ))
+        }
+    }
+}
+
+fn resolve_handler_port_for_manifest(
+    manifest: &ExtensionManifest,
+    services: &HostServices,
+    max_cb_bytes: usize,
+) -> Option<Arc<dyn HandlerPort>> {
+    if let Some(reg) = &services.rust_extension_ports {
+        if let Some(p) = reg.get_port(&manifest.id) {
+            return Some(p);
+        }
+    }
+    if let Some(ext_svc) = &services.extensions {
+        if let Some(identity) = ext_svc.handler_identity(&manifest.id) {
+            return Some(Arc::new(WireExtensionHandlerPort::new(
+                manifest.id.clone(),
+                identity,
+                Arc::clone(ext_svc),
+                max_cb_bytes,
+            )));
+        }
+    }
+    #[cfg(any(test, feature = "testing"))]
+    {
+        if services.use_standard_test_handler_pack && !manifest.handlers.is_empty() {
+            return Some(Arc::new(
+                ravz_extension::testing::StandardTestHandlerPack::default(),
+            ));
+        }
+    }
+    None
+}
+
+fn ensure_ext_host_initialized(ed: &mut ManagedEditor) -> Result<(), ApiError> {
+    if ed.ext_host.is_some() {
+        return Ok(());
+    }
+    let mut host = ExtensionHost::new(ExtensionHostConfig::default());
+    host.seal_schema();
+    let (bridge, slot) = host.build_editor_extension_bridge();
+    let doc = ed.engine.document().clone();
+    let sel = ed.engine.state().selection.clone();
+    let mode = ed.engine.mode();
+    let ed_cfg = EditorConfig {
+        enable_input_rules: ed.enable_input_rules,
+        ..EditorConfig::default()
+    };
+    let mut upgraded = EditorEngine::new_with_extensions(
+        doc,
+        BlockRegistry::with_builtins(),
+        vec![bridge],
+        SeededIdGenerator::new(99, 1),
+        ed.clock.clone(),
+        ed_cfg,
+    )?;
+    let _ = upgraded.set_selection(sel);
+    if mode == EditorMode::ReadOnly {
+        upgraded.set_mode(EditorMode::ReadOnly);
+    }
+    ed.engine = upgraded;
+    ed.ext_staged_slot = Some(slot);
+    ed.ext_host = Some(host);
+    Ok(())
+}
+
+fn execute_register_extension_locked(
+    ed: &mut ManagedEditor,
+    manifest_json: &str,
+    activate: bool,
+) -> Result<(RequestResult, Vec<BoundaryEvent>, SliceFlags), ApiError> {
+    ensure_ext_host_initialized(ed)?;
+    let parsed = match ExtensionManifest::parse_json(manifest_json, &ExtensionLimits::default()) {
+        Ok(m) => m,
+        Err(d) => {
+            if let Some(h) = ed.ext_host.as_mut() {
+                h.push_diagnostic(d.clone());
+            }
+            return Ok((
+                RequestResult::Rejected {
+                    error: ext_diag_to_api_error(&d),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            ));
+        }
+    };
+    let port = resolve_handler_port_for_manifest(
+        &parsed,
+        &ed.services,
+        ed.limits.max_callback_result_bytes,
+    );
+    let host = ed
+        .ext_host
+        .as_mut()
+        .ok_or_else(|| ApiError::invalid_arg("extension host missing"))?;
+    let handle = match host.register_manifest(parsed, port) {
+        Ok(h) => h,
+        Err(d) => {
+            return Ok((
+                RequestResult::Rejected {
+                    error: ext_diag_to_api_error(&d),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            ))
+        }
+    };
+    if activate {
+        if let Err(d) = host.resolve() {
+            return Ok((
+                RequestResult::Rejected {
+                    error: ext_diag_to_api_error(&d),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            ));
+        }
+        let cur_state = host
+            .statuses()
+            .into_iter()
+            .find(|s| s.id == handle.id)
+            .map(|s| s.state);
+        if matches!(
+            cur_state,
+            Some(
+                ravz_extension::LifecycleState::Resolved | ravz_extension::LifecycleState::Inactive
+            )
+        ) {
+            if let Err(d) = host.activate(&handle.id) {
+                return Ok((
+                    RequestResult::Rejected {
+                        error: ext_diag_to_api_error(&d),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                ));
+            }
+        }
+    }
+    let state_str = host
+        .statuses()
+        .into_iter()
+        .find(|s| s.id == handle.id)
+        .map_or("registered", |s| s.state.as_str());
+    let mut data = String::from("{\"contentHash\":");
+    json_escape(&handle.content_hash, &mut data);
+    data.push_str(",\"extensionId\":");
+    json_escape(&handle.id, &mut data);
+    data.push_str(",\"state\":");
+    json_escape(state_str, &mut data);
+    data.push('}');
+    Ok((
+        RequestResult::Ok { data_json: data },
+        Vec::new(),
+        SliceFlags {
+            capabilities: true,
+            ..SliceFlags::default()
+        },
+    ))
+}
+
+fn execute_ext_command_unlocked(
+    slot: &Arc<EditorSlot<ManagedEditor>>,
+    handle: HandleId,
+    command_id: &str,
+    args: &PropertyMap,
+) -> Result<(RequestResult, Vec<BoundaryEvent>, SliceFlags), ApiError> {
+    enum ExtSlotStep {
+        Done((RequestResult, Vec<BoundaryEvent>, SliceFlags)),
+        Rejected(ApiError),
+        Error(ApiError),
+        InvokeUnlocked {
+            extension_id: String,
+            command_id: String,
+            handler_name: String,
+            port: Arc<dyn HandlerPort>,
+            ctx: ravz_extension::HandlerContext,
+        },
+    }
+
+    let step = slot.with_locked(|ed| {
+        if let Err(state_err) = ed
+            .lifecycle
+            .check_request_allowed(handle.as_u64(), RequestKindTag::Command)
+        {
+            return Ok(ExtSlotStep::Error(state_err));
+        }
+        if ed.events.requires_resync() {
+            return Ok(ExtSlotStep::Error(ApiError::new(
+                codes::RESYNC_REQUIRED,
+                "event stream requires query_snapshot resync before further incremental mutations",
+            )));
+        }
+        let Some(host) = ed.ext_host.as_mut() else {
+            return Ok(ExtSlotStep::Rejected(ApiError::new(
+                codes::EXT_008,
+                format!("unknown extension command '{command_id}'"),
+            )));
+        };
+        match host.prepare_command_execution(
+            command_id,
+            ed.engine.state(),
+            args,
+            &mut ed.ext_id_gen,
+        ) {
+            Ok(PreparedCommandCall::Immediate(immediate)) => Ok(ExtSlotStep::Done(
+                apply_ext_command_outcome_locked(ed, immediate)?,
+            )),
+            Ok(PreparedCommandCall::NeedsHostHandler {
+                extension_id,
+                command_id,
+                handler_name,
+                port,
+                ctx,
+            }) => Ok(ExtSlotStep::InvokeUnlocked {
+                extension_id,
+                command_id,
+                handler_name,
+                port,
+                ctx,
+            }),
+            Err(d) => Ok(ExtSlotStep::Rejected(ext_diag_to_api_error(&d))),
+        }
+    })?;
+
+    match step {
+        ExtSlotStep::Done(triple) => Ok(triple),
+        ExtSlotStep::Rejected(err) => Ok((
+            RequestResult::Rejected { error: err },
+            Vec::new(),
+            SliceFlags::default(),
+        )),
+        ExtSlotStep::Error(err) => Ok((
+            RequestResult::Error { error: err },
+            Vec::new(),
+            SliceFlags::default(),
+        )),
+        ExtSlotStep::InvokeUnlocked {
+            extension_id,
+            command_id,
+            handler_name,
+            port,
+            ctx,
+        } => {
+            // Invoke host handler with ZERO locks held (`BND-007`). Re-entrant calls into `slot`
+            // immediately receive `REENTRANT_CALL` (`BND-008`) -> translated to `EXT-016`!
+            let call_res = slot.invoke_unlocked_callback(|| {
+                let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    port.invoke_command(&handler_name, &ctx)
+                }))
+                .map_err(|_| ());
+                Ok(caught)
+            })?;
+
+            slot.with_locked(|ed| {
+                let host = ed
+                    .ext_host
+                    .as_mut()
+                    .ok_or_else(|| ApiError::invalid_arg("extension host missing"))?;
+                match host.finish_handler_command(
+                    &extension_id,
+                    &command_id,
+                    call_res,
+                    ed.engine.state(),
+                    &mut ed.ext_id_gen,
+                ) {
+                    Ok(outcome) => apply_ext_command_outcome_locked(ed, outcome),
+                    Err(d) => Ok((
+                        RequestResult::Rejected {
+                            error: ext_diag_to_api_error(&d),
+                        },
+                        Vec::new(),
+                        SliceFlags::default(),
+                    )),
+                }
+            })
+        }
+    }
+}
+
+fn execute_ext_command_locked_in_group(
+    ed: &mut ManagedEditor,
+    command_id: &str,
+    args: &PropertyMap,
+) -> Result<(RequestResult, Vec<BoundaryEvent>, SliceFlags), ApiError> {
+    let Some(host) = ed.ext_host.as_mut() else {
+        return Ok((
+            RequestResult::Rejected {
+                error: ApiError::new(
+                    codes::EXT_008,
+                    format!("unknown extension command '{command_id}'"),
+                ),
+            },
+            Vec::new(),
+            SliceFlags::default(),
+        ));
+    };
+    match host.plan_or_invoke_command(command_id, ed.engine.state(), args, &mut ed.ext_id_gen) {
+        Ok(outcome) => apply_ext_command_outcome_locked(ed, outcome),
+        Err(d) => Ok((
+            RequestResult::Rejected {
+                error: ext_diag_to_api_error(&d),
+            },
+            Vec::new(),
+            SliceFlags::default(),
+        )),
+    }
+}
+
+fn apply_ext_command_outcome_locked(
+    ed: &mut ManagedEditor,
+    outcome: ExtCommandRunOutcome,
+) -> Result<(RequestResult, Vec<BoundaryEvent>, SliceFlags), ApiError> {
+    match outcome {
+        ExtCommandRunOutcome::NotApplicable => Ok((
+            RequestResult::NotApplicable {
+                reason: "extension command preconditions not met".to_owned(),
+            },
+            Vec::new(),
+            SliceFlags::default(),
+        )),
+        ExtCommandRunOutcome::Rejected {
+            extension_id,
+            reason_code,
+            message,
+        } => Ok((
+            RequestResult::Rejected {
+                error: ApiError::new(codes::EXT_013, message)
+                    .with_ctx("extension", extension_id)
+                    .with_ctx("reasonCode", reason_code),
+            },
+            Vec::new(),
+            SliceFlags::default(),
+        )),
+        ExtCommandRunOutcome::BuiltinCommand(cmd) => match ed.engine.dispatch_command(cmd) {
+            Ok(cs) => {
+                run_post_commit_ext_hooks_in_proc(
+                    ed,
+                    Some("ravz.builtins".to_owned()),
+                    cs.selection_changed,
+                );
+                finalize_mutation_events(ed, &cs, "{\"applied\":true}".to_owned())
+            }
+            Err(err) if is_not_applicable_editor_error(&err) => Ok((
+                RequestResult::NotApplicable {
+                    reason: err.to_string(),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            )),
+            Err(err) => Ok((
+                RequestResult::Rejected {
+                    error: ApiError::from(err),
+                },
+                Vec::new(),
+                SliceFlags::default(),
+            )),
+        },
+        ExtCommandRunOutcome::Plan { extension_id, plan } => {
+            let slot = ed
+                .ext_staged_slot
+                .as_ref()
+                .ok_or_else(|| ApiError::invalid_arg("extension staged slot missing"))?;
+            let staged_cmd = slot.stage_into_command(plan);
+            match ed.engine.dispatch_command(staged_cmd) {
+                Ok(cs) => {
+                    run_post_commit_ext_hooks_in_proc(ed, Some(extension_id), cs.selection_changed);
+                    finalize_mutation_events(ed, &cs, "{\"applied\":true}".to_owned())
+                }
+                Err(err) => Ok((
+                    RequestResult::Rejected {
+                        error: ApiError::from(err),
+                    },
+                    Vec::new(),
+                    SliceFlags::default(),
+                )),
+            }
+        }
+    }
+}
+
+fn run_post_commit_ext_hooks_in_proc(
+    ed: &mut ManagedEditor,
+    origin_extension: Option<String>,
+    selection_changed: bool,
+) {
+    let Some(host) = ed.ext_host.as_mut() else {
+        return;
+    };
+    if !host.has_post_commit_hooks() {
+        return;
+    }
+    let ev_view = CommitEventView {
+        revision: ed.engine.state().revision,
+        origin_extension,
+        touched_block_count: 1,
+        selection_changed,
+    };
+    host.notify_commit_observers(&ev_view);
+    let decs = host.collect_decorations(ed.engine.document());
+    if !decs.is_empty() {
+        let dec_set = ed.engine.decorations_mut();
+        for d in decs {
+            dec_set.insert(d);
+        }
     }
 }
 
