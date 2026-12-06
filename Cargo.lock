@@ -28,6 +28,7 @@ dependencies = [
  "ravz-api",
  "ravz-doc",
  "ravz-editor",
+ "ravz-extension",
  "ravz-render",
 ]
 
