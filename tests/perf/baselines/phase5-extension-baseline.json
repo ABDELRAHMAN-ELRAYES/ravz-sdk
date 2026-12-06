@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "phase": "phase-05-extension-system",
+  "platform": "linux-x64",
+  "nodeVersion": "v26.13.1",
+  "wasmBinaryBytes": 1311512,
+  "byExtensionCount": {
+    "0": {
+      "createMedianUs": 188.19,
+      "createP95Us": 9280.51,
+      "keystrokeMedianUs": 130.76,
+      "keystrokeP95Us": 210.06,
+      "keymapLookupMedianUs": 23.56,
+      "reconfigureMedianUs": 322.89
+    },
+    "1": {
+      "createMedianUs": 453.51,
+      "createP95Us": 7047.36,
+      "keystrokeMedianUs": 90.75,
+      "keystrokeP95Us": 139.95,
+      "keymapLookupMedianUs": 21.32,
+      "reconfigureMedianUs": 578.61
+    },
+    "10": {
+      "createMedianUs": 1506.67,
+      "createP95Us": 2810.14,
+      "keystrokeMedianUs": 79.78,
+      "keystrokeP95Us": 123.96,
+      "keymapLookupMedianUs": 19.58,
+      "reconfigureMedianUs": 1627.65
+    },
+    "64": {
+      "createMedianUs": 10288.32,
+      "createP95Us": 12480.11,
+      "keystrokeMedianUs": 92.87,
+      "keystrokeP95Us": 133.52,
+      "keymapLookupMedianUs": 15.91,
+      "reconfigureMedianUs": 9874.95
+    }
+  },
+  "commandLatency": {
+    "t1DeclarativeMedianUs": 77.68,
+    "t2HostHandlerMedianUs": 96.76
+  },
+  "adversarialLinearInputRuleScaling": {
+    "100B_us": 291.11,
+    "1000B_us": 243.65,
+    "10000B_us": 505.65
+  }
+}
