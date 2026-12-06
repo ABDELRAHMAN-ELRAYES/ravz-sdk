@@ -28,3 +28,4 @@
 - **Phase 02 — Headless Editor Engine (`ADR-E01`–`E13`):** [docs/phases/phase-02/adr/README.md](../phases/phase-02/adr/README.md)
 - **Phase 03 — Platform-Neutral Rendering Engine (`ADR-R01`–`R12`):** [docs/phases/phase-03/adr/README.md](../phases/phase-03/adr/README.md)
 - **Phase 04 — Bindings, Boundary Protocol & Public Runtime (`ADR-B01`–`B11`):** [docs/phases/phase-04/adr/README.md](../phases/phase-04/adr/README.md)
+- **Phase 05 — Extension Host & Public API Governance (`ADR-X01`–`X07`):** [docs/phases/phase-05/adr/README.md](../phases/phase-05/adr/README.md)
