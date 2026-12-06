@@ -115,6 +115,54 @@ export async function instantiateRavzWasm(options) {
                     // Swallow notify observer error
                 }
             },
+            ravz_host_ext_identity(extPtr, extLen, outPtr, outCap) {
+                try {
+                    if (!exportsRef || !activeCallbacks?.onExtensionIdentity)
+                        return 0;
+                    const extId = textDecoder.decode(new Uint8Array(exportsRef.memory.buffer, extPtr, extLen));
+                    const idStr = activeCallbacks.onExtensionIdentity(extId);
+                    if (!idStr)
+                        return 0;
+                    const encoded = textEncoder.encode(idStr);
+                    if (encoded.byteLength > outCap)
+                        return -1;
+                    new Uint8Array(exportsRef.memory.buffer, outPtr, encoded.byteLength).set(encoded);
+                    return encoded.byteLength;
+                }
+                catch {
+                    return -1;
+                }
+            },
+            ravz_host_ext_handler(reqPtr, reqLen, respPtr, respCap) {
+                if (!exportsRef || !activeCallbacks?.onExtensionHandler)
+                    return -1;
+                try {
+                    const reqStr = textDecoder.decode(new Uint8Array(exportsRef.memory.buffer, reqPtr, reqLen));
+                    const respStr = activeCallbacks.onExtensionHandler(reqStr);
+                    const encoded = textEncoder.encode(respStr);
+                    if (encoded.byteLength > respCap)
+                        return -1;
+                    new Uint8Array(exportsRef.memory.buffer, respPtr, encoded.byteLength).set(encoded);
+                    return encoded.byteLength;
+                }
+                catch (err) {
+                    // Catch any JS host exception before it reaches the WASM frame (§10.2, §15.2, BND-011)
+                    const msg = err instanceof Error ? err.message : String(err);
+                    const errCode = err?.code;
+                    const isReentrant = errCode === 'REENTRANT_CALL' || msg.includes('REENTRANT_CALL');
+                    const faultJson = JSON.stringify({
+                        status: 'fault',
+                        faultKind: isReentrant ? 'reentrant' : 'threw',
+                        detail: isReentrant ? `REENTRANT_CALL: ${msg}` : msg,
+                        elapsedUs: 10,
+                    });
+                    const encoded = textEncoder.encode(faultJson);
+                    if (!exportsRef || encoded.byteLength > respCap)
+                        return -1;
+                    new Uint8Array(exportsRef.memory.buffer, respPtr, encoded.byteLength).set(encoded);
+                    return encoded.byteLength;
+                }
+            },
         },
     };
     const instance = await WebAssembly.instantiate(mod, imports);
@@ -226,7 +274,7 @@ export async function instantiateRavzWasm(options) {
             return invokeWithString(helloJson, (ex, ptr, len) => ex.ravz_wasm_negotiate(ptr, len));
         },
         create(configJson, flags) {
-            return invokeWithString(configJson, (ex, ptr, len) => ex.ravz_wasm_create(ptr, len, flags.hasGeometry ? 1 : 0, flags.hasNotify ? 1 : 0, flags.hasEntropy ? 1 : 0));
+            return invokeWithString(configJson, (ex, ptr, len) => ex.ravz_wasm_create(ptr, len, flags.hasGeometry ? 1 : 0, flags.hasNotify ? 1 : 0, flags.hasEntropy ? 1 : 0, flags.hasExtensionHandlers ? 1 : 0));
         },
         call(handleId, batchJson) {
             if (!/^[0-9]+$/.test(handleId)) {

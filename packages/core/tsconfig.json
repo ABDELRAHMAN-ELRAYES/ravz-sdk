@@ -18,6 +18,7 @@
   "include": [
     "src/**/*.ts",
     "../wasm/src/**/*.ts",
-    "../../tests/conformance/wasm/typecheck_commands.ts"
+    "../../tests/conformance/wasm/typecheck_commands.ts",
+    "../../tests/conformance/wasm/typecheck_extensions.ts"
   ]
 }

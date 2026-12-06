@@ -17,6 +17,8 @@ export interface WasmHostCallbacks {
     readonly onEntropy?: (dest: Uint8Array) => void;
     readonly onGeometry?: (query: HostGeometryCallbackInput) => HostGeometryCallbackAnswer | null;
     readonly onNotify?: (handleId: string, revision: string) => void;
+    readonly onExtensionIdentity?: (extensionId: string) => string | null | undefined;
+    readonly onExtensionHandler?: (requestJson: string) => string;
 }
 export interface WasmInitOptions {
     readonly wasmBytes?: Uint8Array | ArrayBuffer;
@@ -54,6 +56,7 @@ export interface RavzWasmCarrier {
         hasGeometry: boolean;
         hasNotify: boolean;
         hasEntropy: boolean;
+        hasExtensionHandlers?: boolean;
     }) => WasmRawResult;
     readonly call: (handleId: string, batchJson: string) => WasmRawResult;
     readonly drain: (handleId: string) => WasmRawResult;

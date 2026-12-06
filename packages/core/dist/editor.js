@@ -3,10 +3,26 @@
  */
 import { assertNoLoneSurrogates, RavzError } from './errors.js';
 import { createInitialSnapshot } from './events.js';
+import { assertSafeManifestValue, createExtensionHandlerCallbacks, } from './extensions.js';
 import { CONTRACT_BUILD_HASH, PROTOCOL_VERSION, } from './generated/protocol.js';
 import { getOrInitSharedCarrier, registerFinalizerBackstop, unregisterFinalizerBackstop, } from './internal/carrier_registry.js';
 import { CoreStoreController } from './store.js';
 const symDispose = Symbol.dispose ?? Symbol.for('Symbol.dispose');
+function normalizeExtensionEntry(ext, label) {
+    if (typeof ext === 'string') {
+        assertNoLoneSurrogates(ext, label);
+        return ext;
+    }
+    if (typeof ext === 'object' &&
+        ext !== null &&
+        'manifestJson' in ext &&
+        'manifest' in ext &&
+        typeof ext.manifestJson === 'string') {
+        return ext.manifest;
+    }
+    assertSafeManifestValue(ext, label);
+    return ext;
+}
 function validateRequestStrings(req) {
     if (req.kind === 'command') {
         if (req.payload.name === 'InsertText') {
@@ -61,13 +77,17 @@ export class RavzCoreEditor {
     finalizerToken = {};
     nextBatchCounter = 1;
     isDisposedFlag = false;
+    /** @internal */
     constructor(carrier, handleId, initialEvent, services, devHooks) {
-        this.carrier = carrier;
+        const typedCarrier = carrier;
+        this.carrier = typedCarrier;
         this.handleId = handleId;
         this.services = services;
         this.storeCtrl = new CoreStoreController(createInitialSnapshot(initialEvent));
         this.store = this.storeCtrl;
-        registerFinalizerBackstop(this, this.finalizerToken, devHooks ? { carrier, handleId, hooks: devHooks } : { carrier, handleId });
+        registerFinalizerBackstop(this, this.finalizerToken, devHooks
+            ? { carrier: typedCarrier, handleId, hooks: devHooks }
+            : { carrier: typedCarrier, handleId });
     }
     get isDisposed() {
         return this.isDisposedFlag;
@@ -150,6 +170,76 @@ export class RavzCoreEditor {
         const res = this.callBatch([{ kind: 'query_snapshot' }]);
         return unwrapSingleOk(res.results[0]);
     }
+    /** Registers an extension manifest idempotently on a non-schema-contributing post-create path (`§15.2`). */
+    registerExtension(ext) {
+        const manifest = normalizeExtensionEntry(ext, 'registerExtension.manifest');
+        const res = this.callBatch([{ kind: 'register_extension', payload: { manifest } }]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Activates one extension or all resolved extensions when `extensionId` is omitted (`§8.1`). */
+    activateExtension(extensionId) {
+        const res = this.callBatch([
+            {
+                kind: 'activate_extension',
+                payload: extensionId !== undefined ? { extensionId } : {},
+            },
+        ]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Deactivates an active extension cleanly (`EXT-015` if non-optional dependents are active). */
+    deactivateExtension(extensionId) {
+        const res = this.callBatch([{ kind: 'deactivate_extension', payload: { extensionId } }]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Terminal disposal of an inactive or faulted extension (`§8.1`). */
+    disposeExtension(extensionId) {
+        const res = this.callBatch([{ kind: 'dispose_extension', payload: { extensionId } }]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Explicitly clears quarantine and re-activates a faulted extension (`§10.4`). */
+    reenableExtension(extensionId) {
+        const res = this.callBatch([{ kind: 'reenable_extension', payload: { extensionId } }]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Dispatches an extension command (`T1` template or `T2` host handler) in ONE crossing (`§9.2`). */
+    executeExtensionCommand(commandId, args) {
+        assertNoLoneSurrogates(commandId, 'commandId');
+        const batchRes = this.callBatch([
+            {
+                kind: 'ext_command',
+                payload: args !== undefined ? { commandId, args } : { commandId },
+            },
+        ]);
+        return mapSingleOutcome(batchRes.results[0], batchRes.events);
+    }
+    /** Queries extension statuses, topological order, schema fingerprint, and structured diagnostics (`§15.1`). */
+    queryExtensions() {
+        const res = this.callBatch([{ kind: 'query_extensions', payload: {} }]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Queries plain-data toolbar/menu/slash UI items with live `enabled`/`active`/`shortcutHint` (`§9.5`). */
+    queryUiItems(options) {
+        const res = this.callBatch([
+            {
+                kind: 'query_ui_items',
+                payload: {
+                    ...(options?.kind !== undefined ? { kind: options.kind } : {}),
+                    ...(options?.platform !== undefined ? { platform: options.platform } : {}),
+                },
+            },
+        ]);
+        return unwrapSingleOk(res.results[0]);
+    }
+    /** Resolves a normalized shortcut chord (or two-stroke sequence) against active extension keymaps (`§9.3`). */
+    resolveKeymap(chord, previousChord) {
+        const res = this.callBatch([
+            {
+                kind: 'resolve_keymap',
+                payload: previousChord !== undefined ? { chord, previousChord } : { chord },
+            },
+        ]);
+        return unwrapSingleOk(res.results[0]);
+    }
     drain() {
         const raw = this.carrier.drain(this.handleId);
         if (!raw.ok) {
@@ -208,7 +298,8 @@ export async function createEditor(options) {
     if (options?.documentJson !== undefined) {
         assertNoLoneSurrogates(options.documentJson, 'CreateConfig.documentJson');
     }
-    const carrier = options?.carrier ?? (await getOrInitSharedCarrier(options?.wasm));
+    const carrier = options?.carrier ??
+        (await getOrInitSharedCarrier(options?.wasm));
     // Verify protocol & contractBuildHash negotiation before first create (`BND-015`)
     const neg = carrier.negotiate(JSON.stringify({
         supportedProtocols: [PROTOCOL_VERSION],
@@ -218,6 +309,7 @@ export async function createEditor(options) {
     if (!neg.ok) {
         throw RavzError.fromWire(neg.error);
     }
+    const normalizedExts = options?.extensions?.map((e, idx) => normalizeExtensionEntry(e, `CreateConfig.extensions[${idx}]`));
     const wireCfg = {
         protocol: PROTOCOL_VERSION,
         ...(options?.documentJson !== undefined ? { documentJson: options.documentJson } : {}),
@@ -234,18 +326,32 @@ export async function createEditor(options) {
             ? { enableInputRules: options.enableInputRules }
             : {}),
         ...(options?.limits !== undefined ? { limits: options.limits } : {}),
-        ...(options?.extensions !== undefined ? { extensions: options.extensions } : {}),
+        ...(normalizedExts !== undefined ? { extensions: normalizedExts } : {}),
+        ...(options?.conflictPolicy !== undefined ? { conflictPolicy: options.conflictPolicy } : {}),
+        ...(options?.extensionPlatform !== undefined
+            ? { extensionPlatform: options.extensionPlatform }
+            : {}),
+        ...(options?.includeBuiltinDogfood !== undefined
+            ? { includeBuiltinDogfood: options.includeBuiltinDogfood }
+            : {}),
+        ...(options?.preserveUnknownBlocks !== undefined
+            ? { preserveUnknownBlocks: options.preserveUnknownBlocks }
+            : {}),
     };
-    carrier.setActiveCallbacks(options?.services);
+    const mergedServices = options?.extensionHandlers
+        ? createExtensionHandlerCallbacks(options.extensionHandlers, options.services)
+        : options?.services;
+    carrier.setActiveCallbacks(mergedServices);
     const raw = carrier.create(JSON.stringify(wireCfg), {
-        hasGeometry: Boolean(options?.services?.onGeometry),
-        hasNotify: Boolean(options?.services?.onNotify),
-        hasEntropy: Boolean(options?.services?.onEntropy),
+        hasGeometry: Boolean(mergedServices?.onGeometry),
+        hasNotify: Boolean(mergedServices?.onNotify),
+        hasEntropy: Boolean(mergedServices?.onEntropy),
+        hasExtensionHandlers: Boolean(mergedServices?.onExtensionHandler || mergedServices?.onExtensionIdentity),
     });
     carrier.setActiveCallbacks(undefined);
     if (!raw.ok) {
         throw RavzError.fromWire(raw.error);
     }
     const created = JSON.parse(raw.json);
-    return new RavzCoreEditor(carrier, created.handle, created.initialEvent, options?.services, options?.devHooks);
+    return new RavzCoreEditor(carrier, created.handle, created.initialEvent, mergedServices, options?.devHooks);
 }
