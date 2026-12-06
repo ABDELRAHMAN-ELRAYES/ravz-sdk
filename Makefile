@@ -38,7 +38,7 @@ wasm:
 	./tools/build/build-wasm.sh
 
 web-test: wasm
-	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs
+	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs
 	@if command -v tsc >/dev/null 2>&1; then \
 		tsc -p packages/react/tsconfig.json --noEmit; \
 		tsc -p packages/wasm/tsconfig.json --noEmit; \
@@ -54,13 +54,21 @@ phase4-bindings-check: wasm
 	node tests/consumers/run-consumer-tests.mjs
 	@REPORT_TMP="$$(mktemp)"; \
 	BIN_TMP="$$(mktemp)"; \
+	EXT_REPORT_TMP="$$(mktemp)"; \
+	EXT_BIN_TMP="$$(mktemp)"; \
 	cargo run --quiet -p ravz-conformance --example emit_api_report > "$$REPORT_TMP"; \
 	g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
 	  tests/conformance/native-host/phase4_uniffi_cabi_test.cpp \
 	  -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$$(pwd)/dist/native-linux" -pthread \
 	  -o "$$BIN_TMP"; \
 	ASAN_OPTIONS=detect_leaks=1 "$$BIN_TMP" "$$(pwd)" "$$REPORT_TMP"; \
-	rm -f "$$REPORT_TMP" "$$BIN_TMP"
+	cargo run --quiet -p ravz-conformance --example emit_ext_report > "$$EXT_REPORT_TMP"; \
+	g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+	  tests/conformance/native-host/phase5_extension_cabi_test.cpp \
+	  -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$$(pwd)/dist/native-linux" -pthread \
+	  -o "$$EXT_BIN_TMP"; \
+	ASAN_OPTIONS=detect_leaks=1 "$$EXT_BIN_TMP" "$$(pwd)" "$$EXT_REPORT_TMP"; \
+	rm -f "$$REPORT_TMP" "$$BIN_TMP" "$$EXT_REPORT_TMP" "$$EXT_BIN_TMP"
 
 rn-test: ffi-asan
 	node --import ./tests/conformance/support/register-ts-resolve.mjs tests/conformance/react-native/run-jsi-conformance.mjs

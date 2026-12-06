@@ -48,23 +48,33 @@ jobs:
       - name: Run ravz-api & cross-binding conformance + consumer install tests
         run: |
           cargo test -p ravz-api
+          cargo test -p ravz-extension
           cargo test -p ravz-conformance --test conformance
           ./tools/build/build-phase4-dist.sh
           node --import ./tests/conformance/support/register-ts-resolve.mjs --test \
             tests/conformance/wasm/phase4_core_and_wasm.test.mjs \
+            tests/conformance/wasm/phase5_extensions_wasm.test.mjs \
+            tests/conformance/wasm/hostile_extension_corpus.test.mjs \
             tests/conformance/wasm/codegen_and_readiness.test.mjs
           node tests/consumers/run-consumer-tests.mjs
 
-      - name: Run native C-ABI ASan/UBSan + 16-thread + 10k-cycle leak suite
+      - name: Run native C-ABI ASan/UBSan + 16-thread + 10k-cycle leak suites
         run: |
           REPORT_TMP="$(mktemp)"
+          EXT_REPORT_TMP="$(mktemp)"
           cargo run --quiet -p ravz-conformance --example emit_api_report > "$REPORT_TMP"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
             tests/conformance/native-host/phase4_uniffi_cabi_test.cpp \
             -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$(pwd)/dist/native-linux" -pthread \
             -o target/phase4_uniffi_cabi_test
           ASAN_OPTIONS=detect_leaks=1 ./target/phase4_uniffi_cabi_test "$(pwd)" "$REPORT_TMP"
-          rm -f "$REPORT_TMP"
+          cargo run --quiet -p ravz-conformance --example emit_ext_report > "$EXT_REPORT_TMP"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+            tests/conformance/native-host/phase5_extension_cabi_test.cpp \
+            -L dist/native-linux -lravz_uniffi -Wl,-rpath,"$(pwd)/dist/native-linux" -pthread \
+            -o target/phase5_extension_cabi_test
+          ASAN_OPTIONS=detect_leaks=1 ./target/phase5_extension_cabi_test "$(pwd)" "$EXT_REPORT_TMP"
+          rm -f "$REPORT_TMP" "$EXT_REPORT_TMP"
 
       - name: Verify bit-for-bit reproducibility
         run: ./tools/build/verify-reproducibility.sh
