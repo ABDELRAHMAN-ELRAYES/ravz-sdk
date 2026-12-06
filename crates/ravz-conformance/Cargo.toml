@@ -10,12 +10,14 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["render-target", "api-target"]
+default = ["render-target", "api-target", "ext-target"]
 render-target = ["dep:ravz-render"]
 api-target = ["dep:ravz-api", "render-target"]
+ext-target = ["api-target", "dep:ravz-extension"]
 
 [dependencies]
 ravz-doc = { path = "../ravz-doc" }
 ravz-editor = { path = "../ravz-editor" }
 ravz-render = { path = "../ravz-render", features = ["testing"], optional = true }
+ravz-extension = { path = "../ravz-extension", features = ["testing"], optional = true }
 ravz-api = { path = "../ravz-api", features = ["testing"], optional = true }
