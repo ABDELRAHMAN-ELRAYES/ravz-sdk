@@ -1,0 +1,948 @@
+{
+  "contractVersion": 1,
+  "sdkVersion": "0.1.0",
+  "freezeStatus": "freeze-candidate",
+  "surfaces": {
+    "rust": {
+      "package": "ravz-api",
+      "entrypoint": "crates/ravz-api/src/lib.rs",
+      "symbols": [
+        {
+          "symbol": "ApiError",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BatchEnvelope",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BatchFailurePolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BatchResult",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryEvent",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryEventKind",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryLimits",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "catch_panic",
+          "kind": "function",
+          "tier": "internal"
+        },
+        {
+          "symbol": "catch_panic_result",
+          "kind": "function",
+          "tier": "internal"
+        },
+        {
+          "symbol": "ConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CONTRACT_BUILD_HASH",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CoreHello",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CreateConfig",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CreatedEditor",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CURRENT_EXTENSION_API_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "decode_batch_envelope",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "decode_batch_result_forward_compat",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "decode_core_hello_forward_compat",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "decode_create_config",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "decode_host_hello",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DOGFOOD_BUILTINS_MANIFEST_JSON",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "encode_api_error_json",
+          "kind": "function",
+          "tier": "internal"
+        },
+        {
+          "symbol": "encode_batch_envelope_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "encode_batch_result_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "encode_core_hello_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "encode_create_config_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "encode_drain_events_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "encode_host_hello_canonical",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EXPORT_MANIFEST",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExportEntry",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExportTier",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionHandle",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionLimits",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionManifest",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionStatus",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "FaultTargetWire",
+          "kind": "enum",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HandleId",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HandlerCallReturn",
+          "kind": "struct",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HandlerContext",
+          "kind": "struct",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HandlerFault",
+          "kind": "enum",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HandlerOutcome",
+          "kind": "enum",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HandlerPort",
+          "kind": "trait",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostCaretMoveAnswer",
+          "kind": "struct",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostCaretMoveQuery",
+          "kind": "struct",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostEntropySource",
+          "kind": "trait",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostExtensionService",
+          "kind": "trait",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostGeometryService",
+          "kind": "trait",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostHello",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HostInfoWire",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HostNotifyService",
+          "kind": "trait",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "HostPlatform",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HostServices",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "legacy_ffi_seam",
+          "kind": "module",
+          "tier": "internal"
+        },
+        {
+          "symbol": "LifecycleState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "LoadModeWire",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "PlatformTarget",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ProposedOp",
+          "kind": "enum",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "PROTOCOL_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ProtocolRequest",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRuntime",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RequestResult",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ResolvedUiItem",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RustExtensionPortRegistry",
+          "kind": "struct",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "SDK_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SliceFlags",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "StateSlices",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireOffset",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WirePosition",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireSelection",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    },
+    "typescript": {
+      "package": "@ravz/core",
+      "entrypoint": "packages/core/src/index.ts",
+      "symbols": [
+        {
+          "symbol": "BatchEnvelope",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BatchFailurePolicy",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BatchResultWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryErrorWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryEventKind",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryEventWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BoundaryLimits",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BuiltinCommandPayload",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CONTRACT_BUILD_HASH",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CORE_EXPORT_MANIFEST",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CommandDispatchOutcome",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CommandPayload",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CommitLogEntry",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CoreExportTier",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CoreHello",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CoreHostCallbacks",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CoreLeakDiagnosticsHooks",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CoreSnapshot",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CoreWasmLoadOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CreateConfig",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CreateCoreEditorOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CustomCommandPayloadMap",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DeleteUnitWire",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DocumentStoragePort",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "EXTENSION_API_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorMode",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ErrorClass",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ErrorCode",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionCommandContext",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionCommandHandlerOutcome",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionCommitEvent",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionConflictPolicy",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionDecorationItem",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionDecorationsRequest",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionDefinition",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionDependencySpec",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionDiagnosticWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionHandlerPort",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionKeymapPlatform",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionManifestSpec",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionMetadataSpec",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionProposedOp",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionQueryResultWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionStateWire",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExtensionStatusWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HostHello",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "HostPlatform",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "IntentPayload",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "KeymapResolveResultWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "LoadMode",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "MarkKindWire",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "PROTOCOL_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ProtocolRequest",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzCoreEditor",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzError",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExternalStore",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RegisteredErrorCode",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RenderBlockMirror",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RenderTreeMirror",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RequestResultWire",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ResolvedUiItemWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SDK_VERSION",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SliceFlags",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SliceKey",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "StateSlicesWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "StoreListener",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "StoredDocumentSnapshot",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ThemeMode",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "UiItemsQueryResultWire",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireOffset",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WirePosition",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireSelection",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WireUnit",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "assertNoLoneSurrogates",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "commands",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "createEditor",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "createExtensionHandlerCallbacks",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "defineExtension",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "intents",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "isRavzError",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "negotiate",
+          "kind": "function",
+          "tier": "stable"
+        }
+      ]
+    },
+    "swift": {
+      "package": "RavzCore",
+      "entrypoint": "native/ios/Sources/RavzCore/RavzCore.swift",
+      "symbols": [
+        {
+          "symbol": "RavzBoundaryErrorPayload",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzEditor",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzError",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzHostHello",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRegisteredErrorCode",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRuntime",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    },
+    "kotlin": {
+      "package": "dev.ravz.core",
+      "entrypoint": "native/android/ravz-core/src/main/kotlin/dev/ravz/core/RavzEditor.kt",
+      "symbols": [
+        {
+          "symbol": "RavzEditor",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzException",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "object",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRegisteredErrorCode",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRuntime",
+          "kind": "object",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    },
+    "dart": {
+      "package": "ravz_protocol_types",
+      "entrypoint": "tools/codegen/generated/dart/ravz_protocol_types.dart",
+      "note": "Default-D2: generated Dart boundary protocol types; full Flutter FFI runtime lands in Phase 9.",
+      "symbols": [
+        {
+          "symbol": "kRegisteredRavzErrorCodes",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzBoundaryException",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzHostHello",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    }
+  }
+}

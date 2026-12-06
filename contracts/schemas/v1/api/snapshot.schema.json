@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ravz-sdk.dev/schemas/v1/api/snapshot.schema.json",
+  "title": "Ravz Language Public API Snapshot",
+  "description": "Normalized deterministic public API surface snapshot for one shipped language surface (Phase 5 §12.2–§12.3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generatedBy",
+    "extractorVersion",
+    "language",
+    "package",
+    "sdkVersion",
+    "surfaceSha256",
+    "symbols"
+  ],
+  "properties": {
+    "generatedBy": {
+      "type": "string",
+      "const": "tools/api-snapshot/generate-snapshots.mjs"
+    },
+    "extractorVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "rust",
+        "typescript",
+        "swift",
+        "kotlin",
+        "dart"
+      ]
+    },
+    "package": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sdkVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "surfaceSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "symbols": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "kind",
+          "tier",
+          "deprecated",
+          "signature",
+          "members"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "experimental",
+              "internal"
+            ]
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "deprecationNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}
