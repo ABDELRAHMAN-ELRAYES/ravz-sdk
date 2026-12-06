@@ -55,7 +55,8 @@ jobs:
             tests/conformance/wasm/phase4_core_and_wasm.test.mjs \
             tests/conformance/wasm/phase5_extensions_wasm.test.mjs \
             tests/conformance/wasm/hostile_extension_corpus.test.mjs \
-            tests/conformance/wasm/codegen_and_readiness.test.mjs
+            tests/conformance/wasm/codegen_and_readiness.test.mjs \
+            apps/example-extension/test-reference-extensions.mjs
           node tests/consumers/run-consumer-tests.mjs
 
       - name: Run native C-ABI ASan/UBSan + 16-thread + 10k-cycle leak suites
