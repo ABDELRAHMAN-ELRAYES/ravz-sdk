@@ -34,6 +34,9 @@ jobs:
           targets: wasm32-unknown-unknown
           components: clippy, rustfmt
 
+      - name: Install TypeScript 4.9.5
+        run: npm install -g typescript@4.9.5
+
       - name: Verify contracts, single-source codegen, and architecture boundaries
         run: |
           node tools/codegen/generate.mjs --check
@@ -90,10 +93,11 @@ jobs:
         with:
           targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
 
-      - name: Build RavzCoreFFI.xcframework & run SwiftPM tests
+      - name: Build RavzCoreFFI.xcframework & run SwiftPM iOS Simulator build
         run: |
           ./tools/build/build-xcframework.sh
-          swift build
+          ARCH="$(uname -m)"
+          swift build --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" --triple "${ARCH}-apple-ios16.0-simulator"
 
   android-jni:
     name: Android 16KB Multi-ABI JNI Build

@@ -38,19 +38,26 @@ if [[ -z "$NDK_DIR" && -n "${ANDROID_HOME:-}" && -d "${ANDROID_HOME}/ndk" ]]; th
   NDK_DIR="$(find "${ANDROID_HOME}/ndk" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1 || true)"
 fi
 
-if [[ -z "$NDK_DIR" || ! -d "$NDK_DIR" ]]; then
+MISSING_ANDROID_TARGETS=0
+if command -v rustup >/dev/null 2>&1; then
+  if ! rustup target list --installed | grep -q '^aarch64-linux-android$'; then
+    MISSING_ANDROID_TARGETS=1
+  fi
+fi
+
+if [[ -z "$NDK_DIR" || ! -d "$NDK_DIR" || "$MISSING_ANDROID_TARGETS" -eq 1 ]]; then
   if [[ "$ALLOW_SKIP" -eq 1 ]]; then
     cat > "$ANDROID_OUT/SKIPPED_MISSING_ANDROID_SDK.json" <<EOF
 {
   "artifact": "dist/android/ravz-core.aar",
   "status": "not_built_in_this_environment",
-  "reason": "Android NDK (ANDROID_NDK_HOME) not installed on this workstation; Linux 16KB-aligned libravz_uniffi.so built and verified (§21.4, §25.3)."
+  "reason": "Android NDK or Rust Android targets not installed in this environment; Linux 16KB-aligned libravz_uniffi.so built and verified (§21.4, §25.3)."
 }
 EOF
     echo "[build-aar] SKIPPED Android NDK cross-compile (wrote $ANDROID_OUT/SKIPPED_MISSING_ANDROID_SDK.json)"
     exit 0
   fi
-  echo "ERROR: ANDROID_NDK_HOME is required to cross-compile Android ABIs." >&2
+  echo "ERROR: ANDROID_NDK_HOME and Rust Android targets are required to cross-compile Android ABIs." >&2
   exit 1
 fi
 

@@ -87,7 +87,7 @@ release-dry-run: release-check
 bench: bench-core bench-ffi bench-rn bench-web
 
 bench-core:
-	cargo test --release -p ravz-core-bench -- --nocapture
+	cargo test --release -p ravz-core-bench -- --nocapture --test-threads=1
 
 bench-ffi:
 	cargo test --release -p ravz-ffi-bench -- --nocapture

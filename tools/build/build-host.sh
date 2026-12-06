@@ -6,7 +6,7 @@ cd "$ROOT_DIR"
 
 echo "[build-host] Building ravz-ffi (debug + stripped path-remapped release)..."
 cargo build -p ravz-ffi
-RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${ROOT_DIR}=/ravz-sdk" cargo build -p ravz-ffi --release
+RUSTFLAGS="${RUSTFLAGS:-} -C opt-level=s --remap-path-prefix=${ROOT_DIR}=/ravz-sdk" cargo build -p ravz-ffi --release
 
 mkdir -p target/host-tests target/host-napi target/host-stripped target/symbols/host
 
