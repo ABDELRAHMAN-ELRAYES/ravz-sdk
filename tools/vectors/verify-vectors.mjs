@@ -85,12 +85,14 @@ export function validateProvenanceRecord(obj, label, registeredCodes) {
     `${label}: missing or invalid provenance '${obj.provenance}' (expected one of oracle, hand-derived, spec)`,
   );
 
-  // Phase 3+ strict provenance metadata & float-free enforcement on render & api vectors
+  // Phase 3+ strict provenance metadata & float-free enforcement on render, api, & ext vectors
   if (
     obj.area === 'render' ||
     obj.area === 'api' ||
+    obj.area === 'ext' ||
     label.includes('vectors/render/') ||
-    label.includes('vectors/api/')
+    label.includes('vectors/api/') ||
+    label.includes('vectors/extension/')
   ) {
     assertFloatFreeJson(obj, label);
     if (obj.provenance === 'hand-derived') {
@@ -197,8 +199,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (
       parsed.area === 'render' ||
       parsed.area === 'api' ||
+      parsed.area === 'ext' ||
       rel.includes('vectors/render/') ||
-      rel.includes('vectors/api/')
+      rel.includes('vectors/api/') ||
+      rel.includes('vectors/extension/')
     ) {
       assertNoFloatLiteralsInJsonText(raw, rel);
     }
