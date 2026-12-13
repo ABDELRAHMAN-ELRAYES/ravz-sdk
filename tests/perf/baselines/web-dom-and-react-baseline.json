@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-06",
+  "environment": {
+    "os": "Linux 6.x x86_64 (Manjaro)",
+    "cpu": "12th Gen Intel Core i7-12700H (20 logical cores)",
+    "node": "v26.13.1",
+    "browsers": {
+      "chromium": "159.0.8154.6 (headless)",
+      "firefox": "159.0 (headless)"
+    }
+  },
+  "bundles": {
+    "webJs": {
+      "rawBytes": 199903,
+      "gzipBytes": 42395
+    },
+    "reactJs": {
+      "rawBytes": 105017,
+      "gzipBytes": 22607
+    },
+    "coreJs": {
+      "rawBytes": 64457,
+      "gzipBytes": 15239
+    },
+    "wasmJs": {
+      "rawBytes": 13124,
+      "gzipBytes": 3037
+    },
+    "wasmBinary": {
+      "rawBytes": 1320015,
+      "gzipBytes": 441347
+    },
+    "treeShakingVerified": true
+  },
+  "workloads": {
+    "chromium_typing_1k": {
+      "p50_ms": 0.2,
+      "p95_ms": 0.3
+    },
+    "chromium_typing_10k": {
+      "p50_ms": 0.7,
+      "p95_ms": 1.3
+    },
+    "chromium_typing_25k": {
+      "p50_ms": 1.8,
+      "p95_ms": 3.1
+    },
+    "firefox_typing_10k": {
+      "p50_ms": 2,
+      "p95_ms": 3
+    }
+  },
+  "browsers": {
+    "chromium": {
+      "ravzMeasuresWhenDisabled": 0,
+      "mountUnmountCyclesVerified": 200,
+      "scales": {
+        "blocks_1000": {
+          "domElementCount": 1000,
+          "mountMs": 17.7,
+          "typing_p50_ms": 0.2,
+          "typing_p95_ms": 0.3,
+          "selection_p50_ms": 0.1,
+          "selection_p95_ms": 0.2,
+          "scroll_frame_p95_ms": 0
+        },
+        "blocks_10000": {
+          "domElementCount": 10000,
+          "mountMs": 99.1,
+          "typing_p50_ms": 0.7,
+          "typing_p95_ms": 1.3,
+          "selection_p50_ms": 0.5,
+          "selection_p95_ms": 0.7,
+          "scroll_frame_p95_ms": 0,
+          "naiveControlledExportMs": 35.4
+        },
+        "blocks_25000": {
+          "domElementCount": 25000,
+          "mountMs": 252.4,
+          "typing_p50_ms": 1.8,
+          "typing_p95_ms": 3.1,
+          "selection_p50_ms": 1.5,
+          "selection_p95_ms": 2.3,
+          "scroll_frame_p95_ms": 0
+        }
+      }
+    },
+    "firefox": {
+      "ravzMeasuresWhenDisabled": 0,
+      "mountUnmountCyclesVerified": 200,
+      "scales": {
+        "blocks_1000": {
+          "domElementCount": 1000,
+          "mountMs": 21,
+          "typing_p50_ms": 0,
+          "typing_p95_ms": 1,
+          "selection_p50_ms": 0,
+          "selection_p95_ms": 1,
+          "scroll_frame_p95_ms": 0
+        },
+        "blocks_10000": {
+          "domElementCount": 10000,
+          "mountMs": 128,
+          "typing_p50_ms": 2,
+          "typing_p95_ms": 3,
+          "selection_p50_ms": 2,
+          "selection_p95_ms": 3,
+          "scroll_frame_p95_ms": 0,
+          "naiveControlledExportMs": 36
+        },
+        "blocks_25000": {
+          "domElementCount": 25000,
+          "mountMs": 322,
+          "typing_p50_ms": 7,
+          "typing_p95_ms": 9,
+          "selection_p50_ms": 7,
+          "selection_p95_ms": 8,
+          "scroll_frame_p95_ms": 0
+        }
+      }
+    }
+  },
+  "adrR03VirtualizationGate": {
+    "interactiveTypingBudgetMs": 16.6,
+    "interactiveScrollBudgetMs": 16.6,
+    "typing10kP95ChromiumMs": 1.3,
+    "typing25kP95ChromiumMs": 3.1,
+    "scroll25kP95ChromiumMs": 0,
+    "initialMount25kChromiumMs": 252.4,
+    "decision": "keep-full-dom-with-incremental-patches-in-v1"
+  }
+}

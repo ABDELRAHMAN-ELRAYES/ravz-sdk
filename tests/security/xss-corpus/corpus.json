@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "description": "Hostile browser XSS, URL scheme, Trusted Types, prototype pollution, and resource-limit corpus for @ravz/web & @ravz/react",
+  "textPayloads": [
+    "<script>alert('xss-text')</script>",
+    "<img src=x onerror=\"window.__ravzXss=1\">",
+    "<svg onload=\"window.__ravzXss=2\"><foreignObject><body onload=alert(1)></foreignObject></svg>",
+    "<iframe srcdoc=\"<script>parent.__ravzXss=3</script>\"></iframe>",
+    "<a href=\"javascript:alert(4)\" onclick=\"alert(5)\">click</a>",
+    "<div style=\"background-image:url(javascript:alert(6))\">styled</div>",
+    "\"'><script>window.__ravzXss=7</script>",
+    "{{constructor.constructor('return this')()}}",
+    "${alert(1)}",
+    "<!--><script>alert(8)</script>-->"
+  ],
+  "unsafeUrls": [
+    "javascript:alert(1)",
+    "JAVASCRIPT:alert(1)",
+    "  javascript:alert(1)",
+    "java\tscript:alert(1)",
+    "java\nscript:alert(1)",
+    "vbscript:msgbox(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "data:image/svg+xml,<svg onload=alert(1)>",
+    "file:///etc/passwd",
+    "blob:https://example.invalid/evil",
+    "http://user:pass@evil.example/\u0000",
+    "//evil.example/protocol-relative"
+  ],
+  "safeUrls": [
+    "https://ravz.dev/docs?a=1&b=2#sec",
+    "http://localhost:3000/page",
+    "mailto:team@ravz.dev",
+    "/relative/asset.png",
+    "#anchor-section"
+  ],
+  "safeDataImageUrls": [
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+    "data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA="
+  ],
+  "unsafeAssetUrls": [
+    "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC9zdmc+",
+    "data:text/javascript,alert(1)",
+    "javascript:fetch('/steal')",
+    "vbscript:execute('evil')",
+    "file:///etc/shadow"
+  ],
+  "hostileExtensionPayloads": [
+    {
+      "name": "proto-key-label",
+      "json": "{\"__proto__\":{\"polluted\":true},\"label\":\"<img src=x onerror=alert(1)>\"}"
+    },
+    {
+      "name": "constructor-prototype",
+      "json": "{\"constructor\":{\"prototype\":{\"ravzPolluted\":true}},\"id\":\"acme.xss\"}"
+    }
+  ],
+  "hostileIslandProps": [
+    {
+      "title": "<img src=x onerror=window.__ravzXss=99>",
+      "href": "javascript:alert(100)",
+      "__proto_payload__": "<script>alert(101)</script>",
+      "htmlAttrBreakout": "\" data-injected=\"true\" onfocus=\"window.__ravzXss=102"
+    }
+  ],
+  "oversizedClipboardBytes": 12000000,
+  "hostileClipboardHtml": "<p>Safe Prefix</p><script>window.__ravzXss=201</script><style>body{background:red}</style><img src=x onerror=window.__ravzXss=202><a href=\"javascript:window.__ravzXss=203\">BadLink</a>"
+}

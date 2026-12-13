@@ -56,7 +56,7 @@ if [[ -n "$RN_TARBALL" ]]; then
   fi
 fi
 
-WEB_WASM="packages/react/wasm/ravz_ffi.wasm"
+WEB_WASM="packages/wasm/wasm/ravz_wasm.wasm"
 if [[ -f "$WEB_WASM" ]]; then
   WASM_BYTES="$(wc -c < "$WEB_WASM" | tr -d '[:space:]')"
   echo "[bundle-size] WASM engine $WEB_WASM: ${WASM_BYTES} bytes (limit ${MAX_STRIPPED_SO_BYTES})"
@@ -66,15 +66,17 @@ if [[ -f "$WEB_WASM" ]]; then
   fi
 fi
 
-WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' ! -name 'ravz-react-native-*.tgz' 2>/dev/null | head -n 1 || true)"
-if [[ -n "$WEB_TARBALL" ]]; then
-  WEB_TGZ_BYTES="$(wc -c < "$WEB_TARBALL" | tr -d '[:space:]')"
-  WEB_LIMIT=$((1572864)) # 1.5 MiB including bundled JS + d.ts + ravz_ffi.wasm
-  echo "[bundle-size] Packed Web tarball $WEB_TARBALL: ${WEB_TGZ_BYTES} bytes (limit ${WEB_LIMIT})"
-  if (( WEB_TGZ_BYTES > WEB_LIMIT )); then
-    echo "ERROR (REL-001): Web Tarball (${WEB_TGZ_BYTES} B) exceeds limit ${WEB_LIMIT} B" >&2
-    exit 1
+for pkg_glob in 'ravz-wasm-*.tgz' 'ravz-core-*.tgz' 'ravz-web-*.tgz' 'ravz-react-*.tgz'; do
+  WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name "$pkg_glob" ! -name 'ravz-react-native-*.tgz' 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$WEB_TARBALL" ]]; then
+    WEB_TGZ_BYTES="$(wc -c < "$WEB_TARBALL" | tr -d '[:space:]')"
+    WEB_LIMIT=$((1572864)) # 1.5 MiB ceiling per tarball
+    echo "[bundle-size] Packed Web tarball $WEB_TARBALL: ${WEB_TGZ_BYTES} bytes (limit ${WEB_LIMIT})"
+    if (( WEB_TGZ_BYTES > WEB_LIMIT )); then
+      echo "ERROR (REL-001): Web Tarball (${WEB_TGZ_BYTES} B) exceeds limit ${WEB_LIMIT} B" >&2
+      exit 1
+    fi
   fi
-fi
+done
 
 echo "[bundle-size] OK — stripped native binary and tarball sizes within REL-001 ceilings."

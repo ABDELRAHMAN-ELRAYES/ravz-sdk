@@ -51,6 +51,7 @@ web-test: wasm
 	./tools/build/build-web-packages.sh
 	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs apps/example-extension/test-reference-extensions.mjs packages/react-kit/tests/toolbar-resolver.test.mjs packages/react-kit/tests/ravz-editor-integration.test.mjs
 	RAVZ_TEST_REACT_VERSION=18 node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs packages/react-kit/tests/ravz-editor-integration.test.mjs
+	node tests/perf/harness/react-web/bench_react_kit_bundle.mjs
 	@TSC=""; \
 	if command -v tsc >/dev/null 2>&1; then \
 		TSC="tsc"; \

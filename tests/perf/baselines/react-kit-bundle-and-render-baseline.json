@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-12-13",
+  "environment": {
+    "os": "linux-x64",
+    "nodeVersion": "v26.13.1"
+  },
+  "treeShaking": {
+    "singleIconImportsNoSiblings": true,
+    "tokensImportsNoReact": true,
+    "builtKitZeroHtmlSinks": true
+  },
+  "entries": {
+    "@ravz/tokens (js)": {
+      "rawBytes": 45282,
+      "gzipBytes": 7995,
+      "brotliBytes": 6776
+    },
+    "@ravz/tokens/tokens.css": {
+      "rawBytes": 33562,
+      "gzipBytes": 3620,
+      "brotliBytes": 2568
+    },
+    "@ravz/icons/icons/bold (single icon)": {
+      "rawBytes": 1126,
+      "gzipBytes": 621,
+      "brotliBytes": 524
+    },
+    "@ravz/icons (all 42 icons)": {
+      "rawBytes": 69830,
+      "gzipBytes": 6179,
+      "brotliBytes": 5060
+    },
+    "@ravz/react-kit (js)": {
+      "rawBytes": 154732,
+      "gzipBytes": 33136,
+      "brotliBytes": 27089
+    },
+    "@ravz/react-kit/styles.css": {
+      "rawBytes": 57130,
+      "gzipBytes": 6253,
+      "brotliBytes": 4877
+    }
+  },
+  "provisionalBudgetsGzipBytes": {
+    "status": "PROVISIONAL",
+    "@ravz/tokens (js)": 12000,
+    "@ravz/icons/icons/bold (single icon)": 1024,
+    "@ravz/icons (all 42 icons)": 15000,
+    "@ravz/react-kit (js)": 45000,
+    "@ravz/react-kit/styles.css": 12000
+  }
+}
