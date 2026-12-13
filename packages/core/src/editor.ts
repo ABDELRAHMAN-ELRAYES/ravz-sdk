@@ -109,6 +109,8 @@ function validateRequestStrings(req: ProtocolRequest): void {
   } else if (req.kind === 'intent') {
     if (req.payload.intentKind === 'insert_text' || req.payload.intentKind === 'paste_plain_text') {
       assertNoLoneSurrogates(req.payload.text, 'Intent.text');
+    } else if (req.payload.intentKind === 'paste_slice') {
+      assertNoLoneSurrogates(req.payload.sliceJson, 'Intent.paste_slice.sliceJson');
     } else if (req.payload.intentKind === 'replace_range') {
       assertNoLoneSurrogates(req.payload.text, 'Intent.replace_range.text');
     } else if (req.payload.intentKind === 'commit_composition') {
@@ -273,6 +275,23 @@ export class RavzCoreEditor {
     };
   }
 
+  /** Exports the active selection as both canonical Ravz DocumentSlice JSON and plain text (`ADR-W08`, Finding M3). */
+  public exportSelection(): {
+    readonly isEmpty: boolean;
+    readonly plainText: string;
+    readonly sliceJson: string;
+  } {
+    const res = this.callBatch([{ kind: 'query_state', payload: { slices: ['selectionSlice'] } }]);
+    const raw = unwrapSingleOk(res.results[0]!) as {
+      readonly selectionSlice?: {
+        readonly isEmpty: boolean;
+        readonly plainText: string;
+        readonly sliceJson: string;
+      };
+    };
+    return raw.selectionSlice ?? { isEmpty: true, plainText: '', sliceJson: '' };
+  }
+
   public resyncSnapshot(): Record<string, unknown> {
     const res = this.callBatch([{ kind: 'query_snapshot' }]);
     return unwrapSingleOk(res.results[0]!);
@@ -342,28 +361,31 @@ export class RavzCoreEditor {
     readonly kind?: string;
     readonly platform?: ExtensionKeymapPlatform;
   }): UiItemsQueryResultWire {
-    const res = this.callBatch([
-      {
-        kind: 'query_ui_items',
-        payload: {
-          ...(options?.kind !== undefined ? { kind: options.kind } : {}),
-          ...(options?.platform !== undefined ? { platform: options.platform } : {}),
-        },
-      },
-    ]);
-    return unwrapSingleOk(res.results[0]!) as unknown as UiItemsQueryResultWire;
+    const res = this.callBatch([{ kind: 'query_ui_items', payload: {} }]);
+    const wire = unwrapSingleOk(res.results[0]!) as unknown as UiItemsQueryResultWire;
+    if (options?.kind !== undefined) {
+      return { items: wire.items.filter((it) => it.kind === options.kind) };
+    }
+    return wire;
   }
 
   /** Resolves a normalized shortcut chord (or two-stroke sequence) against active extension keymaps (`§9.3`). */
   public resolveKeymap(
     chord: string,
     previousChord?: string | null,
+    platform?: ExtensionKeymapPlatform,
   ): KeymapResolveResultWire {
+    const strokes =
+      previousChord !== undefined && previousChord !== null
+        ? [parseChordToStroke(previousChord, platform), parseChordToStroke(chord, platform)]
+        : [parseChordToStroke(chord, platform)];
     const res = this.callBatch([
       {
         kind: 'resolve_keymap',
-        payload:
-          previousChord !== undefined ? { chord, previousChord } : { chord },
+        payload: {
+          strokes,
+          ...(platform !== undefined ? { platform } : {}),
+        },
       },
     ]);
     return unwrapSingleOk(res.results[0]!) as unknown as KeymapResolveResultWire;
@@ -401,6 +423,57 @@ export class RavzCoreEditor {
   public [symDispose](): void {
     this.dispose();
   }
+}
+
+function parseChordToStroke(
+  chord: string,
+  platform: ExtensionKeymapPlatform | undefined,
+): {
+  readonly key: string;
+  readonly ctrl: boolean;
+  readonly meta: boolean;
+  readonly alt: boolean;
+  readonly shift: boolean;
+} {
+  const parts = chord
+    .split(/[+-]/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+  let ctrl = false;
+  let meta = false;
+  let alt = false;
+  let shift = false;
+  let key = '';
+  const isApple = platform === 'apple';
+  for (let i = 0; i < parts.length; i++) {
+    const token = parts[i]!;
+    const lower = token.toLowerCase();
+    if (i < parts.length - 1) {
+      if (lower === 'mod') {
+        if (isApple) meta = true;
+        else ctrl = true;
+        continue;
+      }
+      if (lower === 'ctrl' || lower === 'control') {
+        ctrl = true;
+        continue;
+      }
+      if (lower === 'meta' || lower === 'cmd' || lower === 'command') {
+        meta = true;
+        continue;
+      }
+      if (lower === 'alt' || lower === 'option') {
+        alt = true;
+        continue;
+      }
+      if (lower === 'shift') {
+        shift = true;
+        continue;
+      }
+    }
+    key = token.length === 1 ? token.toLowerCase() : lower;
+  }
+  return { key, ctrl, meta, alt, shift };
 }
 
 function mapSingleOutcome(
@@ -512,4 +585,13 @@ export async function createEditor(options?: CreateCoreEditorOptions): Promise<R
     mergedServices,
     options?.devHooks,
   );
+}
+
+/**
+ * Starts fetching and compiling the shared WASM carrier early (`Phase 7 §11.5`).
+ * Safe to call multiple times; subsequent calls reuse the shared carrier promise.
+ * @public
+ */
+export async function preloadWasm(options?: CoreWasmLoadOptions): Promise<void> {
+  await getOrInitSharedCarrier(options as WasmInitOptions | undefined);
 }

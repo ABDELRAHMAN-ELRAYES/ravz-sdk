@@ -9,6 +9,7 @@ export { commands, intents } from './commands';
 export {
   createEditor,
   negotiate,
+  preloadWasm,
   RavzCoreEditor,
   type CommandDispatchOutcome,
   type CoreLeakDiagnosticsHooks,
@@ -103,6 +104,7 @@ export const CORE_EXPORT_MANIFEST: ReadonlyArray<{
   { symbol: 'CONTRACT_BUILD_HASH', tier: 'stable' },
   { symbol: 'CORE_EXPORT_MANIFEST', tier: 'stable' },
   { symbol: 'negotiate', tier: 'stable' },
+  { symbol: 'preloadWasm', tier: 'stable' },
   { symbol: 'createEditor', tier: 'stable' },
   { symbol: 'RavzCoreEditor', tier: 'stable' },
   { symbol: 'commands', tier: 'stable' },

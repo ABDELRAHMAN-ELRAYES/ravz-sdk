@@ -34,6 +34,8 @@ export interface CoreSnapshot {
   readonly seq: string;
   readonly revision: string;
   readonly renderTree: RenderTreeMirror | null;
+  readonly decorations: readonly Readonly<Record<string, unknown>>[];
+  readonly lastEvents: readonly BoundaryEventWire[];
   readonly selection: Readonly<Record<string, unknown>>;
   readonly mode: EditorMode;
   readonly capabilities: Readonly<Record<string, unknown>>;
@@ -54,12 +56,15 @@ export function createInitialSnapshot(initialEvent: BoundaryEventWire): CoreSnap
   const payload = initialEvent.payload as {
     tree?: RenderTreeMirror;
     selection?: Record<string, unknown>;
+    decorations?: readonly Record<string, unknown>[];
   };
   return Object.freeze({
     epoch: initialEvent.epoch,
     seq: initialEvent.seq,
     revision: initialEvent.revision,
     renderTree: payload.tree ?? null,
+    decorations: Object.freeze([...(payload.decorations ?? [])]),
+    lastEvents: Object.freeze([initialEvent]),
     selection: Object.freeze(payload.selection ?? { kind: 'none' }),
     mode: 'editable',
     capabilities: Object.freeze({}),
@@ -145,6 +150,60 @@ function insertAtAnchor(
   return [...list, subtree];
 }
 
+const listIndexCache = new WeakMap<readonly RenderBlockMirror[], Map<string, number>>();
+
+function getOrBuildIndexMap(nodes: readonly RenderBlockMirror[]): Map<string, number> {
+  let map = listIndexCache.get(nodes);
+  if (!map) {
+    map = new Map<string, number>();
+    for (let i = 0; i < nodes.length; i += 1) {
+      map.set(String(nodes[i]!.id), i);
+    }
+    listIndexCache.set(nodes, map);
+  }
+  return map;
+}
+
+function updateSingleBlockInList(
+  nodes: readonly RenderBlockMirror[],
+  targetId: unknown,
+  updater: (node: RenderBlockMirror) => RenderBlockMirror,
+): readonly RenderBlockMirror[] {
+  const targetStr = String(targetId);
+  if (nodes.length >= 32) {
+    const map = getOrBuildIndexMap(nodes);
+    const hitIdx = map.get(targetStr);
+    if (hitIdx !== undefined) {
+      const nextList = nodes.slice();
+      nextList[hitIdx] = updater(nodes[hitIdx]!);
+      // IDs and positions did not change -> carry index map forward in O(1)!
+      listIndexCache.set(nextList, map);
+      return nextList;
+    }
+  } else {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i]!;
+      if (String(n.id) === targetStr) {
+        const nextList = nodes.slice();
+        nextList[i] = updater(n);
+        return nextList;
+      }
+    }
+  }
+  for (let i = 0; i < nodes.length; i += 1) {
+    const n = nodes[i]!;
+    if (n.children.length > 0) {
+      const nextChildren = updateSingleBlockInList(n.children, targetStr, updater);
+      if (nextChildren !== n.children) {
+        const nextList = nodes.slice();
+        nextList[i] = { ...n, children: nextChildren };
+        return nextList;
+      }
+    }
+  }
+  return nodes;
+}
+
 function applyContentPatchOp(
   nodes: readonly RenderBlockMirror[],
   op: Record<string, unknown>,
@@ -156,65 +215,47 @@ function applyContentPatchOp(
     const offset = op.offset as number;
     const deletedLen = op.deletedLen as number;
     const insertedRuns = (op.insertedRuns as readonly RenderRunMirror[]) ?? [];
-    return nodes.map((n) => {
-      if (sameId(n.id, targetId)) {
-        const nextRuns = applyTextEditToRuns(n.content.runs ?? [], offset, deletedLen, insertedRuns);
-        return {
-          ...n,
-          content: { ...n.content, runs: nextRuns },
-        };
-      }
-      return n.children.length > 0
-        ? { ...n, children: applyContentPatchOp(n.children, op) }
-        : n;
+    return updateSingleBlockInList(nodes, targetId, (n) => {
+      const nextRuns = applyTextEditToRuns(n.content.runs ?? [], offset, deletedLen, insertedRuns);
+      return {
+        ...n,
+        content: { ...n.content, runs: nextRuns },
+      };
     });
   }
 
   if (kind === 'content.replace') {
     const targetId = op.blockId;
     const content = op.content as RenderBlockMirror['content'];
-    return nodes.map((n) =>
-      sameId(n.id, targetId)
-        ? { ...n, content }
-        : n.children.length > 0
-          ? { ...n, children: applyContentPatchOp(n.children, op) }
-          : n,
-    );
+    return updateSingleBlockInList(nodes, targetId, (n) => ({ ...n, content }));
   }
 
   if (kind === 'block.attrs') {
     const targetId = op.blockId;
-    return nodes.map((n) => {
-      if (sameId(n.id, targetId)) {
-        const nextAttrs = { ...n.attrs, ...((op.setAttrs as Record<string, unknown>) ?? {}) };
-        for (const unsetKey of (op.unsetAttrs as readonly string[]) ?? []) {
-          delete nextAttrs[unsetKey];
-        }
-        return {
-          ...n,
-          nestingDepth: op.nestingDepth ?? n.nestingDepth,
-          editable: (op.editable as boolean) ?? n.editable,
-          attrs: nextAttrs,
-          marker: op.marker ?? n.marker,
-          table: op.table ?? n.table,
-          semantics: op.semantics ?? n.semantics,
-        };
+    return updateSingleBlockInList(nodes, targetId, (n) => {
+      const nextAttrs = { ...n.attrs, ...((op.setAttrs as Record<string, unknown>) ?? {}) };
+      for (const unsetKey of (op.unsetAttrs as readonly string[]) ?? []) {
+        delete nextAttrs[unsetKey];
       }
-      return n.children.length > 0
-        ? { ...n, children: applyContentPatchOp(n.children, op) }
-        : n;
+      return {
+        ...n,
+        nestingDepth: op.nestingDepth ?? n.nestingDepth,
+        editable: (op.editable as boolean) ?? n.editable,
+        attrs: nextAttrs,
+        marker: op.marker ?? n.marker,
+        table: op.table ?? n.table,
+        semantics: op.semantics ?? n.semantics,
+      };
     });
   }
 
   if (kind === 'block.retag') {
     const header = op.node as RenderBlockMirror;
-    return nodes.map((n) =>
-      sameId(n.id, header.id)
-        ? { ...header, content: n.content, children: n.children }
-        : n.children.length > 0
-          ? { ...n, children: applyContentPatchOp(n.children, op) }
-          : n,
-    );
+    return updateSingleBlockInList(nodes, header.id, (n) => ({
+      ...header,
+      content: n.content,
+      children: n.children,
+    }));
   }
 
   if (kind === 'block.remove') {
@@ -240,7 +281,121 @@ function applyContentPatchOp(
     );
   }
 
+  if (kind === 'block.move') {
+    const targetId = op.blockId as number | string;
+    const newParent = (op.newParent ?? op.parent ?? null) as number | string | null;
+    const anchor = op.anchor as { pos?: string; siblingId?: number | string } | undefined;
+    let extracted: RenderBlockMirror | null = null;
+    const detach = (list: readonly RenderBlockMirror[]): readonly RenderBlockMirror[] => {
+      const out: RenderBlockMirror[] = [];
+      for (const item of list) {
+        if (sameId(item.id, targetId)) {
+          extracted = item;
+        } else if (item.children.length > 0) {
+          out.push({ ...item, children: detach(item.children) });
+        } else {
+          out.push(item);
+        }
+      }
+      return out;
+    };
+    const withoutTarget = detach(nodes);
+    if (!extracted) return nodes;
+    const moved = extracted;
+    if (newParent === null || newParent === undefined) {
+      return insertAtAnchor(withoutTarget, moved, anchor);
+    }
+    const attach = (list: readonly RenderBlockMirror[]): readonly RenderBlockMirror[] =>
+      list.map((n) =>
+        sameId(n.id, newParent)
+          ? { ...n, children: insertAtAnchor(n.children, moved, anchor) }
+          : n.children.length > 0
+            ? { ...n, children: attach(n.children) }
+            : n,
+      );
+    return attach(withoutTarget);
+  }
+
+  if (kind === 'text.restyle') {
+    const targetId = op.blockId;
+    const start = (op.start as number) ?? 0;
+    const end = (op.end as number) ?? 0;
+    const addStyles = (op.addStyles as readonly unknown[]) ?? [];
+    const removeRoles = new Set(((op.removeRoles as readonly string[]) ?? []).map(String));
+    const hasAddLink = Object.prototype.hasOwnProperty.call(op, 'addLink');
+    const addLink = op.addLink;
+    return nodes.map((n) => {
+      if (sameId(n.id, targetId)) {
+        const runs = n.content.runs ?? [];
+        const sliced: RenderRunMirror[] = [];
+        let pos = 0;
+        for (const r of runs) {
+          const rLen = r.hardBreak || r.atom !== null ? 1 : r.text.length;
+          const rStart = pos;
+          const rEnd = pos + rLen;
+          pos = rEnd;
+          if (rEnd <= start || rStart >= end) {
+            sliced.push(r);
+            continue;
+          }
+          if (r.hardBreak || r.atom !== null) {
+            sliced.push(r);
+            continue;
+          }
+          if (rStart < start) {
+            sliced.push({ ...r, text: r.text.slice(0, start - rStart) });
+          }
+          const midStart = Math.max(rStart, start) - rStart;
+          const midEnd = Math.min(rEnd, end) - rStart;
+          const midText = r.text.slice(midStart, midEnd);
+          const keptStyles = r.styles.filter((st) => {
+            const role = typeof st === 'object' && st !== null ? String((st as { role?: unknown }).role ?? '') : String(st);
+            return !removeRoles.has(role);
+          });
+          const mergedStyles = [...keptStyles];
+          for (const ns of addStyles) {
+            if (!mergedStyles.some((es) => JSON.stringify(es) === JSON.stringify(ns))) {
+              mergedStyles.push(ns);
+            }
+          }
+          sliced.push({
+            ...r,
+            text: midText,
+            styles: mergedStyles,
+            link: hasAddLink ? addLink : removeRoles.has('inline.link') ? null : r.link,
+          });
+          if (rEnd > end) {
+            sliced.push({ ...r, text: r.text.slice(end - rStart) });
+          }
+        }
+        return { ...n, content: { ...n.content, runs: coalesceRuns(sliced) } };
+      }
+      return n.children.length > 0 ? { ...n, children: applyContentPatchOp(n.children, op) } : n;
+    });
+  }
+
   return nodes;
+}
+
+function applyDecorationPatchOp(
+  prev: readonly Readonly<Record<string, unknown>>[],
+  op: Record<string, unknown>,
+): readonly Readonly<Record<string, unknown>>[] {
+  const kind = op.op as string;
+  if (kind === 'decoration.clearAll') {
+    return [];
+  }
+  if (kind === 'decoration.clear') {
+    const id = String(op.id ?? '');
+    return prev.filter((d) => String(d.id ?? '') !== id);
+  }
+  if (kind === 'decoration.set') {
+    const id = String(op.id ?? '');
+    const entry = Object.freeze({ ...op });
+    const filtered = prev.filter((d) => String(d.id ?? '') !== id);
+    return [...filtered, entry];
+  }
+  return prev;
 }
 
 export function applyBatchEventsAndSlices(
@@ -250,6 +405,8 @@ export function applyBatchEventsAndSlices(
   flags: SliceFlags,
 ): { next: CoreSnapshot; documentChanged: boolean } {
   let renderTree = prev.renderTree;
+  let decorations = prev.decorations;
+  let decorationsChanged = false;
   let epoch = prev.epoch;
   let seq = prev.seq;
   let revision = prev.revision;
@@ -262,8 +419,16 @@ export function applyBatchEventsAndSlices(
     seq = ev.seq;
     revision = ev.revision;
     if (ev.kind === 'snapshot') {
-      const p = ev.payload as { tree?: RenderTreeMirror; selection?: Record<string, unknown> };
+      const p = ev.payload as {
+        tree?: RenderTreeMirror;
+        selection?: Record<string, unknown>;
+        decorations?: readonly Record<string, unknown>[];
+      };
       renderTree = p.tree ?? renderTree;
+      if (p.decorations) {
+        decorations = Object.freeze([...p.decorations]);
+        decorationsChanged = true;
+      }
       if (p.selection) selection = Object.freeze(p.selection);
       requiresResync = false;
       documentChanged = true;
@@ -273,10 +438,16 @@ export function applyBatchEventsAndSlices(
         toEpoch?: number | string;
         tree?: RenderTreeMirror;
         contentOps?: readonly Record<string, unknown>[];
+        decorationOps?: readonly Record<string, unknown>[];
+        decorations?: readonly Record<string, unknown>[];
         selection?: Record<string, unknown> | null;
       };
       if (p.mode === 'reset' && p.tree) {
         renderTree = p.tree;
+        if (p.decorations) {
+          decorations = Object.freeze([...p.decorations]);
+          decorationsChanged = true;
+        }
         documentChanged = true;
       } else if (renderTree && Array.isArray(p.contentOps) && p.contentOps.length > 0) {
         let nextRoot = renderTree.root;
@@ -289,6 +460,14 @@ export function applyBatchEventsAndSlices(
           root: nextRoot,
         };
         documentChanged = true;
+      }
+      if (Array.isArray(p.decorationOps) && p.decorationOps.length > 0) {
+        let nextDecs = decorations;
+        for (const dop of p.decorationOps) {
+          nextDecs = applyDecorationPatchOp(nextDecs, dop);
+        }
+        decorations = Object.freeze(nextDecs);
+        decorationsChanged = true;
       }
       if (p.selection) {
         selection = Object.freeze(p.selection);
@@ -315,6 +494,7 @@ export function applyBatchEventsAndSlices(
 
   if (
     !documentChanged &&
+    !decorationsChanged &&
     !flags.selection &&
     !flags.mode &&
     !flags.capabilities &&
@@ -334,6 +514,8 @@ export function applyBatchEventsAndSlices(
       seq,
       revision,
       renderTree,
+      decorations,
+      lastEvents: Object.freeze([...events]),
       selection,
       mode,
       capabilities,
@@ -342,6 +524,6 @@ export function applyBatchEventsAndSlices(
       history,
       requiresResync,
     }),
-    documentChanged,
+    documentChanged: documentChanged || decorationsChanged,
   };
 }

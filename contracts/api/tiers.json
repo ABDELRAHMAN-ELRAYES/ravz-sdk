@@ -767,6 +767,11 @@
           "symbol": "negotiate",
           "kind": "function",
           "tier": "stable"
+        },
+        {
+          "symbol": "preloadWasm",
+          "kind": "function",
+          "tier": "stable"
         }
       ]
     },

@@ -178,22 +178,22 @@ export function defineExtension<TManifest extends ExtensionManifestSpec>(
 export type ExtensionProposedOp =
   | { readonly op: 'insert_text_at_cursor'; readonly text: string }
   | {
-      readonly op: 'insert_block_after_cursor';
-      readonly blockType: string;
-      readonly text?: string;
-      readonly properties?: Record<string, unknown>;
-    }
+    readonly op: 'insert_block_after_cursor';
+    readonly blockType: string;
+    readonly text?: string;
+    readonly properties?: Record<string, unknown>;
+  }
   | { readonly op: 'update_focused_block_properties'; readonly patch: Record<string, unknown> }
   | {
-      readonly op: 'change_focused_block_type';
-      readonly newType: string;
-      readonly properties?: Record<string, unknown>;
-    }
+    readonly op: 'change_focused_block_type';
+    readonly newType: string;
+    readonly properties?: Record<string, unknown>;
+  }
   | {
-      readonly op: 'insert_inline_atom_at_cursor';
-      readonly kind: string;
-      readonly attrs?: Record<string, string | number | boolean>;
-    };
+    readonly op: 'insert_inline_atom_at_cursor';
+    readonly kind: string;
+    readonly attrs?: Record<string, string | number | boolean>;
+  };
 
 export interface ExtensionCommandContext {
   readonly extensionId: string;
@@ -237,11 +237,11 @@ export type ExtensionCommandHandlerOutcome =
   | { readonly status: 'propose'; readonly ops: readonly ExtensionProposedOp[]; readonly elapsedUs?: number }
   | { readonly status: 'not_applicable'; readonly elapsedUs?: number }
   | {
-      readonly status: 'rejected';
-      readonly reasonCode?: string;
-      readonly message: string;
-      readonly elapsedUs?: number;
-    };
+    readonly status: 'rejected';
+    readonly reasonCode?: string;
+    readonly message: string;
+    readonly elapsedUs?: number;
+  };
 
 export interface ExtensionHandlerPort {
   readonly identity: string;
@@ -461,15 +461,15 @@ export function createStandardTestHandlerPackCallbacks(options?: {
           const items =
             firstBlockId && end > 0
               ? [
-                  {
-                    id: '900001',
-                    blockId: firstBlockId,
-                    start: 0,
-                    end,
-                    kind: 'ext.sample_highlight',
-                    priority: 10,
-                  },
-                ]
+                {
+                  id: '900001',
+                  blockId: firstBlockId,
+                  start: 0,
+                  end,
+                  kind: 'ext.sample_highlight',
+                  priority: 10,
+                },
+              ]
               : [];
           return JSON.stringify({ status: 'ok', items, elapsedUs: 20 });
         }

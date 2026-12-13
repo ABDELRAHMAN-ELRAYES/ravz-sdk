@@ -75,11 +75,12 @@ impl LifecycleState {
     }
 }
 
-/// Last known-good canonical document bytes retained by `ravz-api` so `export_document` succeeds
-/// safely even after an editor transitions to `Faulted` (`§10.5` Hypothesis `H-A6`).
+/// Last known-good canonical document cache retained by `ravz-api` so `export_document` succeeds
+/// safely even after an editor transitions to `Faulted` (`§10.5` Hypothesis `H-A6`), without
+/// paying `O(N)` full-document JSON serialization on every normal keystroke.
 #[derive(Clone, Debug)]
 pub struct RecoveryCache {
-    last_committed_json: Arc<str>,
+    materialized_json: Option<Arc<str>>,
     last_committed_revision: u64,
 }
 
@@ -87,19 +88,32 @@ impl RecoveryCache {
     #[must_use]
     pub fn new(initial_json: String, revision: u64) -> Self {
         Self {
-            last_committed_json: Arc::from(initial_json),
+            materialized_json: Some(Arc::from(initial_json)),
             last_committed_revision: revision,
         }
     }
 
-    pub fn update(&mut self, committed_json: String, revision: u64) {
-        self.last_committed_json = Arc::from(committed_json);
+    /// Marks `revision` committed in `O(1)` without eagerly serializing the full document.
+    pub fn mark_committed(&mut self, revision: u64) {
+        if self.last_committed_revision != revision {
+            self.materialized_json = None;
+            self.last_committed_revision = revision;
+        }
+    }
+
+    pub fn store_materialized(&mut self, committed_json: String, revision: u64) {
+        self.materialized_json = Some(Arc::from(committed_json));
         self.last_committed_revision = revision;
     }
 
     #[must_use]
-    pub fn last_committed_json(&self) -> &str {
-        &self.last_committed_json
+    pub const fn has_materialized(&self) -> bool {
+        self.materialized_json.is_some()
+    }
+
+    #[must_use]
+    pub fn last_committed_json(&self) -> Option<&str> {
+        self.materialized_json.as_deref()
     }
 
     #[must_use]

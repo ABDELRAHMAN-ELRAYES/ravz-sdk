@@ -8,8 +8,13 @@
     "declarationMap": false,
     "sourceMap": false,
     "paths": {
-      "@ravz/wasm": ["../wasm/dist/index.d.ts"]
-    }
+      "@ravz/wasm": [
+        "../wasm/dist/index.d.ts"
+      ]
+    },
+    "noEmitOnError": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

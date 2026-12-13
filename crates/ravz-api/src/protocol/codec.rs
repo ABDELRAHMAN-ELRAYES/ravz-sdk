@@ -1554,6 +1554,71 @@ fn decode_command_payload(obj: &BTreeMap<String, JsonValue>) -> Result<Command, 
             ensure_known_keys(obj, &["name"], "Command.Redo")?;
             Ok(Command::Redo)
         }
+        "ExecuteSlashCommand" => {
+            ensure_known_keys(
+                obj,
+                &[
+                    "name",
+                    "blockId",
+                    "slashStartUtf16",
+                    "slashEndUtf16",
+                    "blockType",
+                    "properties",
+                    "customCommand",
+                    "customArgs",
+                ],
+                "Command.ExecuteSlashCommand",
+            )?;
+            let block_id = parse_block_id_str(obj.get("blockId"), "blockId")?;
+            let slash_start_utf16 = obj
+                .get("slashStartUtf16")
+                .and_then(JsonValue::as_i64)
+                .and_then(|v| usize::try_from(v).ok())
+                .ok_or_else(|| {
+                    ApiError::invalid_arg("slashStartUtf16 must be non-negative integer")
+                })?;
+            let slash_end_utf16 = obj
+                .get("slashEndUtf16")
+                .and_then(JsonValue::as_i64)
+                .and_then(|v| usize::try_from(v).ok())
+                .ok_or_else(|| {
+                    ApiError::invalid_arg("slashEndUtf16 must be non-negative integer")
+                })?;
+            let block_type = match obj.get("blockType") {
+                None | Some(JsonValue::Null) => None,
+                Some(v) => {
+                    let s = v.as_str().ok_or_else(|| {
+                        ApiError::invalid_arg("ExecuteSlashCommand.blockType must be a string")
+                    })?;
+                    Some(BlockTypeId::new(s).map_err(ApiError::from)?)
+                }
+            };
+            let custom_command = match obj.get("customCommand") {
+                None | Some(JsonValue::Null) => None,
+                Some(v) => Some(
+                    v.as_str()
+                        .ok_or_else(|| {
+                            ApiError::invalid_arg(
+                                "ExecuteSlashCommand.customCommand must be a string",
+                            )
+                        })?
+                        .to_owned(),
+                ),
+            };
+            let custom_args = match obj.get("customArgs") {
+                None | Some(JsonValue::Null) => PropertyMap::new(),
+                Some(v) => json_to_prop_map(v)?,
+            };
+            Ok(Command::ExecuteSlashCommand {
+                block_id,
+                slash_start_utf16,
+                slash_end_utf16,
+                block_type,
+                properties: parse_opt_props(obj.get("properties"))?,
+                custom_command,
+                custom_args,
+            })
+        }
         "Custom" => {
             ensure_known_keys(obj, &["name", "customName", "args"], "Command.Custom")?;
             let custom_name = req_str(obj, "customName", "Command.Custom")?.to_owned();
