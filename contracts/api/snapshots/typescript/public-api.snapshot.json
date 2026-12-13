@@ -4,7 +4,7 @@
   "language": "typescript",
   "package": "@ravz/core",
   "sdkVersion": "0.1.0",
-  "surfaceSha256": "f9c15ba270f05706742ac487e7c86b69a2d48cec7807e284e5342d7b80417f88",
+  "surfaceSha256": "dac37428490ce724dea318e7a8b9230fcc81b6e73bcae0b9a90293d937895f21",
   "symbols": [
     {
       "symbol": "BatchEnvelope",
@@ -112,7 +112,7 @@
       "tier": "stable",
       "deprecated": false,
       "deprecationNote": null,
-      "signature": "export type BuiltinCommandPayload = { readonly name: 'InsertText'; readonly text: string; } | { readonly name: 'DeleteBackward'; } | { readonly name: 'DeleteForward'; } | { readonly name: 'ToggleMark'; readonly mark: MarkKindWire; } | { readonly name: 'RemoveMark'; readonly mark: MarkKindWire; } | { readonly name: 'ApplyLink'; readonly href: string; readonly title?: string; } | { readonly name: 'RemoveLink'; } | { readonly name: 'InsertBlockBefore'; readonly targetBlockId?: string | null; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfter'; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfterTarget'; readonly targetBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertChildBlock'; readonly parentBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'DeleteSelectionOrBlock'; } | { readonly name: 'DeleteBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'DuplicateBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'SplitBlockAtSelection'; } | { readonly name: 'MergeWithPreviousBlock'; } | { readonly name: 'MoveBlock'; readonly blockId: string; readonly newParent?: string | null; readonly afterSibling?: string | null; } | { readonly name: 'MoveBlockUp'; readonly blockId: string; } | { readonly name: 'MoveBlockDown'; readonly blockId: string; } | { readonly name: 'ChangeBlockType'; readonly blockId: string; readonly newType: string; readonly newProperties?: Record<string, unknown>; readonly childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete'; } | { readonly name: 'IndentBlock'; readonly blockId: string; } | { readonly name: 'OutdentBlock'; readonly blockId: string; } | { readonly name: 'ToggleTodo'; readonly blockId: string; } | { readonly name: 'ToggleCollapse'; readonly blockId: string; } | { readonly name: 'InsertInlineNode'; readonly kind: string; readonly attrs?: Record<string, string>; } | { readonly name: 'UpdateBlockProperties'; readonly blockId: string; readonly patch: Record<string, unknown>; } | { readonly name: 'UpdateBlockContent'; readonly blockId: string; readonly plainText: string; } | { readonly name: 'UpdateDocumentMetadata'; readonly patch: Record<string, unknown>; } | { readonly name: 'Undo'; } | { readonly name: 'Redo'; } | { readonly name: 'Custom'; readonly customName: string; readonly args?: Record<string, unknown>; }",
+      "signature": "export type BuiltinCommandPayload = { readonly name: 'InsertText'; readonly text: string; } | { readonly name: 'DeleteBackward'; } | { readonly name: 'DeleteForward'; } | { readonly name: 'ToggleMark'; readonly mark: MarkKindWire; } | { readonly name: 'RemoveMark'; readonly mark: MarkKindWire; } | { readonly name: 'ApplyLink'; readonly href: string; readonly title?: string; } | { readonly name: 'RemoveLink'; } | { readonly name: 'InsertBlockBefore'; readonly targetBlockId?: string | null; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfter'; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertBlockAfterTarget'; readonly targetBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'InsertChildBlock'; readonly parentBlockId: string; readonly blockType: string; readonly properties?: Record<string, unknown>; } | { readonly name: 'DeleteSelectionOrBlock'; } | { readonly name: 'DeleteBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'DuplicateBlocks'; readonly blockIds: readonly string[]; } | { readonly name: 'SplitBlockAtSelection'; } | { readonly name: 'MergeWithPreviousBlock'; } | { readonly name: 'MoveBlock'; readonly blockId: string; readonly newParent?: string | null; readonly afterSibling?: string | null; } | { readonly name: 'MoveBlockUp'; readonly blockId: string; } | { readonly name: 'MoveBlockDown'; readonly blockId: string; } | { readonly name: 'ChangeBlockType'; readonly blockId: string; readonly newType: string; readonly newProperties?: Record<string, unknown>; readonly childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete'; } | { readonly name: 'ExecuteSlashCommand'; readonly blockId: string; readonly slashStartUtf16: number; readonly slashEndUtf16: number; readonly blockType?: string | null; readonly properties?: Record<string, unknown>; readonly customCommand?: string | null; readonly customArgs?: Record<string, unknown>; } | { readonly name: 'IndentBlock'; readonly blockId: string; } | { readonly name: 'OutdentBlock'; readonly blockId: string; } | { readonly name: 'ToggleTodo'; readonly blockId: string; } | { readonly name: 'ToggleCollapse'; readonly blockId: string; } | { readonly name: 'InsertInlineNode'; readonly kind: string; readonly attrs?: Record<string, string>; } | { readonly name: 'UpdateBlockProperties'; readonly blockId: string; readonly patch: Record<string, unknown>; } | { readonly name: 'UpdateBlockContent'; readonly blockId: string; readonly plainText: string; } | { readonly name: 'UpdateDocumentMetadata'; readonly patch: Record<string, unknown>; } | { readonly name: 'Undo'; } | { readonly name: 'Redo'; } | { readonly name: 'Custom'; readonly customName: string; readonly args?: Record<string, unknown>; }",
       "members": []
     },
     {
@@ -236,8 +236,10 @@
         "canUndo: boolean",
         "readonly capabilities: Readonly<Record<string, unknown>>",
         "readonly composition: Readonly<Record<string, unknown>> | null",
+        "readonly decorations: readonly Readonly<Record<string, unknown>>[]",
         "readonly epoch: string",
         "readonly history: Readonly<{",
+        "readonly lastEvents: readonly BoundaryEventWire[]",
         "readonly metadata: Readonly<Record<string, unknown>>",
         "readonly mode: EditorMode",
         "readonly renderTree: RenderTreeMirror | null",
@@ -690,7 +692,7 @@
       "tier": "stable",
       "deprecated": false,
       "deprecationNote": null,
-      "signature": "export type ProtocolRequest = { readonly kind: 'load_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'replace_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'export_document'; readonly payload?: { readonly includeFingerprint?: boolean; readonly cancelToken?: string; }; } | { readonly kind: 'command'; readonly payload: CommandPayload; } | { readonly kind: 'intent'; readonly payload: IntentPayload; } | { readonly kind: 'set_selection'; readonly payload: { readonly selection: WireSelection; readonly normalizeGrapheme?: boolean; }; } | { readonly kind: 'group'; readonly payload: { readonly requests: readonly ProtocolRequest[]; }; } | { readonly kind: 'query_capabilities'; readonly payload?: { readonly commands?: readonly string[]; }; } | { readonly kind: 'query_state'; readonly payload?: { readonly slices?: readonly string[]; }; } | { readonly kind: 'query_snapshot'; readonly payload?: Record<string, never>; } | { readonly kind: 'set_mode'; readonly payload: { readonly mode: EditorMode; }; } | { readonly kind: 'set_host_info'; readonly payload: { readonly timestampMs: string; }; } | { readonly kind: 'cancel'; readonly payload: { readonly tokenId: string; }; } | { readonly kind: 'move_caret_layout'; readonly payload: { readonly direction: string; }; } | { readonly kind: 'register_extension'; readonly payload: { readonly manifest: Record<string, unknown> | string; }; } | { readonly kind: 'activate_extension'; readonly payload?: { readonly extensionId?: string | null; }; } | { readonly kind: 'deactivate_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'dispose_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'reenable_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'ext_command'; readonly payload: { readonly commandId: string; readonly args?: Record<string, unknown>; }; } | { readonly kind: 'query_extensions'; readonly payload?: Record<string, never>; } | { readonly kind: 'query_ui_items'; readonly payload?: { readonly kind?: string; readonly platform?: ExtensionKeymapPlatform; }; } | { readonly kind: 'resolve_keymap'; readonly payload: { readonly chord: string; readonly previousChord?: string | null; }; } | { readonly kind: 'fault_inject'; readonly payload: { readonly target: 'panic_in_request' | 'panic_mid_render_update' | 'force_internal_error' | 'trigger_host_callback_check'; }; }",
+      "signature": "export type ProtocolRequest = { readonly kind: 'load_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'replace_document'; readonly payload: { readonly documentJson?: string; readonly documentBytesBase64?: string; readonly mode?: LoadMode; readonly cancelToken?: string; }; } | { readonly kind: 'export_document'; readonly payload?: { readonly includeFingerprint?: boolean; readonly cancelToken?: string; }; } | { readonly kind: 'command'; readonly payload: CommandPayload; } | { readonly kind: 'intent'; readonly payload: IntentPayload; } | { readonly kind: 'set_selection'; readonly payload: { readonly selection: WireSelection; readonly normalizeGrapheme?: boolean; }; } | { readonly kind: 'group'; readonly payload: { readonly requests: readonly ProtocolRequest[]; }; } | { readonly kind: 'query_capabilities'; readonly payload?: { readonly commands?: readonly string[]; }; } | { readonly kind: 'query_state'; readonly payload?: { readonly slices?: readonly string[]; }; } | { readonly kind: 'query_snapshot'; readonly payload?: Record<string, never>; } | { readonly kind: 'set_mode'; readonly payload: { readonly mode: EditorMode; }; } | { readonly kind: 'set_host_info'; readonly payload: { readonly timestampMs: string; }; } | { readonly kind: 'cancel'; readonly payload: { readonly tokenId: string; }; } | { readonly kind: 'move_caret_layout'; readonly payload: { readonly direction: string; }; } | { readonly kind: 'register_extension'; readonly payload: { readonly manifest: Record<string, unknown> | string; }; } | { readonly kind: 'activate_extension'; readonly payload?: { readonly extensionId?: string | null; }; } | { readonly kind: 'deactivate_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'dispose_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'reenable_extension'; readonly payload: { readonly extensionId: string; }; } | { readonly kind: 'ext_command'; readonly payload: { readonly commandId: string; readonly args?: Record<string, unknown>; }; } | { readonly kind: 'query_extensions'; readonly payload?: Record<string, never>; } | { readonly kind: 'query_ui_items'; readonly payload?: { readonly kind?: string; readonly platform?: ExtensionKeymapPlatform; }; } | { readonly kind: 'resolve_keymap'; readonly payload: { readonly chord: string; readonly previousChord?: string | null; } | { readonly strokes: readonly { readonly key: string; readonly ctrl: boolean; readonly meta: boolean; readonly alt: boolean; readonly shift: boolean; }[]; readonly platform?: ExtensionKeymapPlatform; }; } | { readonly kind: 'fault_inject'; readonly payload: { readonly target: 'panic_in_request' | 'panic_mid_render_update' | 'force_internal_error' | 'trigger_host_callback_check'; }; }",
       "members": []
     },
     {
@@ -713,6 +715,7 @@
         "drain(): readonly BoundaryEventWire[]",
         "executeExtensionCommand(commandId: string, args?: Record<string, unknown>): CommandDispatchOutcome",
         "exportDocument(includeFingerprint?: boolean): {",
+        "exportSelection(): {",
         "get isDisposed(): boolean",
         "loadDocument(documentJson: string, mode?: LoadMode): Record<string, unknown>",
         "moveCaretLayout(direction: 'up' | 'down' | 'left' | 'right' | 'lineStart' | 'lineEnd'): CommandDispatchOutcome",
@@ -722,17 +725,21 @@
         "readonly documentJson: string",
         "readonly fingerprint?: string",
         "readonly handleId: string",
+        "readonly isEmpty: boolean",
         "readonly kind?: string",
+        "readonly plainText: string",
         "readonly platform?: ExtensionKeymapPlatform",
         "readonly revision: string",
+        "readonly sliceJson: string",
         "readonly store: RavzExternalStore",
         "reenableExtension(extensionId: string): Record<string, unknown>",
         "registerExtension(ext: ExtensionDefinition | Record<string, unknown> | string): Record<string, unknown>",
         "replaceDocument(documentJson: string, mode?: LoadMode): Record<string, unknown>",
-        "resolveKeymap(chord: string, previousChord?: string | null): KeymapResolveResultWire",
+        "resolveKeymap(chord: string, previousChord?: string | null, platform?: ExtensionKeymapPlatform): KeymapResolveResultWire",
         "resyncSnapshot(): Record<string, unknown>",
         "timestampMs?: string",
         "transaction(requests: readonly ProtocolRequest[]): CommandDispatchOutcome",
+        "}",
         "}",
         "}): BatchResultWire",
         "}): UiItemsQueryResultWire"
@@ -1001,7 +1008,7 @@
       "tier": "stable",
       "deprecated": false,
       "deprecationNote": null,
-      "signature": "export declare const commands: { readonly insertText: (text: string) => CommandPayload; readonly deleteBackward: () => CommandPayload; readonly deleteForward: () => CommandPayload; readonly toggleMark: (mark: MarkKindWire) => CommandPayload; readonly removeMark: (mark: MarkKindWire) => CommandPayload; readonly applyLink: (href: string, title?: string) => CommandPayload; readonly removeLink: () => CommandPayload; readonly insertBlockAfter: (blockType: string, properties?: Record<string, unknown>) => CommandPayload; readonly splitBlock: () => CommandPayload; readonly mergeWithPrevious: () => CommandPayload; readonly indentBlock: (blockId: string) => CommandPayload; readonly outdentBlock: (blockId: string) => CommandPayload; readonly toggleTodo: (blockId: string) => CommandPayload; readonly toggleCollapse: (blockId: string) => CommandPayload; readonly undo: () => CommandPayload; readonly redo: () => CommandPayload; readonly custom: (customName: string, args?: Record<string, unknown>) => CommandPayload; }",
+      "signature": "export declare const commands: { readonly insertText: (text: string) => CommandPayload; readonly deleteBackward: () => CommandPayload; readonly deleteForward: () => CommandPayload; readonly toggleMark: (mark: MarkKindWire) => CommandPayload; readonly removeMark: (mark: MarkKindWire) => CommandPayload; readonly applyLink: (href: string, title?: string) => CommandPayload; readonly removeLink: () => CommandPayload; readonly insertBlockBefore: (blockType: string, targetBlockId?: string | null, properties?: Record<string, unknown>) => CommandPayload; readonly insertBlockAfter: (blockType: string, properties?: Record<string, unknown>) => CommandPayload; readonly insertBlockAfterTarget: (targetBlockId: string, blockType: string, properties?: Record<string, unknown>) => CommandPayload; readonly deleteBlocks: (blockIds: readonly string[]) => CommandPayload; readonly duplicateBlocks: (blockIds: readonly string[]) => CommandPayload; readonly moveBlock: (blockId: string, newParent?: string | null, afterSibling?: string | null) => CommandPayload; readonly moveBlockUp: (blockId: string) => CommandPayload; readonly moveBlockDown: (blockId: string) => CommandPayload; readonly changeBlockType: (blockId: string, newType: string, newProperties?: Record<string, unknown>, childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete') => CommandPayload; readonly updateBlockProperties: (blockId: string, patch: Record<string, unknown>) => CommandPayload; readonly executeSlashCommand: (params: { readonly blockId: string; readonly slashStartUtf16: number; readonly slashEndUtf16: number; readonly blockType?: string | null; readonly properties?: Record<string, unknown>; readonly customCommand?: string | null; readonly customArgs?: Record<string, unknown>; }) => CommandPayload; readonly splitBlock: () => CommandPayload; readonly mergeWithPrevious: () => CommandPayload; readonly indentBlock: (blockId: string) => CommandPayload; readonly outdentBlock: (blockId: string) => CommandPayload; readonly toggleTodo: (blockId: string) => CommandPayload; readonly toggleCollapse: (blockId: string) => CommandPayload; readonly undo: () => CommandPayload; readonly redo: () => CommandPayload; readonly custom: (customName: string, args?: Record<string, unknown>) => CommandPayload; }",
       "members": []
     },
     {
@@ -1037,7 +1044,7 @@
       "tier": "stable",
       "deprecated": false,
       "deprecationNote": null,
-      "signature": "export declare const intents: { readonly insertText: (text: string) => IntentPayload; readonly deleteBackward: (unit?: DeleteUnitWire) => IntentPayload; readonly deleteForward: (unit?: DeleteUnitWire) => IntentPayload; readonly insertParagraph: () => IntentPayload; readonly insertHardBreak: () => IntentPayload; readonly replaceRange: (blockId: string, start: WireOffset, end: WireOffset, text: string) => IntentPayload; readonly startComposition: (blockId: string, offset: WireOffset) => IntentPayload; readonly updateComposition: (text: string, selectionUtf16: number) => IntentPayload; readonly commitComposition: (finalText: string) => IntentPayload; readonly cancelComposition: () => IntentPayload; readonly pastePlainText: (text: string) => IntentPayload; }",
+      "signature": "export declare const intents: { readonly insertText: (text: string) => IntentPayload; readonly deleteBackward: (unit?: DeleteUnitWire) => IntentPayload; readonly deleteForward: (unit?: DeleteUnitWire) => IntentPayload; readonly insertParagraph: () => IntentPayload; readonly insertHardBreak: () => IntentPayload; readonly replaceRange: (blockId: string, start: WireOffset, end: WireOffset, text: string) => IntentPayload; readonly startComposition: (blockId: string, offset: WireOffset) => IntentPayload; readonly updateComposition: (text: string, selectionUtf16: number) => IntentPayload; readonly commitComposition: (finalText: string) => IntentPayload; readonly cancelComposition: () => IntentPayload; readonly pastePlainText: (text: string) => IntentPayload; readonly pasteSlice: (sliceJson: string) => IntentPayload; }",
       "members": []
     },
     {
@@ -1056,6 +1063,15 @@
       "deprecated": false,
       "deprecationNote": null,
       "signature": "export declare function negotiate(hello?: Partial<HostHello>, wasmOptions?: CoreWasmLoadOptions): Promise<CoreHello>",
+      "members": []
+    },
+    {
+      "symbol": "preloadWasm",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function preloadWasm(options?: CoreWasmLoadOptions): Promise<void>",
       "members": []
     }
   ]
