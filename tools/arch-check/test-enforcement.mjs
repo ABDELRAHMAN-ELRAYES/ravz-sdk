@@ -8,12 +8,17 @@ import { fileURLToPath } from 'node:url';
 import {
   checkAllowedEdges,
   checkBindingDependsOnlyOnApi,
+  checkForbiddenWebSinks,
   checkHeadlessNoCss,
   checkNativeCoreNoUiFrameworkImports,
+  checkNoBareGlobalDomAccess,
   checkNoGraphicsOrShapingDeps,
   checkNoSpikeImports,
   checkPublicEntryImportsOnly,
+  checkReactKitBoundaries,
   checkReferenceExtensionUsesPublicApiOnly,
+  checkWebAndReactInwardDeps,
+  checkWebFrameworkFree,
 } from './verify-phase0-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -115,6 +120,63 @@ try {
   assert.equal(checkReferenceExtensionUsesPublicApiOnly(goodRefExt).length, 0);
   assert.equal(checkReferenceExtensionUsesPublicApiOnly(badRefExtRust).length, 1);
   assert.equal(checkReferenceExtensionUsesPublicApiOnly(badRefExtTs).length, 1);
+
+  // Rule 4c (Web & React Headless §3.2): Framework-free @ravz/web, forbidden sinks (WEB-006), no global DOM (WEB-009), inward deps
+  const goodWeb = path.join(tmp, 'web-good');
+  const badWebReact = path.join(tmp, 'web-bad-react');
+  const badWebSink = path.join(tmp, 'web-bad-sink');
+  const badWebGlobal = path.join(tmp, 'web-bad-global');
+  const badWebWasm = path.join(tmp, 'web-bad-wasm');
+  fs.mkdirSync(path.join(goodWeb, 'src/env'), { recursive: true });
+  fs.mkdirSync(path.join(goodWeb, 'src/surface'), { recursive: true });
+  fs.mkdirSync(badWebReact, { recursive: true });
+  fs.mkdirSync(badWebSink, { recursive: true });
+  fs.mkdirSync(path.join(badWebGlobal, 'src/surface'), { recursive: true });
+  fs.mkdirSync(path.join(badWebWasm, 'src'), { recursive: true });
+
+  fs.writeFileSync(path.join(goodWeb, 'src/env/dom.ts'), 'export const getDoc = (el: Node) => el.ownerDocument ?? document;\n');
+  fs.writeFileSync(path.join(goodWeb, 'src/surface/mod.ts'), "import { createEditor } from '@ravz/core';\nexport const ok = (el: HTMLElement) => { el.textContent = 'safe'; el.style.whiteSpace = 'pre-wrap'; void createEditor; };\n");
+  fs.writeFileSync(path.join(badWebReact, 'bad.ts'), "import { useState } from 'react';\n");
+  fs.writeFileSync(path.join(badWebSink, 'sink.ts'), "export const xss = (el: HTMLElement, s: string) => { el.innerHTML = s; };\n");
+  fs.writeFileSync(path.join(badWebGlobal, 'src/surface/leak.ts'), 'export const sel = () => document.getSelection();\n');
+  fs.writeFileSync(path.join(badWebWasm, 'src/bypass.ts'), "import { instantiateRavzWasm } from '@ravz/wasm';\n");
+
+  assert.equal(checkWebFrameworkFree(goodWeb).length, 0);
+  assert.equal(checkWebFrameworkFree(badWebReact).length, 1);
+  assert.equal(checkForbiddenWebSinks(goodWeb).length, 0);
+  assert.equal(checkForbiddenWebSinks(badWebSink).length, 1);
+  assert.equal(checkNoBareGlobalDomAccess(goodWeb, 'src/env').length, 0);
+  assert.equal(checkNoBareGlobalDomAccess(badWebGlobal, 'src/env').length, 1);
+  assert.equal(checkWebAndReactInwardDeps(goodWeb, null).length, 0);
+  assert.equal(checkWebAndReactInwardDeps(badWebWasm, null).length, 1);
+
+  const badStyleAttr = path.join(tmp, 'headless-bad-style-attr');
+  fs.mkdirSync(badStyleAttr, { recursive: true });
+  fs.writeFileSync(path.join(badStyleAttr, 'mod.ts'), "export const f = (el: Element) => el.setAttribute('style', 'color:red');\n");
+  assert.equal(checkHeadlessNoCss(badStyleAttr).length, 1);
+
+  // Rule 4d (Styled Kit Import Boundary): @ravz/react-kit imports ONLY @ravz/react, @ravz/tokens, @ravz/icons, react, react-dom
+  const goodKit = path.join(tmp, 'kit-good');
+  const badKitCore = path.join(tmp, 'kit-bad-core');
+  const badKitDeep = path.join(tmp, 'kit-bad-deep');
+  fs.mkdirSync(path.join(goodKit, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(badKitCore, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(badKitDeep, 'src'), { recursive: true });
+  fs.writeFileSync(
+    path.join(goodKit, 'src/ok.ts'),
+    "import { useEditor } from '@ravz/react';\nimport { BoldIcon } from '@ravz/icons';\nimport { RAVZ_TOKENS } from '@ravz/tokens';\nvoid useEditor; void BoldIcon; void RAVZ_TOKENS;\n",
+  );
+  fs.writeFileSync(
+    path.join(badKitCore, 'src/leak.ts'),
+    "import { createEditor } from '@ravz/core';\nvoid createEditor;\n",
+  );
+  fs.writeFileSync(
+    path.join(badKitDeep, 'src/deep.ts'),
+    "import { x } from '@ravz/react/src/provider/provider';\nvoid x;\n",
+  );
+  assert.equal(checkReactKitBoundaries(goodKit).length, 0);
+  assert.equal(checkReactKitBoundaries(badKitCore).length, 1);
+  assert.equal(checkReactKitBoundaries(badKitDeep).length, 1);
 
   // Rule 5: Generated token AND protocol codegen drift checks fail when generated files are tampered
   for (const [targetFile, generatorScript] of [

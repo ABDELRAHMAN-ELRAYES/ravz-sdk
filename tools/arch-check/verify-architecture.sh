@@ -126,20 +126,21 @@ if [[ "$RUST_UNIFFI_SYMS" != "$HEADER_UNIFFI_SYMS" ]]; then
     exit 1
 fi
 
-# 6. Verify packages/react-native & packages/react package exports and src/index.ts hide internal stores, adapters, & bridges (API-001).
-for pkg_dir in packages/react-native packages/react; do
-  if [[ -f "$pkg_dir/package.json" ]]; then
+# 6. Verify packages/{react-native,web,react} package exports and src/index.ts hide internal stores, adapters, & bridges (API-001).
+for pkg_dir in packages/react-native packages/web packages/react; do
+  if [[ -f "$pkg_dir/package.json" && -f "$pkg_dir/src/index.ts" ]]; then
     node -e '
       const fs = require("fs");
       const dir = process.argv[1];
       const pkg = JSON.parse(fs.readFileSync(`${dir}/package.json`, "utf8"));
       const ex = Object.keys(pkg.exports || {});
-      if (ex.length !== 1 || ex[0] !== ".") {
-        console.error(`ERROR: ${dir}/package.json exports must expose only ".", found:`, ex);
+      const allowedSubpaths = dir === "packages/react-native" ? ["."] : [".", "./testing"];
+      if (ex.length === 0 || !ex.includes(".") || ex.some(k => !allowedSubpaths.includes(k))) {
+        console.error(`ERROR: ${dir}/package.json exports must expose only ${JSON.stringify(allowedSubpaths)}, found:`, ex);
         process.exit(1);
       }
       const idx = fs.readFileSync(`${dir}/src/index.ts`, "utf8");
-      for (const forbidden of ["EditorStore", "InteractionStore", "useBlock", "EditorInputAdapter", "ClipboardController", "GeometryRegistry", "NativeBridgeClient", "getInternalEditorAccess", "./bridge", "./store", "./adapter"]) {
+      for (const forbidden of ["EditorStore", "InteractionStore", "useBlock", "EditorInputAdapter", "ClipboardController", "GeometryRegistry", "NativeBridgeClient", "getInternalEditorAccess", "./bridge", "./store", "./adapter", "./internal", "./primitives/internal", "@ravz/wasm", "@ravz/testing"]) {
         if (idx.includes(forbidden)) {
           console.error(`ERROR (API-001): ${dir}/src/index.ts leaks internal symbol or module:`, forbidden);
           process.exit(1);
