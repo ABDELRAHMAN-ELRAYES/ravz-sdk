@@ -1,0 +1,48 @@
+@layer ravz.chrome {
+  :where([data-ravz-root] [data-ravz-part='outline-panel']),
+  :where([data-ravz-root] [data-ravz-part='insert-panel']) {
+    width: var(--ravz-panel-width);
+    flex-shrink: 0;
+    background: var(--ravz-surface-raised);
+    border-inline-end: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    padding: var(--ravz-space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ravz-space-sm);
+    overflow-y: auto;
+  }
+
+  :where([data-ravz-root] [data-ravz-part='insert-panel']) {
+    border-inline-end: 0;
+    border-inline-start: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='outline-panel'] button),
+  :where([data-ravz-root] [data-ravz-part='insert-panel'] button) {
+    appearance: none;
+    border: var(--ravz-border-width-hairline) solid transparent;
+    border-radius: var(--ravz-control-radius);
+    background: transparent;
+    color: var(--ravz-text-primary);
+    font: inherit;
+    font-size: var(--ravz-ui-font-size-sm);
+    text-align: start;
+    padding-block: var(--ravz-space-xs);
+    padding-inline: var(--ravz-space-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--ravz-space-sm);
+    cursor: pointer;
+  }
+
+  :where([data-ravz-root] [data-ravz-part='outline-panel'] button:hover),
+  :where([data-ravz-root] [data-ravz-part='insert-panel'] button:hover) {
+    background: var(--ravz-state-hover-bg);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='outline-panel'] button[data-active='true']) {
+    background: var(--ravz-state-selected-bg);
+    color: var(--ravz-state-selected-text);
+    font-weight: var(--ravz-ui-font-weight-semibold);
+  }
+}

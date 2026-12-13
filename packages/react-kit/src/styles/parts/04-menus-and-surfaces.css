@@ -1,0 +1,36 @@
+@layer ravz.chrome {
+  :where([data-ravz-root] [data-ravz-part='menu-item'][data-variant='danger']),
+  :where([data-ravz-portal] [data-ravz-part='menu-item'][data-variant='danger']) {
+    color: var(--ravz-status-error);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='menu-item'][data-variant='danger']:hover:not([data-disabled='true'])),
+  :where([data-ravz-portal] [data-ravz-part='menu-item'][data-variant='danger']:hover:not([data-disabled='true'])) {
+    background: var(--ravz-status-error-bg);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='table-grid']),
+  :where([data-ravz-portal] [data-ravz-part='table-grid']) {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--ravz-space-xxs);
+    padding: var(--ravz-space-xs);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='table-grid'] button),
+  :where([data-ravz-portal] [data-ravz-part='table-grid'] button) {
+    appearance: none;
+    width: var(--ravz-block-handle-size);
+    height: var(--ravz-block-handle-size);
+    border: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    border-radius: var(--ravz-inline-radius);
+    background: var(--ravz-surface);
+    cursor: pointer;
+  }
+
+  :where([data-ravz-root] [data-ravz-part='table-grid'] button[data-active='true']),
+  :where([data-ravz-portal] [data-ravz-part='table-grid'] button[data-active='true']) {
+    background: var(--ravz-state-selected-bg);
+    border-color: var(--ravz-accent-default);
+  }
+}
