@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ravz/react-kit": ["../../packages/react-kit/src/index.ts"],
+      "@ravz/react": ["../../packages/react/src/index.ts"],
+      "@ravz/tokens": ["../../packages/tokens/src/index.ts"],
+      "@ravz/icons": ["../../packages/icons/src/index.ts"],
+      "@ravz/core": ["../../packages/core/src/index.ts"],
+      "@ravz/web": ["../../packages/web/src/index.ts"],
+      "@ravz/wasm": ["../../packages/wasm/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "../../packages/react-kit/src/internal/react-peer-ambient.d.ts"
+  ]
+}

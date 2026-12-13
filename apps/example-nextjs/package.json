@@ -1,0 +1,10 @@
+{
+  "name": "@ravz/example-nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Next.js App Router SSR and strict-CSP sample for <RavzEditor>.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
