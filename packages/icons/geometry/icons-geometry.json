@@ -1,0 +1,1845 @@
+{
+  "generator": "tools/icons-gen/generate.mjs@1.0.0",
+  "inputSha256": "ca4e34b8ee72683b",
+  "contractVersion": 1,
+  "grid": 24,
+  "strokeWidth": 2,
+  "strokeLinecap": "round",
+  "strokeLinejoin": "round",
+  "icons": [
+    {
+      "name": "bold",
+      "category": "mark",
+      "labelKey": "toolbar.bold",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "italic",
+      "category": "mark",
+      "labelKey": "toolbar.italic",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "19",
+            "x2": "10",
+            "y1": "4",
+            "y2": "4"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "14",
+            "x2": "5",
+            "y1": "20",
+            "y2": "20"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "15",
+            "x2": "9",
+            "y1": "4",
+            "y2": "20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "underline",
+      "category": "mark",
+      "labelKey": "toolbar.underline",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M6 4v6a6 6 0 0 0 12 0V4"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "4",
+            "x2": "20",
+            "y1": "20",
+            "y2": "20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "strikethrough",
+      "category": "mark",
+      "labelKey": "toolbar.strikethrough",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M16 4H9a3 3 0 0 0-2.83 4"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M14 12a4 4 0 0 1 0 8H6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "4",
+            "x2": "20",
+            "y1": "12",
+            "y2": "12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "code",
+      "category": "mark",
+      "labelKey": "toolbar.code",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "16 18 22 12 16 6"
+          }
+        },
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "8 6 2 12 8 18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "category": "mark",
+      "labelKey": "toolbar.link",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unlink",
+      "category": "mark",
+      "labelKey": "link.remove",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "x2": "8",
+            "y1": "2",
+            "y2": "5"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "2",
+            "x2": "5",
+            "y1": "8",
+            "y2": "8"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "16",
+            "x2": "16",
+            "y1": "19",
+            "y2": "22"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "19",
+            "x2": "22",
+            "y1": "16",
+            "y2": "16"
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove-formatting",
+      "category": "mark",
+      "labelKey": "toolbar.clearFormatting",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 7V4h16v3"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M5 20h6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 4 8 20"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m15 15 5 5"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m20 15-5 5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "category": "block",
+      "labelKey": "block.paragraph",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 4v16"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 4v16"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M19 4H9.5a4.5 4.5 0 0 0 0 9H13"
+          }
+        }
+      ]
+    },
+    {
+      "name": "heading-1",
+      "category": "block",
+      "labelKey": "block.heading1",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 12h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m17 12 3-2v8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "heading-2",
+      "category": "block",
+      "labelKey": "block.heading2",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 12h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "heading-3",
+      "category": "block",
+      "labelKey": "block.heading3",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 12h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 18V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bulleted-list",
+      "category": "block",
+      "labelKey": "toolbar.bulletedList",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "x2": "21",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "x2": "21",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "x2": "21",
+            "y1": "18",
+            "y2": "18"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "x2": "3.01",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "x2": "3.01",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "x2": "3.01",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "numbered-list",
+      "category": "block",
+      "labelKey": "toolbar.numberedList",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "10",
+            "x2": "21",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "10",
+            "x2": "21",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "10",
+            "x2": "21",
+            "y1": "18",
+            "y2": "18"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 6h1v4"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 10h2"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "todo-list",
+      "category": "block",
+      "labelKey": "toolbar.todoList",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": "3",
+            "y": "5",
+            "width": "6",
+            "height": "6",
+            "rx": "1"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m3 17 2 2 4-4"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 6h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 12h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 18h8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "category": "block",
+      "labelKey": "block.toggle",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m3 10 2.5-2.5L3 5"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m3 19 2.5-2.5L3 14"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 6h11"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 12h11"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 18h11"
+          }
+        }
+      ]
+    },
+    {
+      "name": "quote",
+      "category": "block",
+      "labelKey": "toolbar.quote",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "callout",
+      "category": "block",
+      "labelKey": "toolbar.callout",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "10"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 16v-4"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 8h.01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "category": "block",
+      "labelKey": "toolbar.codeBlock",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 9.5 8 12l2 2.5"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m14 9.5 2 2.5-2 2.5"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "18",
+            "height": "18",
+            "x": "3",
+            "y": "3",
+            "rx": "2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "divider",
+      "category": "block",
+      "labelKey": "toolbar.divider",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M5 12h14"
+          }
+        }
+      ]
+    },
+    {
+      "name": "image",
+      "category": "insert",
+      "labelKey": "toolbar.image",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "18",
+            "height": "18",
+            "x": "3",
+            "y": "3",
+            "rx": "2",
+            "ry": "2"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "9",
+            "cy": "9",
+            "r": "2"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
+          }
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "category": "insert",
+      "labelKey": "toolbar.table",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 3v18"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "18",
+            "height": "18",
+            "x": "3",
+            "y": "3",
+            "rx": "2"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M3 9h18"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M3 15h18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "undo",
+      "category": "history",
+      "labelKey": "toolbar.undo",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M9 14 4 9l5-5"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"
+          }
+        }
+      ]
+    },
+    {
+      "name": "redo",
+      "category": "history",
+      "labelKey": "toolbar.redo",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m15 14 5-5-5-5"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"
+          }
+        }
+      ]
+    },
+    {
+      "name": "align-left",
+      "category": "align",
+      "labelKey": "toolbar.alignLeft",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "3",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "15",
+            "x2": "3",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "17",
+            "x2": "3",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "align-center",
+      "category": "align",
+      "labelKey": "toolbar.alignCenter",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "3",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "17",
+            "x2": "7",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "19",
+            "x2": "5",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "align-right",
+      "category": "align",
+      "labelKey": "toolbar.alignRight",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "3",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "9",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "7",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "indent",
+      "category": "structure",
+      "labelKey": "toolbar.indent",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "3 8 7 12 3 16"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "outdent",
+      "category": "structure",
+      "labelKey": "toolbar.outdent",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "7 8 3 12 7 16"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "12",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "6",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "x2": "11",
+            "y1": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "more-horizontal",
+      "category": "ui",
+      "labelKey": "toolbar.more",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "19",
+            "cy": "12",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "5",
+            "cy": "12",
+            "r": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "plus",
+      "category": "ui",
+      "labelKey": "blockHandle.insertBelow",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M5 12h14"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 5v14"
+          }
+        }
+      ]
+    },
+    {
+      "name": "grip-vertical",
+      "category": "ui",
+      "labelKey": "blockHandle.actions",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "9",
+            "cy": "12",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "9",
+            "cy": "5",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "9",
+            "cy": "19",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "15",
+            "cy": "12",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "15",
+            "cy": "5",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "15",
+            "cy": "19",
+            "r": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chevron-down",
+      "category": "ui",
+      "labelKey": "ui.expand",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m6 9 6 6 6-6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chevron-right",
+      "category": "ui",
+      "labelKey": "ui.submenu",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m9 18 6-6-6-6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "category": "ui",
+      "labelKey": "ui.selected",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 6 9 17l-5-5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "close",
+      "category": "ui",
+      "labelKey": "ui.close",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M18 6 6 18"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m6 6 12 12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "trash",
+      "category": "action",
+      "labelKey": "blockMenu.delete",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M3 6h18"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "10",
+            "x2": "10",
+            "y1": "11",
+            "y2": "17"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "14",
+            "x2": "14",
+            "y1": "11",
+            "y2": "17"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "category": "action",
+      "labelKey": "blockMenu.duplicate",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "14",
+            "height": "14",
+            "x": "8",
+            "y": "8",
+            "rx": "2",
+            "ry": "2"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "move-up",
+      "category": "action",
+      "labelKey": "blockMenu.moveUp",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m5 12 7-7 7 7"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 19V5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "move-down",
+      "category": "action",
+      "labelKey": "blockMenu.moveDown",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 5v14"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m19 12-7 7-7-7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "external-link",
+      "category": "action",
+      "labelKey": "link.open",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M15 3h6v6"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M10 14 21 3"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "warning",
+      "category": "feedback",
+      "labelKey": "ui.warning",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 9v4"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 17h.01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "text-color",
+      "category": "mark",
+      "labelKey": "toolbar.textColor",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M5 17L12 4l7 13"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "7.5",
+            "y1": "12.5",
+            "x2": "16.5",
+            "y2": "12.5"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "4",
+            "y1": "21",
+            "x2": "20",
+            "y2": "21"
+          }
+        }
+      ]
+    },
+    {
+      "name": "highlighter",
+      "category": "mark",
+      "labelKey": "toolbar.highlight",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M9 11l-6 6v3h9l3-3"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "align-justify",
+      "category": "layout",
+      "labelKey": "toolbar.alignJustify",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "6",
+            "x2": "21",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "12",
+            "x2": "21",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "18",
+            "x2": "21",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "align-menu",
+      "category": "layout",
+      "labelKey": "toolbar.align",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "6",
+            "x2": "21",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "12",
+            "x2": "15",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "3",
+            "y1": "18",
+            "x2": "18",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "print",
+      "category": "action",
+      "labelKey": "toolbar.print",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "6 9 6 2 18 2 18 9"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": "6",
+            "y": "14",
+            "width": "12",
+            "height": "8",
+            "rx": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "spellcheck",
+      "category": "action",
+      "labelKey": "toolbar.spellcheck",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M6 16l6-12 6 12"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M8 12h8"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M16 20l2 2 4-4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "zoom",
+      "category": "ui",
+      "labelKey": "toolbar.zoom",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "11",
+            "cy": "11",
+            "r": "7"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "y1": "21",
+            "x2": "16.65",
+            "y2": "16.65"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "11",
+            "y1": "8",
+            "x2": "11",
+            "y2": "14"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "y1": "11",
+            "x2": "14",
+            "y2": "11"
+          }
+        }
+      ]
+    },
+    {
+      "name": "minus",
+      "category": "ui",
+      "labelKey": "toolbar.decrease",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "5",
+            "y1": "12",
+            "x2": "19",
+            "y2": "12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chevron-up",
+      "category": "ui",
+      "labelKey": "toolbar.collapse",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "18 15 12 9 6 15"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pencil",
+      "category": "ui",
+      "labelKey": "toolbar.editingMode",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "eye",
+      "category": "ui",
+      "labelKey": "toolbar.viewingMode",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "more-vertical",
+      "category": "ui",
+      "labelKey": "toolbar.more",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "5",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "1"
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "19",
+            "r": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "category": "ui",
+      "labelKey": "panel.search",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "11",
+            "cy": "11",
+            "r": "7"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "21",
+            "y1": "21",
+            "x2": "16.65",
+            "y2": "16.65"
+          }
+        }
+      ]
+    },
+    {
+      "name": "outline-list",
+      "category": "ui",
+      "labelKey": "panel.outline",
+      "mirrorInRtl": true,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "4",
+            "y1": "6",
+            "x2": "20",
+            "y2": "6"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "y1": "12",
+            "x2": "20",
+            "y2": "12"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "8",
+            "y1": "18",
+            "x2": "16",
+            "y2": "18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "insert-panel",
+      "category": "ui",
+      "labelKey": "panel.insert",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": "3",
+            "y": "3",
+            "width": "18",
+            "height": "18",
+            "rx": "2"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "15",
+            "y1": "3",
+            "x2": "15",
+            "y2": "21"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "9",
+            "y1": "9",
+            "x2": "9",
+            "y2": "15"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": "6",
+            "y1": "12",
+            "x2": "12",
+            "y2": "12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "badge-dot",
+      "category": "ui",
+      "labelKey": "status.badge",
+      "mirrorInRtl": false,
+      "decorative": true,
+      "viewBox": "0 0 24 24",
+      "elements": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "4"
+          }
+        }
+      ]
+    }
+  ]
+}

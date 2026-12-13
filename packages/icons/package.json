@@ -1,0 +1,32 @@
+{
+  "name": "@ravz/icons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Internal, license-audited, tree-shakeable SVG icon components and neutral geometry intermediate for Ravz SDK.",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "import": "./dist/icons/*.js",
+      "default": "./dist/icons/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "files": [
+    "dist",
+    "geometry",
+    "README.md"
+  ]
+}
