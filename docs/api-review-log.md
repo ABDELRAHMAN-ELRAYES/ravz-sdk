@@ -61,3 +61,10 @@ During the Phase 5 public API audit, **30 accidental exports and leaky signature
   - Cross-language naming parity verified (`RavzRuntime`, `RavzCoreEditor` / `RavzEditor`, `RavzError` / `RavzException`, `PROTOCOL_VERSION` / `protocolVersion`, `EXTENSION_API_VERSION` / `extensionApiVersion`, `queryExtensions`, `queryUiItems`, `executeExtensionCommand`).
   - Forward-evolvability verified: options/configs use extensible structs/interfaces (`CreateConfig`, `CreateCoreEditorOptions`), wire enums decode unknown error codes to `'unknown'` (`BND-012`), and zero third-party or internal types appear in `stable` signatures.
   - Declarative `T1` extension contracts (`defineExtension`, `ExtensionManifest`, `ConflictPolicy`, `ExtensionStatus`, `ResolvedUiItem`, `queryExtensions`, `queryUiItems`, `resolveKeymap`, `executeExtensionCommand`) promoted to `stable` candidate; `T2` host handler execution (`HandlerPort`, `HostExtensionService`, `ExtensionHandlerPort`, `createExtensionHandlerCallbacks`) retained in `experimental`.
+
+### `REV-2026-W00` — Web & React Error Code Registration (`0.1.0`)
+
+- **Date:** 2026-12-13
+- **Classification:** `additive` (registered `WEB-*`, `RCT-*`, and `LIM-WEB-*` error codes updating `RegisteredErrorCode` and `RavzRegisteredErrorCode`)
+- **Checklist Verification:**
+  - Updated `RegisteredErrorCode` (172 → 197 literals) and `RavzRegisteredErrorCode` (173 → 198 cases) via single-source codegen.

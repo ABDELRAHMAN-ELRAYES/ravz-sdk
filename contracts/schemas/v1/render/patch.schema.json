@@ -35,6 +35,7 @@
     "unsetAttrs": { "type": "array", "items": { "type": "string" } },
     "marker": { "type": ["object", "null"] },
     "table": { "type": ["object", "null"] },
+    "tableGrid": { "type": ["object", "null"] },
     "hasTableGrid": { "type": "boolean" },
     "hasIsland": { "type": "boolean" },
     "semantics": { "type": "object" },

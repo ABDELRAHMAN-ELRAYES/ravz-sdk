@@ -4,7 +4,7 @@
 
 - **SDK Version:** `0.1.0` (Phase 5 Freeze Candidate; contractual SemVer 2.0 lock begins at Public Beta)
 - **Package:** `RavzCore`
-- **Snapshot SHA-256:** `6ad033bda09ff41f8924d75b54fe1266dfb906b3b6ef7902c74b05b324d6565a`
+- **Snapshot SHA-256:** `b59d79bd3c16dcced27f21b2a7033d13fb624f98cc486839f0a114489873857a`
 - **Exported Counts:** 12 `stable`, 0 `experimental` (`internal` symbols omitted)
 
 ---
