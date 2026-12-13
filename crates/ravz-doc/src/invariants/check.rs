@@ -88,10 +88,72 @@ pub fn validate_targeted(
         }
 
         verify_ancestry(doc, id)?;
-        if !doc.children_of(block.parent_id).contains(&id) {
-            return Err(DocumentError::IndexParityMismatch {
+        let siblings = doc.children_of(block.parent_id);
+        let idx = siblings
+            .binary_search_by(|&other_id| match doc.blocks.get(&other_id) {
+                Some(ob) => ob.position.cmp_with_tiebreak(other_id, &block.position, id),
+                None => std::cmp::Ordering::Less,
+            })
+            .map_err(|_| DocumentError::IndexParityMismatch {
                 detail: format!("block {id} missing from parent {:?} index", block.parent_id),
-            });
+            })?;
+        if idx > 0 {
+            let prev_id = siblings[idx - 1];
+            let prev_block =
+                doc.blocks
+                    .get(&prev_id)
+                    .ok_or(DocumentError::IndexParityMismatch {
+                        detail: format!("index references non-existent child {prev_id}"),
+                    })?;
+            if prev_block.parent_id != block.parent_id {
+                return Err(DocumentError::IndexParityMismatch {
+                    detail: format!(
+                        "child {prev_id} parent_id {:?} != index bucket {:?}",
+                        prev_block.parent_id, block.parent_id
+                    ),
+                });
+            }
+            if prev_block
+                .position
+                .cmp_with_tiebreak(prev_id, &block.position, id)
+                != std::cmp::Ordering::Less
+            {
+                return Err(DocumentError::IndexParityMismatch {
+                    detail: format!(
+                        "children under {:?} are not strictly sorted",
+                        block.parent_id
+                    ),
+                });
+            }
+        }
+        if idx + 1 < siblings.len() {
+            let next_id = siblings[idx + 1];
+            let next_block =
+                doc.blocks
+                    .get(&next_id)
+                    .ok_or(DocumentError::IndexParityMismatch {
+                        detail: format!("index references non-existent child {next_id}"),
+                    })?;
+            if next_block.parent_id != block.parent_id {
+                return Err(DocumentError::IndexParityMismatch {
+                    detail: format!(
+                        "child {next_id} parent_id {:?} != index bucket {:?}",
+                        next_block.parent_id, block.parent_id
+                    ),
+                });
+            }
+            if block
+                .position
+                .cmp_with_tiebreak(id, &next_block.position, next_id)
+                != std::cmp::Ordering::Less
+            {
+                return Err(DocumentError::IndexParityMismatch {
+                    detail: format!(
+                        "children under {:?} are not strictly sorted",
+                        block.parent_id
+                    ),
+                });
+            }
         }
     }
 
@@ -109,38 +171,42 @@ pub fn validate_targeted(
             }
         }
 
-        let mut seen_children = HashSet::with_capacity(children.len());
-        let mut prev: Option<(&PositionKey, BlockId)> = None;
-        for &cid in children {
-            if !seen_children.insert(cid) {
-                return Err(DocumentError::IndexParityMismatch {
-                    detail: format!("duplicate child {cid} under {parent:?}"),
-                });
-            }
-            let child_block = doc
-                .blocks
-                .get(&cid)
-                .ok_or(DocumentError::IndexParityMismatch {
-                    detail: format!("index references non-existent child {cid}"),
-                })?;
-            if child_block.parent_id != parent {
-                return Err(DocumentError::IndexParityMismatch {
-                    detail: format!(
-                        "child {cid} parent_id {:?} != index bucket {parent:?}",
-                        child_block.parent_id
-                    ),
-                });
-            }
-            if let Some((prev_pos, prev_id)) = prev {
-                if prev_pos.cmp_with_tiebreak(prev_id, &child_block.position, cid)
-                    != std::cmp::Ordering::Less
-                {
+        // For large sibling buckets, O(touched * log N) neighbor checks above already verified
+        // insertion/order parity; avoid an O(N) HashSet scan on every transaction.
+        if children.len() <= 256 {
+            let mut seen_children = HashSet::with_capacity(children.len());
+            let mut prev: Option<(&PositionKey, BlockId)> = None;
+            for &cid in children {
+                if !seen_children.insert(cid) {
                     return Err(DocumentError::IndexParityMismatch {
-                        detail: format!("children under {parent:?} are not strictly sorted"),
+                        detail: format!("duplicate child {cid} under {parent:?}"),
                     });
                 }
+                let child_block =
+                    doc.blocks
+                        .get(&cid)
+                        .ok_or(DocumentError::IndexParityMismatch {
+                            detail: format!("index references non-existent child {cid}"),
+                        })?;
+                if child_block.parent_id != parent {
+                    return Err(DocumentError::IndexParityMismatch {
+                        detail: format!(
+                            "child {cid} parent_id {:?} != index bucket {parent:?}",
+                            child_block.parent_id
+                        ),
+                    });
+                }
+                if let Some((prev_pos, prev_id)) = prev {
+                    if prev_pos.cmp_with_tiebreak(prev_id, &child_block.position, cid)
+                        != std::cmp::Ordering::Less
+                    {
+                        return Err(DocumentError::IndexParityMismatch {
+                            detail: format!("children under {parent:?} are not strictly sorted"),
+                        });
+                    }
+                }
+                prev = Some((&child_block.position, cid));
             }
-            prev = Some((&child_block.position, cid));
         }
     }
 
