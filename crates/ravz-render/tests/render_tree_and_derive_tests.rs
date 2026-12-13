@@ -853,7 +853,7 @@ fn view_registry_validation_islands_capability_independence_and_unknown_content(
         LinkClassification::Unsafe
     );
     assert_eq!(
-        policy.classify("notion://page/123"),
+        policy.classify("customapp://page/123"),
         LinkClassification::Unknown
     );
     assert_eq!(
