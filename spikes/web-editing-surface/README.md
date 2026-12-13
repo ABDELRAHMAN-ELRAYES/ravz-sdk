@@ -1,9 +1,17 @@
-# Spike S-8 — Web Editing Surface (`spikes/web-editing-surface`)
+# Spike S-8 & Sub-Phase 6.1 — Web Editing Surface (`spikes/web-editing-surface`)
 
-- **Question:** Which browser editing surface keeps Rust authoritative while preserving native IME, spell-check, clipboard, selection, and screen-reader support?
-- **Hypothesis (H-W):** Candidate 1 (`contenteditable` / block-scoped native inputs with `beforeinput` interception + `INP-002` composition lock) is the most portable across Chromium, Firefox, and Safari; Candidate 2 (`EditContext` API) is Chromium-only; Candidate 4 (DOM-as-source-of-truth) is rejected a priori.
-- **Method:** Evaluate Candidates 1–4 against browser support facts (dated 2026-11-26), run automated WASM + React web regression tests (`tests/conformance/wasm/`), and document manual CJK/Arabic/VoiceOver/NVDA browser matrix protocol.
-- **Pass/Fail Criteria:** Evidence-based candidate comparison + automated WASM web regression pass + documented gaps for Phase 6 ADR W01.
-- **Time Box:** 2 days.
-- **Environment Needs:** Node.js, Chromium/Firefox/WebKit.
-- **Status:** Partially executed (Node WASM + React web conformance automated; cross-browser CJK/mobile Safari manual matrix documented for human execution).
+**Purpose:** Pre-registered empirical evaluation of web editing surface candidates, `beforeinput` interception (`P1` vs `P2`), real-browser `@ravz/core` WASM call cost, strict CSP / Trusted Types compatibility, and `iframe` / Shadow DOM hosting behavior.
+
+- **Protocol:** [spike-protocol.md](spike-protocol.md)
+- **Machine-Readable Evidence (`2026-12-06`):** [results.json](results.json)
+- **Decisions Recorded:** [W01-web-editing-surface.md](../../docs/adr/W01-web-editing-surface.md), [W08-input-pipeline-and-composition-policy.md](../../docs/adr/W08-input-pipeline-and-composition-policy.md)
+
+## Summary of Executed Verdicts (`2026-12-06`)
+
+- **Executed Automated Engines:** Headless Chromium `159.0.8154.6` (`linux-x64`) and Firefox `159.0` (`linux-x64`).
+- **Host-Blocked Engine:** Playwright WPE WebKit `27.2` (`v2388`) failed dynamic linking on Manjaro Linux (`libicudata.so.74: cannot open shared object file`); shipping macOS/iOS Safari, physical mobile keyboards, real OS IMEs, and real screen readers were unavailable on headless Linux and remain labeled unexecuted with human-runnable protocols.
+- **Verdict `H-W1` (Confirmed):** Single `contenteditable="true"` root (`Candidate 1A`) with `<br data-ravz-filler="true">` in empty blocks and `contenteditable="false"` on inline atoms and block islands is the primary editing surface. `EditContext` (`Candidate 2`) is absent in Firefox `159.0` (`editContext: false`). Per-block `contenteditable` (`Candidate 1B`) traps editing focus inside a single block host (`activeHostRestrictedToFirstBlock: true`).
+- **Verdict `H-W2` (Confirmed):** Non-composition `beforeinput` events (`insertText`, `insertParagraph`, `insertLineBreak`, `deleteContentBackward`, `deleteContentForward`) are `cancelable: true` with `getTargetRanges().length === 1` in both Chromium `159` and Firefox `159`; calling `preventDefault()` (`P1`) leaves the DOM completely unmutated and suppresses `input`. Composition `beforeinput` (`insertCompositionText`) has `cancelable: false`, requiring transient browser ownership (`P2`) and single engine commit on `compositionend`.
+- **Synchronous Boundary Budget (`WEB-008` Passed):** Real `@ravz/core` + `ravz_wasm.wasm` in-browser `dispatchIntent(insertText)` averaged `142 µs` (`100 µs` p50, `200 µs` p95) in Chromium `159` and `145 µs` mean in Firefox `159`; `resolve_keymap` averaged `23.5 µs` in Chromium `159` and `15 µs` in Firefox `159`.
+- **Verdict `H-W7` (Confirmed with Engine Distinction):** `iframe` (`ownerDocument.getSelection()`) works identically in Chromium `159` and Firefox `159`. Open Shadow DOM (`attachShadow({ mode: 'open' })`) works across both Chromium `159` and Firefox `159` **when using `Selection.prototype.getComposedRanges({ shadowRoots: [shadowRoot] })`** (`true` in both), whereas non-standard `ShadowRoot.prototype.getSelection` is absent in Firefox `159` (`false`). Closed Shadow DOM is unsupported because the adapter cannot pass a closed root she does not own to `getComposedRanges`.
+- **Strict CSP & Enforced Trusted Types Passed:** Under `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'none'; require-trusted-types-for 'script'`, WASM instantiation and CSSOM `element.style.*` functional properties produced `0` CSP violations in both Chromium `159` and Firefox `159`, while `innerHTML` threw under Trusted Types in both engines.
