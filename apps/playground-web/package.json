@@ -1,0 +1,7 @@
+{
+  "name": "@ravz-examples/playground-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Developer debugging playground for @ravz/web (framework-free vanilla DOM page) and @ravz/react"
+}

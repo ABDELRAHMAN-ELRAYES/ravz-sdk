@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ravz/core": ["../../packages/core/dist/index.d.ts"],
+      "@ravz/web": ["../../packages/web/dist/index.d.ts"],
+      "@ravz/react": ["../../packages/react/dist/index.d.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../packages/react/src/internal/react-peer-ambient.d.ts"
+  ]
+}
