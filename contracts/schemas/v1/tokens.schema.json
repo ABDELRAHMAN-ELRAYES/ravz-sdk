@@ -2,10 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ravz-sdk.dev/schemas/v1/tokens.schema.json",
   "title": "Ravz Design Tokens Source v1",
-  "description": "Platform-neutral design tokens with primitives, semantic aliases, and theme modes (light, dark, high-contrast).",
+  "description": "Platform-neutral three-layer design tokens (primitives, semantics, components) with light, dark, and high-contrast modes, forced-colors mapping, and WCAG contrast pairings.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contractVersion", "prefix", "modes", "primitives", "semantics"],
+  "required": [
+    "contractVersion",
+    "prefix",
+    "modes",
+    "primitives",
+    "semantics",
+    "components",
+    "forcedColors",
+    "pairings"
+  ],
   "properties": {
     "contractVersion": {
       "type": "integer",
@@ -19,26 +28,84 @@
     },
     "modes": {
       "type": "array",
-      "items": { "type": "string", "enum": ["light", "dark", "high-contrast"] },
+      "items": {
+        "type": "string",
+        "enum": ["light", "dark", "high-contrast", "high-contrast-light"]
+      },
       "minItems": 3,
       "description": "Supported visual theme modes."
     },
     "primitives": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["color", "typography", "spacing", "radius", "shadow"],
+      "required": [
+        "color",
+        "typography",
+        "spacing",
+        "sizing",
+        "radius",
+        "shadow",
+        "layer",
+        "motion",
+        "opacity",
+        "borderWidth"
+      ],
       "description": "Raw primitive values grouped by category.",
       "properties": {
         "color": { "type": "object", "description": "Hex/rgba color primitives." },
-        "typography": { "type": "object", "description": "Font family and px size primitives." },
+        "typography": { "type": "object", "description": "Font family, weight, and px size primitives." },
         "spacing": { "type": "object", "description": "Numeric px spacing primitives." },
+        "sizing": { "type": "object", "description": "Numeric px control, icon, target, and measure primitives." },
         "radius": { "type": "object", "description": "Numeric px corner-radius primitives." },
-        "shadow": { "type": "object", "description": "Elevation shadow primitives." }
+        "shadow": { "type": "object", "description": "Elevation shadow primitives." },
+        "layer": { "type": "object", "description": "Integer z-index stacking primitives." },
+        "motion": { "type": "object", "description": "Duration (ms) and easing primitives." },
+        "opacity": { "type": "object", "description": "Unitless opacity primitives in [0, 1]." },
+        "borderWidth": { "type": "object", "description": "Numeric px border-width primitives." }
       }
     },
     "semantics": {
       "type": "object",
       "description": "Semantic tokens referencing primitives or other semantics via {path} alias syntax, with per-mode values."
+    },
+    "components": {
+      "type": "object",
+      "description": "Component-level override hooks aliasing semantic or primitive tokens."
+    },
+    "forcedColors": {
+      "type": "object",
+      "description": "Mapping of semantic color tokens to CSS System Color keywords under forced-colors: active."
+    },
+    "pairings": {
+      "type": "array",
+      "description": "Foreground/background token pairings verified for WCAG 2.2 AA and high-contrast ratios.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "role",
+          "foreground",
+          "background",
+          "minRatio",
+          "highContrastMinRatio"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "role": {
+            "type": "string",
+            "enum": ["normal-text", "large-text", "ui-boundary", "focus-indicator", "disabled"]
+          },
+          "foreground": { "type": "string" },
+          "background": { "type": "string" },
+          "compositeOver": { "type": "string" },
+          "minRatio": { "type": "number" },
+          "highContrastMinRatio": { "type": "number" },
+          "exempt": { "type": "boolean" }
+        }
+      }
     }
   }
 }
