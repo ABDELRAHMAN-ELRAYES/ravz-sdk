@@ -306,20 +306,24 @@ export function extractRustSurface(rootDir) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. TypeScript Public Surface Extractor (`@ravz/core` via `tsc --declaration`)
+// 2. TypeScript Public Surface Extractor (`@ravz/core`, `@ravz/web`, `@ravz/react` via `tsc --declaration`)
 // ---------------------------------------------------------------------------
 
-export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
-  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'ravz-ts-api-'));
+function extractTsPackageSurface(
+  rootDir,
+  { surfaceId, pkgName, pkgRelName, allowedExternalPackages, pathsMap, extraIncludes = [] },
+  tiersLookup = null,
+) {
+  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), `ravz-ts-api-${pkgRelName}-`));
   try {
     const tscBin = resolveTscBin();
-    const coreDir = path.join(rootDir, 'packages/core');
+    const pkgDir = path.join(rootDir, 'packages', pkgRelName);
     const declOut = path.join(tmpOut, 'decl');
     const tmpCfgPath = path.join(tmpOut, 'tsconfig.extract.json');
     fs.writeFileSync(
       tmpCfgPath,
       JSON.stringify({
-        extends: path.join(coreDir, 'tsconfig.json'),
+        extends: path.join(pkgDir, 'tsconfig.json'),
         compilerOptions: {
           rootDir: path.join(rootDir, 'packages'),
           outDir: declOut,
@@ -328,33 +332,35 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
           emitDeclarationOnly: true,
           declarationMap: false,
           sourceMap: false,
-          baseUrl: coreDir,
-          paths: {
-            '@ravz/wasm': ['../wasm/src/index.ts'],
-          },
+          baseUrl: pkgDir,
+          paths: pathsMap,
         },
-        include: [path.join(coreDir, 'src/**/*.ts')],
+        include: [path.join(pkgDir, 'src/**/*.ts'), ...extraIncludes],
       }),
       'utf8',
     );
-    execFileSync(tscBin, ['-p', tmpCfgPath], { cwd: coreDir, stdio: 'pipe' });
+    execFileSync(tscBin, ['-p', tmpCfgPath], { cwd: pkgDir, stdio: 'pipe' });
 
-    // Walk `.d.ts` files transitively reachable from `core/src/index.d.ts` (proving neither `./internal/*`
-    // nor any external/@ravz/wasm package is reachable from the public declaration graph!)
-    const coreDeclRoot = path.join(declOut, 'core/src');
-    const entryDts = path.join(coreDeclRoot, 'index.d.ts');
+    const pkgDeclRoot = path.join(declOut, pkgRelName, 'src');
+    const entryDts = path.join(pkgDeclRoot, 'index.d.ts');
     const visitedDts = new Set();
     const queue = [entryDts];
     const dtsFiles = [];
     const externalTypeImports = [];
+    const allowedExtSet = new Set(allowedExternalPackages);
 
     while (queue.length > 0) {
       const cur = queue.shift();
       if (!cur || visitedDts.has(cur) || !fs.existsSync(cur)) continue;
       visitedDts.add(cur);
       dtsFiles.push(cur);
-      const relCur = path.relative(coreDeclRoot, cur).replace(/\\/g, '/');
-      if (relCur.startsWith('internal/') || relCur.includes('/internal/')) {
+      const relCur = path.relative(pkgDeclRoot, cur).replace(/\\/g, '/');
+      if (
+        relCur.startsWith('internal/') ||
+        relCur.includes('/internal/') ||
+        relCur.startsWith('testing/') ||
+        relCur.includes('/testing/')
+      ) {
         externalTypeImports.push({
           file: relCur,
           specifier: `./${relCur}`,
@@ -370,7 +376,7 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
           const cand2 = path.join(base, 'index.d.ts');
           if (fs.existsSync(cand1)) queue.push(cand1);
           else if (fs.existsSync(cand2)) queue.push(cand2);
-        } else {
+        } else if (!allowedExtSet.has(spec)) {
           externalTypeImports.push({
             file: relCur,
             specifier: spec,
@@ -381,11 +387,46 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
     }
     dtsFiles.sort();
 
+    // Scan original `.ts` sources for TSDoc `@public` / `@experimental` / `@internal` tags per symbol
+    const sourceTierMap = new Map();
+    const walkTsSrc = (dir) => {
+      if (!fs.existsSync(dir)) return;
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) {
+          if (e.name !== 'testing') walkTsSrc(full);
+        } else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
+          const lines = fs.readFileSync(full, 'utf8').split('\n');
+          let doc = '';
+          for (let i = 0; i < lines.length; i++) {
+            const t = lines[i].trim();
+            if (t.startsWith('/**')) {
+              doc = t;
+              while (i + 1 < lines.length && !doc.includes('*/')) {
+                i++;
+                doc += ' ' + lines[i].trim();
+              }
+              continue;
+            }
+            const m = t.match(/^export\s+(?:const|function|class|interface|type|enum)\s+([A-Za-z0-9_]+)/);
+            if (m) {
+              if (/@internal\b/.test(doc)) sourceTierMap.set(m[1], 'internal');
+              else if (/@experimental\b/.test(doc)) sourceTierMap.set(m[1], 'experimental');
+              else if (/@public\b/.test(doc)) sourceTierMap.set(m[1], 'stable');
+              doc = '';
+            } else if (t && !t.startsWith('//') && !t.startsWith('*')) {
+              doc = '';
+            }
+          }
+        }
+      }
+    };
+    walkTsSrc(path.join(pkgDir, 'src'));
+
     const declMap = new Map();
 
     for (const f of dtsFiles) {
       const content = fs.readFileSync(f, 'utf8');
-
       const lines = content.split('\n');
       let jsdocBuf = '';
       for (let i = 0; i < lines.length; i++) {
@@ -420,6 +461,13 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
             i++;
             block += '\n' + lines[i];
             depth += (lines[i].match(/\{/g) ?? []).length - (lines[i].match(/\}/g) ?? []).length;
+          }
+          // If still not terminated with `;` (e.g. multi-line function/const return type after `{ ... }`)
+          if (kind !== 'interface' && kind !== 'class' && kind !== 'enum') {
+            while (!block.trim().endsWith(';') && i + 1 < lines.length) {
+              i++;
+              block += '\n' + lines[i];
+            }
           }
         } else {
           while (!block.trim().endsWith(';') && !block.trim().endsWith('}') && i + 1 < lines.length) {
@@ -463,20 +511,26 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
       }
     }
 
-    // Parse packages/core/src/index.ts to get exact public entrypoint export list + CORE_EXPORT_MANIFEST
-    const indexSrc = fs.readFileSync(path.join(coreDir, 'src/index.ts'), 'utf8');
-    const coreManifestTiers = new Map();
+    const indexSrc = fs.readFileSync(path.join(pkgDir, 'src/index.ts'), 'utf8');
+    const manifestTiers = new Map();
     for (const cm of indexSrc.matchAll(
       /\{\s*symbol:\s*'([^']+)',\s*tier:\s*'(stable|experimental|internal)'\s*\}/g,
     )) {
-      coreManifestTiers.set(cm[1], cm[2]);
+      manifestTiers.set(cm[1], cm[2]);
     }
 
     const exportedNames = new Set();
-    for (const grp of indexSrc.matchAll(/export\s+(?:type\s+)?\{([^}]+)\}\s+from\s+'[^']+'/g)) {
+    const reexportOrigins = new Map();
+    for (const grp of indexSrc.matchAll(/export\s+(?:type\s+)?\{([\s\S]*?)\}\s+from\s+'([^']+)'/g)) {
+      const origin = grp[2];
       for (const item of grp[1].split(',')) {
         const cleaned = item.trim().replace(/^type\s+/, '').trim();
-        if (cleaned) exportedNames.add(cleaned);
+        if (cleaned) {
+          exportedNames.add(cleaned);
+          if (origin.startsWith('@ravz/')) {
+            reexportOrigins.set(cleaned, origin);
+          }
+        }
       }
     }
     for (const direct of indexSrc.matchAll(
@@ -487,17 +541,29 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
 
     const symbols = [];
     for (const name of [...exportedNames].sort()) {
-      const d = declMap.get(name);
-      if (!d) {
-        throw new Error(`TypeScript symbol '${name}' exported from index.ts missing from emitted .d.ts`);
+      let d = declMap.get(name);
+      if (!d && reexportOrigins.has(name)) {
+        const origin = reexportOrigins.get(name);
+        d = {
+          kind: 'type',
+          deprecated: false,
+          deprecationNote: null,
+          signature: `export { ${name} } from '${origin}'`,
+          members: [],
+        };
       }
-      const tierFromManifest = coreManifestTiers.get(name) ?? null;
+      if (!d) {
+        throw new Error(`TypeScript symbol '${name}' exported from ${pkgName} index.ts missing from emitted .d.ts`);
+      }
+      const tierFromManifest = manifestTiers.get(name) ?? null;
+      const tierFromSrc = sourceTierMap.get(name) ?? null;
       const tierFromRegistry = tiersLookup?.get(name) ?? null;
       symbols.push({
         symbol: name,
         kind: d.kind,
+        sourceTier: tierFromSrc,
         manifestTier: tierFromManifest,
-        tier: tierFromManifest ?? tierFromRegistry ?? 'unannotated',
+        tier: tierFromManifest ?? tierFromSrc ?? tierFromRegistry ?? 'unannotated',
         deprecated: d.deprecated,
         deprecationNote: d.deprecationNote,
         signature: d.signature,
@@ -506,14 +572,67 @@ export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
     }
 
     return {
-      language: 'typescript',
-      package: '@ravz/core',
+      language: surfaceId,
+      package: pkgName,
       symbols,
       externalTypeImports,
     };
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   }
+}
+
+export function extractTypeScriptSurface(rootDir, tiersLookup = null) {
+  return extractTsPackageSurface(
+    rootDir,
+    {
+      surfaceId: 'typescript',
+      pkgName: '@ravz/core',
+      pkgRelName: 'core',
+      allowedExternalPackages: [],
+      pathsMap: {
+        '@ravz/wasm': ['../wasm/src/index.ts'],
+      },
+    },
+    tiersLookup,
+  );
+}
+
+export function extractTypeScriptWebSurface(rootDir, tiersLookup = null) {
+  return extractTsPackageSurface(
+    rootDir,
+    {
+      surfaceId: 'typescript_web',
+      pkgName: '@ravz/web',
+      pkgRelName: 'web',
+      allowedExternalPackages: ['@ravz/core'],
+      pathsMap: {
+        '@ravz/core': ['../core/src/index.ts'],
+        '@ravz/wasm': ['../wasm/src/index.ts'],
+      },
+    },
+    tiersLookup,
+  );
+}
+
+export function extractTypeScriptReactSurface(rootDir, tiersLookup = null) {
+  return extractTsPackageSurface(
+    rootDir,
+    {
+      surfaceId: 'typescript_react',
+      pkgName: '@ravz/react',
+      pkgRelName: 'react',
+      allowedExternalPackages: ['@ravz/core', '@ravz/web', 'react'],
+      pathsMap: {
+        '@ravz/core': ['../core/src/index.ts'],
+        '@ravz/web': ['../web/src/index.ts'],
+        '@ravz/web/testing': ['../web/src/testing/index.ts'],
+        '@ravz/wasm': ['../wasm/src/index.ts'],
+      },
+      extraIncludes: [path.join(rootDir, 'packages/react/src/internal/react-peer-ambient.d.ts')],
+    },
+    tiersLookup,
+  );
 }
 
 // ---------------------------------------------------------------------------

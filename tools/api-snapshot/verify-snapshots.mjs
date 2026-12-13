@@ -237,15 +237,18 @@ export function verifyWorkspaceApiGovernance(rootDir = DEFAULT_ROOT) {
     ? fs.readFileSync(reviewLogPath, 'utf8')
     : '';
 
-  // 1. Check TypeScript `.d.ts` external type leakage (`§12.4`)
-  if (rawSurfaces.typescript.externalTypeImports.length > 0) {
-    for (const imp of rawSurfaces.typescript.externalTypeImports) {
-      errors.push({
-        code: 'THIRD_PARTY_TYPE_LEAK',
-        language: 'typescript',
-        symbol: imp.names.join(',') || imp.specifier,
-        detail: `TypeScript declaration '${imp.file}' leaks external package '${imp.specifier}' into public .d.ts`,
-      });
+  // 1. Check TypeScript `.d.ts` external type leakage across `@ravz/core`, `@ravz/web`, and `@ravz/react` (`§12.4`)
+  for (const tsLang of ['typescript', 'typescript_web', 'typescript_react']) {
+    const rawTs = rawSurfaces[tsLang];
+    if (rawTs && rawTs.externalTypeImports.length > 0) {
+      for (const imp of rawTs.externalTypeImports) {
+        errors.push({
+          code: 'THIRD_PARTY_TYPE_LEAK',
+          language: tsLang,
+          symbol: imp.names.join(',') || imp.specifier,
+          detail: `TypeScript declaration '${imp.file}' (${tsLang}) leaks disallowed package/path '${imp.specifier}' into public .d.ts`,
+        });
+      }
     }
   }
 
@@ -285,7 +288,7 @@ export function verifyWorkspaceApiGovernance(rootDir = DEFAULT_ROOT) {
         continue;
       }
 
-      if (lang !== 'typescript' && !sym.sourceTier) {
+      if (!lang.startsWith('typescript') && !sym.sourceTier) {
         errors.push({
           code: 'UNANNOTATED_PUBLIC_SYMBOL',
           language: lang,

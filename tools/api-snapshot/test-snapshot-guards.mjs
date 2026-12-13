@@ -19,6 +19,14 @@ const COPY_PATHS = [
   'packages/core/tsconfig.json',
   'packages/core/tsconfig.build.json',
   'packages/core/package.json',
+  'packages/web/src',
+  'packages/web/tsconfig.json',
+  'packages/web/tsconfig.build.json',
+  'packages/web/package.json',
+  'packages/react/src',
+  'packages/react/tsconfig.json',
+  'packages/react/tsconfig.build.json',
+  'packages/react/package.json',
   'packages/wasm/src',
   'packages/wasm/package.json',
   'native/ios/Sources/RavzCore',
@@ -215,6 +223,23 @@ withSandbox((dir) => {
   assert.equal(drift.highestImpact, 'tooling-drift');
 }
 
+// 9. Unannotated public export in `@ravz/web` (`typescript_web`) MUST fail (`UNANNOTATED_PUBLIC_SYMBOL`)
+withSandbox((dir) => {
+  const webIdx = path.join(dir, 'packages/web/src/index.ts');
+  fs.appendFileSync(webIdx, '\nexport const unannotatedWebHelper = 123;\n', 'utf8');
+  const res = verifyWorkspaceApiGovernance(dir);
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some(
+      (e) =>
+        e.code === 'UNANNOTATED_PUBLIC_SYMBOL' &&
+        e.language === 'typescript_web' &&
+        e.symbol === 'unannotatedWebHelper',
+    ),
+    `Expected UNANNOTATED_PUBLIC_SYMBOL on typescript_web, got: ${JSON.stringify(res.errors)}`,
+  );
+});
+
 console.log(
-  '[test-snapshot-guards] OK — all 8 negative API governance fixtures failed with exact expected codes (UNANNOTATED_PUBLIC_SYMBOL, ADDITIVE_STABLE, MISSING_REVIEW_LOG_ENTRY, BREAKING_REMOVAL, BREAKING_SIGNATURE_CHANGE, TIER_MISMATCH, THIRD_PARTY_TYPE_LEAK, INTERNAL_TYPE_IN_STABLE_SIG, TOOLING_DRIFT).',
+  '[test-snapshot-guards] OK — all 9 negative API governance fixtures failed with exact expected codes across Rust, Swift, @ravz/core, and @ravz/web.',
 );

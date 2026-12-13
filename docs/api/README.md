@@ -8,6 +8,7 @@ Generated directly from `contracts/api/snapshots/`. All `internal` carrier and i
 | :--- | :--- | ---: | ---: | :--- |
 | [Rust (`ravz-api`)](./rust.md) | `ravz-api` | 51 | 15 | `a63abbb9266b` |
 | [TypeScript (`@ravz/core`)](./typescript.md) | `@ravz/core` | 69 | 13 | `dac37428490c` |
+| [TypeScript Web Adapter (`@ravz/web`)](./typescript_web.md) | `@ravz/web` | 43 | 2 | `1516665f4465` |
 | [Swift (`RavzCore`)](./swift.md) | `RavzCore` | 12 | 0 | `b59d79bd3c16` |
 | [Kotlin (`dev.ravz.core`)](./kotlin.md) | `dev.ravz.core` | 10 | 0 | `efab457671da` |
 | [Dart (`ravz_protocol_types`, Default-D2)](./dart.md) | `ravz_protocol_types` | 9 | 0 | `af855d80d04c` |

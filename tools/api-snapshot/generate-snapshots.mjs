@@ -9,7 +9,9 @@ import {
   extractKotlinSurface,
   extractRustSurface,
   extractSwiftSurface,
+  extractTypeScriptReactSurface,
   extractTypeScriptSurface,
+  extractTypeScriptWebSurface,
 } from './extractors.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,6 +48,8 @@ function normalizeSnapshotSymbol(s) {
 export function bootstrapTiersJson(rootDir = DEFAULT_ROOT) {
   const rust = extractRustSurface(rootDir);
   const tsRaw = extractTypeScriptSurface(rootDir, null);
+  const tsWebRaw = extractTypeScriptWebSurface(rootDir, null);
+  const tsReactRaw = extractTypeScriptReactSurface(rootDir, null);
   const swift = extractSwiftSurface(rootDir);
   const kotlin = extractKotlinSurface(rootDir);
   const dart = extractDartSurface(rootDir);
@@ -55,7 +59,20 @@ export function bootstrapTiersJson(rootDir = DEFAULT_ROOT) {
     kind: s.kind,
     tier:
       s.manifestTier ??
+      s.sourceTier ??
       (EXPERIMENTAL_TS_SYMBOLS.has(s.symbol) ? 'experimental' : 'stable'),
+  }));
+
+  const tsWebSymbols = tsWebRaw.symbols.map((s) => ({
+    symbol: s.symbol,
+    kind: s.kind,
+    tier: s.manifestTier ?? s.sourceTier ?? 'experimental',
+  }));
+
+  const tsReactSymbols = tsReactRaw.symbols.map((s) => ({
+    symbol: s.symbol,
+    kind: s.kind,
+    tier: s.manifestTier ?? s.sourceTier ?? 'experimental',
   }));
 
   const tiersDoc = {
@@ -72,6 +89,16 @@ export function bootstrapTiersJson(rootDir = DEFAULT_ROOT) {
         package: '@ravz/core',
         entrypoint: 'packages/core/src/index.ts',
         symbols: tsSymbols,
+      },
+      typescript_web: {
+        package: '@ravz/web',
+        entrypoint: 'packages/web/src/index.ts',
+        symbols: tsWebSymbols,
+      },
+      typescript_react: {
+        package: '@ravz/react',
+        entrypoint: 'packages/react/src/index.ts',
+        symbols: tsReactSymbols,
       },
       swift: {
         package: 'RavzCore',
@@ -104,10 +131,22 @@ export function extractAllSnapshots(rootDir = DEFAULT_ROOT) {
   const tsLookup = new Map(
     tiersDoc.surfaces.typescript.symbols.map((s) => [s.symbol, s.tier]),
   );
+  const tsWebLookup = tiersDoc.surfaces.typescript_web
+    ? new Map(tiersDoc.surfaces.typescript_web.symbols.map((s) => [s.symbol, s.tier]))
+    : null;
+  const tsReactLookup = tiersDoc.surfaces.typescript_react
+    ? new Map(tiersDoc.surfaces.typescript_react.symbols.map((s) => [s.symbol, s.tier]))
+    : null;
 
   const rawSurfaces = {
     rust: extractRustSurface(rootDir),
     typescript: extractTypeScriptSurface(rootDir, tsLookup),
+    ...(tiersDoc.surfaces.typescript_web
+      ? { typescript_web: extractTypeScriptWebSurface(rootDir, tsWebLookup) }
+      : {}),
+    ...(tiersDoc.surfaces.typescript_react
+      ? { typescript_react: extractTypeScriptReactSurface(rootDir, tsReactLookup) }
+      : {}),
     swift: extractSwiftSurface(rootDir),
     kotlin: extractKotlinSurface(rootDir),
     dart: extractDartSurface(rootDir),
@@ -148,5 +187,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const summary = Object.entries(snaps)
     .map(([lang, s]) => `${lang}:${s.symbols.length}`)
     .join(', ');
-  console.log(`[api-snapshot] Generated 5 language public-api snapshots (${summary}).`);
+  console.log(`[api-snapshot] Generated ${Object.keys(snaps).length} public-api snapshots (${summary}).`);
 }

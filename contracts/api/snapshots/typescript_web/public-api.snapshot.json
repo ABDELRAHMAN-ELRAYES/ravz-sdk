@@ -1,0 +1,562 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "typescript_web",
+  "package": "@ravz/web",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "1516665f4465fb8fea1ac36150c0bf7b75d3f3f09e24e6b45f9ef0888cfe4c14",
+  "symbols": [
+    {
+      "symbol": "AccessibleSurfaceName",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type AccessibleSurfaceName = string | { readonly labelledBy: string; }",
+      "members": []
+    },
+    {
+      "symbol": "AssetResolution",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface AssetResolution",
+      "members": [
+        "readonly alt?: string | undefined",
+        "readonly url: string"
+      ]
+    },
+    {
+      "symbol": "AssetResolver",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type AssetResolver = (assetId: string) => AssetResolution | null",
+      "members": []
+    },
+    {
+      "symbol": "ClipboardCodec",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ClipboardCodec",
+      "members": [
+        "readonly decode?: ((payloads: Readonly<Record<string, string>>) => DecodedClipboardIntent | null) | undefined",
+        "readonly encode?: ((exported: ExportedSelectionPayload) => Readonly<Record<string, string>>) | undefined",
+        "readonly id: string",
+        "readonly mimeTypes: readonly string[]"
+      ]
+    },
+    {
+      "symbol": "DEFAULT_ENGLISH_MESSAGES",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DEFAULT_ENGLISH_MESSAGES: MessageCatalog",
+      "members": []
+    },
+    {
+      "symbol": "DEFAULT_MAX_CLIPBOARD_BYTES",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DEFAULT_MAX_CLIPBOARD_BYTES: number",
+      "members": []
+    },
+    {
+      "symbol": "DOM_CONTRACT_ATTRIBUTES",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DOM_CONTRACT_ATTRIBUTES: Readonly<{ readonly surface: \"data-ravz-surface\"; readonly mode: \"data-ravz-mode\"; readonly composing: \"data-ravz-composing\"; readonly placeholder: \"data-ravz-placeholder\"; readonly empty: \"data-ravz-empty\"; readonly blockId: \"data-ravz-block-id\"; readonly blockKind: \"data-ravz-block-kind\"; readonly blockRole: \"data-ravz-block-role\"; readonly blockClass: \"data-ravz-block-class\"; readonly contentSlot: \"data-ravz-content\"; readonly childrenSlot: \"data-ravz-children\"; readonly nestingDepth: \"data-ravz-depth\"; readonly level: \"data-ravz-level\"; readonly listMarker: \"data-ravz-list-marker\"; readonly listStyle: \"data-ravz-list-style\"; readonly selected: \"data-ravz-selected\"; readonly mark: \"data-ravz-mark\"; readonly inlineRole: \"data-ravz-inline-role\"; readonly atom: \"data-ravz-atom\"; readonly filler: \"data-ravz-filler\"; readonly hardBreak: \"data-ravz-hard-break\"; readonly decoration: \"data-ravz-decoration\"; readonly island: \"data-ravz-island\"; readonly islandSupported: \"data-ravz-island-supported\"; readonly announcer: \"data-ravz-announcer\"; readonly textColor: \"data-ravz-text-color\"; readonly highlightColor: \"data-ravz-highlight\"; }>",
+      "members": []
+    },
+    {
+      "symbol": "DecodedClipboardIntent",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type DecodedClipboardIntent = { readonly kind: 'slice'; readonly sliceJson: string; } | { readonly kind: 'plainText'; readonly text: string; }",
+      "members": []
+    },
+    {
+      "symbol": "ExportedSelectionPayload",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ExportedSelectionPayload",
+      "members": [
+        "readonly isEmpty: boolean",
+        "readonly plainText: string",
+        "readonly sliceJson: string"
+      ]
+    },
+    {
+      "symbol": "FUNCTIONAL_STYLE_CONTRACT",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const FUNCTIONAL_STYLE_CONTRACT: Readonly<{ readonly surfaceEditable: Readonly<{ whiteSpace: \"pre-wrap\"; wordBreak: \"break-word\"; overflowWrap: \"anywhere\"; outline: \"none\"; }>; readonly nonEditableAtom: Readonly<{ userSelect: \"none\"; }>; readonly islandContainer: Readonly<{ userSelect: \"none\"; }>; readonly liveAnnouncer: Readonly<{ position: \"absolute\"; width: \"1px\"; height: \"1px\"; padding: \"0\"; margin: \"-1px\"; overflow: \"hidden\"; clipPath: \"inset(50%)\"; whiteSpace: \"nowrap\"; borderWidth: \"0\"; }>; }>",
+      "members": []
+    },
+    {
+      "symbol": "FileIntake",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface FileIntake",
+      "members": [
+        "readonly files: readonly File[]",
+        "readonly position: WirePosition | null",
+        "readonly source: 'paste' | 'drop'"
+      ]
+    },
+    {
+      "symbol": "FileIntakeHandler",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type FileIntakeHandler = (intake: FileIntake) => void",
+      "members": []
+    },
+    {
+      "symbol": "IslandHostAdapter",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface IslandHostAdapter",
+      "members": [
+        "readonly onMount?: ((island: MountedIslandInstance) => void | (() => void)) | undefined",
+        "readonly onUnmount?: ((blockId: string, container: HTMLElement) => void) | undefined",
+        "readonly onUpdate?: ((island: MountedIslandInstance) => void) | undefined",
+        "readonly supportedKinds?: ReadonlySet<string> | readonly string[] | undefined"
+      ]
+    },
+    {
+      "symbol": "LogicalSelectionRect",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface LogicalSelectionRect",
+      "members": [
+        "readonly bottom: number",
+        "readonly epoch: string",
+        "readonly fixedQ26_6: {",
+        "readonly height: number",
+        "readonly height: number",
+        "readonly left: number",
+        "readonly right: number",
+        "readonly top: number",
+        "readonly width: number",
+        "readonly width: number",
+        "readonly x: number",
+        "readonly x: number",
+        "readonly y: number",
+        "readonly y: number",
+        "}"
+      ]
+    },
+    {
+      "symbol": "MessageCatalog",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MessageCatalog",
+      "members": [
+        "readonly closeDialogLabel: () => string",
+        "readonly code: string",
+        "readonly commandApplied: (params: {",
+        "readonly commandName: string",
+        "readonly diagnosticWarning: (params: {",
+        "readonly imageMissingAltLabel: () => string",
+        "readonly islandDefaultLabel: (params: {",
+        "readonly kind: string",
+        "readonly kind: string",
+        "readonly modeChanged: (params: {",
+        "readonly moreActionsLabel: () => string",
+        "readonly readOnly: boolean",
+        "readonly redoApplied: () => string",
+        "readonly undoApplied: () => string",
+        "readonly unsupportedBlockLabel: (params: {",
+        "}) => string",
+        "}) => string",
+        "}) => string",
+        "}) => string",
+        "}) => string"
+      ]
+    },
+    {
+      "symbol": "MountedIslandInstance",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MountedIslandInstance",
+      "members": [
+        "readonly blockId: string",
+        "readonly container: HTMLElement",
+        "readonly editable: boolean",
+        "readonly kind: string",
+        "readonly props: Readonly<Record<string, unknown>>"
+      ]
+    },
+    {
+      "symbol": "PlatformAssistOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface PlatformAssistOptions",
+      "members": [
+        "readonly autocapitalize?: string | undefined",
+        "readonly autocorrect?: boolean | undefined",
+        "readonly enterKeyHint?: string | undefined",
+        "readonly inputMode?: string | undefined",
+        "readonly spellcheck?: boolean | undefined",
+        "readonly translate?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "RAVZ_BLOCK_DRAG_MIME",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const RAVZ_BLOCK_DRAG_MIME: \"application/x-ravz-block-id\"",
+      "members": []
+    },
+    {
+      "symbol": "RAVZ_SLICE_MIME",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const RAVZ_SLICE_MIME: \"application/x-ravz-slice+json\"",
+      "members": []
+    },
+    {
+      "symbol": "ScrollIntoViewOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ScrollIntoViewOptions",
+      "members": [
+        "readonly behavior?: ScrollBehavior | undefined",
+        "readonly paddingBottomPx?: number | undefined",
+        "readonly paddingTopPx?: number | undefined"
+      ]
+    },
+    {
+      "symbol": "Surface",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface Surface",
+      "members": [
+        "announce(message: string): void",
+        "blur(): void",
+        "dispose(): void",
+        "focus(options?: SurfaceFocusOptions): void",
+        "getDiagnostics(): readonly WebDiagnosticEvent[]",
+        "readonly capabilities: WebSurfaceCapabilities",
+        "readonly element: HTMLElement",
+        "readonly geometry: WebGeometryPort",
+        "readonly isDisposed: boolean"
+      ]
+    },
+    {
+      "symbol": "SurfaceFocusOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SurfaceFocusOptions",
+      "members": [
+        "readonly preventScroll?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "SurfaceOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SurfaceOptions",
+      "members": [
+        "readonly accessibleName: AccessibleSurfaceName",
+        "readonly clipboardCodecs?: readonly ClipboardCodec[] | undefined",
+        "readonly dir?: 'ltr' | 'rtl' | 'auto' | undefined",
+        "readonly editor: RavzCoreEditor",
+        "readonly islandHost?: IslandHostAdapter | undefined",
+        "readonly lang?: string | undefined",
+        "readonly maxClipboardBytes?: number | undefined",
+        "readonly messages?: Partial<MessageCatalog> | undefined",
+        "readonly onDiagnostic?: ((diag: WebDiagnosticEvent) => void) | undefined",
+        "readonly onEscapeSurface?: (() => void) | undefined",
+        "readonly onFiles?: FileIntakeHandler | undefined",
+        "readonly onFocusToolbar?: (() => boolean) | undefined",
+        "readonly onLinkActivate?: ((href: string) => void) | undefined",
+        "readonly placeholder?: string | undefined",
+        "readonly platformAssist?: PlatformAssistOptions | undefined",
+        "readonly readOnly?: boolean | undefined",
+        "readonly resolveAsset?: AssetResolver | undefined",
+        "readonly tabPolicy?: TabKeyPolicy | undefined",
+        "readonly telemetry?: TelemetryOptions | undefined",
+        "readonly urlPolicy?: UrlSecurityPolicy | undefined"
+      ]
+    },
+    {
+      "symbol": "TabKeyPolicy",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type TabKeyPolicy = 'indentWhenApplicable' | 'focusOnly'",
+      "members": []
+    },
+    {
+      "symbol": "TelemetryEntry",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TelemetryEntry",
+      "members": [
+        "readonly durationMs: number",
+        "readonly epoch?: string | undefined",
+        "readonly name: TelemetrySpanName",
+        "readonly opCount?: number | undefined"
+      ]
+    },
+    {
+      "symbol": "TelemetryOptions",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TelemetryOptions",
+      "members": [
+        "readonly emitPerformanceMarks?: boolean | undefined",
+        "readonly enabled?: boolean | undefined",
+        "readonly sink?: TelemetrySink | undefined"
+      ]
+    },
+    {
+      "symbol": "TelemetrySink",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type TelemetrySink = (entry: TelemetryEntry) => void",
+      "members": []
+    },
+    {
+      "symbol": "TelemetrySpanName",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type TelemetrySpanName = 'ravz:surface:mount' | 'ravz:renderer:patch' | 'ravz:renderer:reset' | 'ravz:selection:sync' | 'ravz:input:intent' | 'ravz:composition:commit'",
+      "members": []
+    },
+    {
+      "symbol": "UrlSecurityPolicy",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface UrlSecurityPolicy",
+      "members": [
+        "readonly allowRelativeUrls?: boolean | undefined",
+        "readonly allowedImageSchemes?: readonly string[] | undefined",
+        "readonly allowedLinkSchemes?: readonly string[] | undefined",
+        "readonly defaultLinkRel?: string | undefined",
+        "readonly defaultLinkTarget?: '_blank' | '_self' | null | undefined"
+      ]
+    },
+    {
+      "symbol": "WEB_EXPORT_MANIFEST",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const WEB_EXPORT_MANIFEST: ReadonlyArray<{ readonly symbol: string; readonly tier: WebExportTier; }>",
+      "members": []
+    },
+    {
+      "symbol": "WebDiagnosticEvent",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface WebDiagnosticEvent",
+      "members": [
+        "readonly code: string",
+        "readonly detail: string"
+      ]
+    },
+    {
+      "symbol": "WebExportTier",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type WebExportTier = 'stable' | 'experimental' | 'internal'",
+      "members": []
+    },
+    {
+      "symbol": "WebGeometryPort",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface WebGeometryPort",
+      "members": [
+        "blockIdAtPoint(clientX: number, clientY: number): string | null",
+        "blockRect(blockId: string): LogicalSelectionRect | null",
+        "caretRect(position?: WirePosition): LogicalSelectionRect | null",
+        "hitTest(clientX: number, clientY: number): {",
+        "readonly epoch: string",
+        "readonly fromFixedPx: (fixedPx: number) => number",
+        "readonly position: WirePosition",
+        "readonly toFixedPx: (cssPx: number) => number",
+        "scrollPositionIntoView(position: WirePosition, options?: ScrollIntoViewOptions): void",
+        "selectionRects(selection?: WireSelection): readonly LogicalSelectionRect[]",
+        "} | null"
+      ]
+    },
+    {
+      "symbol": "WebSurfaceCapabilities",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface WebSurfaceCapabilities",
+      "members": [
+        "readonly cssCustomHighlightSupported: boolean",
+        "readonly editContextSupported: boolean",
+        "readonly inputEventGetTargetRanges: boolean",
+        "readonly inputEventsLevel2: boolean",
+        "readonly selectionGetComposedRanges: boolean",
+        "readonly shadowRootHosted: boolean",
+        "readonly trustedTypesEnforced: boolean",
+        "readonly visualViewportSupported: boolean"
+      ]
+    },
+    {
+      "symbol": "createSurface",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function createSurface(container: HTMLElement, options: SurfaceOptions, internalLedger?: InternalSurfaceLedgerHook): Surface",
+      "members": []
+    },
+    {
+      "symbol": "detectWebCapabilities",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function detectWebCapabilities(container: Element): WebSurfaceCapabilities",
+      "members": []
+    },
+    {
+      "symbol": "fromFixedPxQ26_6",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function fromFixedPxQ26_6(fixedPx: number): number",
+      "members": []
+    },
+    {
+      "symbol": "nativeSliceClipboardCodec",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const nativeSliceClipboardCodec: ClipboardCodec",
+      "members": []
+    },
+    {
+      "symbol": "normalizeKeyboardEventToChord",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function normalizeKeyboardEventToChord(ev: KeyboardEvent, apple: boolean): string | null",
+      "members": []
+    },
+    {
+      "symbol": "plainTextClipboardCodec",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const plainTextClipboardCodec: ClipboardCodec",
+      "members": []
+    },
+    {
+      "symbol": "resolveBlockTagName",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function resolveBlockTagName(kind: string, role: string, attrs: Readonly<Record<string, unknown>>): string",
+      "members": []
+    },
+    {
+      "symbol": "resolveInlineRoleTag",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function resolveInlineRoleTag(role: string): { readonly tag: 'strong' | 'em' | 'u' | 's' | 'code' | 'mark' | 'span'; readonly markName: string; }",
+      "members": []
+    },
+    {
+      "symbol": "sanitizeAssetUrl",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function sanitizeAssetUrl(rawUrl: unknown, policy?: UrlSecurityPolicy): string | null",
+      "members": []
+    },
+    {
+      "symbol": "sanitizeLinkUrl",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function sanitizeLinkUrl(rawHref: unknown, policy?: UrlSecurityPolicy): string | null",
+      "members": []
+    },
+    {
+      "symbol": "toFixedPxQ26_6",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function toFixedPxQ26_6(cssPx: number): number",
+      "members": []
+    }
+  ]
+}

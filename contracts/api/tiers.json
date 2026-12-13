@@ -948,6 +948,237 @@
           "tier": "stable"
         }
       ]
+    },
+    "typescript_web": {
+      "package": "@ravz/web",
+      "entrypoint": "packages/web/src/index.ts",
+      "symbols": [
+        {
+          "symbol": "AccessibleSurfaceName",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "AssetResolution",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "AssetResolver",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ClipboardCodec",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DEFAULT_ENGLISH_MESSAGES",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DEFAULT_MAX_CLIPBOARD_BYTES",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DOM_CONTRACT_ATTRIBUTES",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "DecodedClipboardIntent",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ExportedSelectionPayload",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "FUNCTIONAL_STYLE_CONTRACT",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "FileIntake",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "FileIntakeHandler",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "IslandHostAdapter",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "LogicalSelectionRect",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "MessageCatalog",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "MountedIslandInstance",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "PlatformAssistOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RAVZ_BLOCK_DRAG_MIME",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RAVZ_SLICE_MIME",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ScrollIntoViewOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "Surface",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SurfaceFocusOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SurfaceOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TabKeyPolicy",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TelemetryEntry",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TelemetryOptions",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TelemetrySink",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TelemetrySpanName",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "UrlSecurityPolicy",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WEB_EXPORT_MANIFEST",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WebDiagnosticEvent",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WebExportTier",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WebGeometryPort",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "WebSurfaceCapabilities",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "createSurface",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "detectWebCapabilities",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "fromFixedPxQ26_6",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "nativeSliceClipboardCodec",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "normalizeKeyboardEventToChord",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "plainTextClipboardCodec",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "resolveBlockTagName",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "resolveInlineRoleTag",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "sanitizeAssetUrl",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "sanitizeLinkUrl",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "toFixedPxQ26_6",
+          "kind": "function",
+          "tier": "stable"
+        }
+      ]
     }
   }
 }

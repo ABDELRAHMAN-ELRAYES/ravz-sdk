@@ -28,6 +28,8 @@
       "enum": [
         "rust",
         "typescript",
+        "typescript_web",
+        "typescript_react",
         "swift",
         "kotlin",
         "dart"
