@@ -9,12 +9,18 @@ if [[ -z "$TARBALL" ]]; then
   echo "ERROR: No RN .tgz found in target/release-pkg/ (run ./tools/release/pack-react-native.sh first)." >&2
   exit 1
 fi
+WEB_WASM_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-wasm-*.tgz' | head -n 1 || true)"
+WEB_CORE_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-core-*.tgz' | head -n 1 || true)"
+WEB_DOM_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-web-*.tgz' | head -n 1 || true)"
 WEB_TARBALL="$(find target/release-pkg -maxdepth 1 -name 'ravz-react-*.tgz' ! -name 'ravz-react-native-*.tgz' | head -n 1 || true)"
-if [[ -z "$WEB_TARBALL" ]]; then
-  echo "ERROR: No Web .tgz found in target/release-pkg/ (run ./tools/release/pack-react-web.sh first)." >&2
+if [[ -z "$WEB_WASM_TARBALL" || -z "$WEB_CORE_TARBALL" || -z "$WEB_DOM_TARBALL" || -z "$WEB_TARBALL" ]]; then
+  echo "ERROR: Missing @ravz/{wasm,core,web,react} .tgz in target/release-pkg/ (run ./tools/release/pack-react-web.sh first)." >&2
   exit 1
 fi
 TARBALL_ABS="$ROOT_DIR/${TARBALL}"
+WEB_WASM_ABS="$ROOT_DIR/${WEB_WASM_TARBALL}"
+WEB_CORE_ABS="$ROOT_DIR/${WEB_CORE_TARBALL}"
+WEB_DOM_ABS="$ROOT_DIR/${WEB_DOM_TARBALL}"
 WEB_TARBALL_ABS="$ROOT_DIR/${WEB_TARBALL}"
 PREBUILT_RUST_A="$ROOT_DIR/target/release/libravz_ffi.a"
 if [[ ! -f "$PREBUILT_RUST_A" ]]; then
@@ -30,6 +36,9 @@ trap cleanup EXIT
 
 echo "[standalone-consumer] Creating isolated consumer project at $WORK_DIR (ZERO repo access)..."
 cp "$TARBALL_ABS" "$WORK_DIR/package.tgz"
+cp "$WEB_WASM_ABS" "$WORK_DIR/package-wasm.tgz"
+cp "$WEB_CORE_ABS" "$WORK_DIR/package-core.tgz"
+cp "$WEB_DOM_ABS" "$WORK_DIR/package-web-dom.tgz"
 cp "$WEB_TARBALL_ABS" "$WORK_DIR/package-web.tgz"
 cp "$PREBUILT_RUST_A" "$WORK_DIR/libravz_ffi.a"
 
@@ -44,12 +53,13 @@ cat > package.json <<'EOF'
 }
 EOF
 
-npm install --offline --no-audit --no-fund --legacy-peer-deps ./package.tgz ./package-web.tgz
+npm install --offline --no-audit --no-fund --legacy-peer-deps ./package.tgz ./package-wasm.tgz ./package-core.tgz ./package-web-dom.tgz ./package-web.tgz
 
 UNPACKED="node_modules/@ravz/react-native"
 UNPACKED_WEB="node_modules/@ravz/react"
-if [[ ! -d "$UNPACKED" || ! -d "$UNPACKED_WEB" || ! -f "$UNPACKED_WEB/wasm/ravz_ffi.wasm" ]]; then
-  echo "ERROR (REL-003): Expected $UNPACKED and $UNPACKED_WEB (with wasm/ravz_ffi.wasm) after npm install" >&2
+UNPACKED_WASM="node_modules/@ravz/wasm"
+if [[ ! -d "$UNPACKED" || ! -d "$UNPACKED_WEB" || ! -f "$UNPACKED_WASM/wasm/ravz_wasm.wasm" ]]; then
+  echo "ERROR (REL-003): Expected $UNPACKED, $UNPACKED_WEB, and $UNPACKED_WASM/wasm/ravz_wasm.wasm after npm install" >&2
   exit 1
 fi
 
@@ -314,52 +324,91 @@ node consumer.mjs
 
 cat > consumer-web.mjs <<'EOF'
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
-  BUILTIN_BLOCK_TYPES,
-  initRavzWasm,
+  PROTOCOL_VERSION,
   createEditor as createWebEditor,
-  defineBlockExtension,
-  defineCommand,
-  createTheme,
-  darkTheme,
+  defineExtension,
+  intents,
+} from '@ravz/core';
+import {
+  DOM_CONTRACT_ATTRIBUTES,
+  DEFAULT_ENGLISH_MESSAGES,
+  sanitizeLinkUrl,
+} from '@ravz/web';
+import {
+  SERVER_IDLE_CORE_SNAPSHOT,
+  RavzProvider,
+  EditorContent,
+  Toolbar,
 } from '@ravz/react';
 
-assert.equal(BUILTIN_BLOCK_TYPES.length, 14);
-await initRavzWasm();
-const ed = createWebEditor({
-  extensions: {
-    blocks: [
-      defineBlockExtension({
-        typeId: 'acme.kpi',
-        textCapability: 'PlainText',
-        properties: [{ name: 'value', kind: 'integer', default: 10 }],
-      }),
-    ],
-    commands: [
-      defineCommand({
-        id: 'acme.insert_kpi',
-        action: { type: 'InsertBlockAfter', blockType: 'acme.kpi', properties: { value: 77 } },
-      }),
-    ],
-  },
+assert.equal(PROTOCOL_VERSION, '1.0');
+assert.equal(SERVER_IDLE_CORE_SNAPSHOT.revision, '0');
+assert.equal(DOM_CONTRACT_ATTRIBUTES.surface, 'data-ravz-surface');
+assert.equal(typeof DEFAULT_ENGLISH_MESSAGES.undoApplied, 'function');
+assert.equal(typeof RavzProvider, 'function');
+assert.equal(typeof EditorContent, 'function');
+assert.equal(typeof Toolbar, 'function');
+assert.equal(sanitizeLinkUrl('javascript:alert(1)'), null);
+
+const wasmBytes = fs.readFileSync('node_modules/@ravz/wasm/wasm/ravz_wasm.wasm');
+const ed = await createWebEditor({
+  wasm: { wasmBytes },
+  extensions: [
+    defineExtension({
+      id: 'acme.kpi',
+      version: '1.0.0',
+      ravzApi: '^1.0',
+      capabilities: ['schema', 'commands'],
+      metadata: { displayName: 'Acme KPI' },
+      contributes: {
+        blocks: [
+          {
+            kind: 'acme.kpi.card',
+            kindVersion: 1,
+            textCapability: 'plain',
+            properties: [{ name: 'value', type: 'int', default: 10, required: false }],
+          },
+        ],
+        commands: [
+          {
+            id: 'acme.kpi.insert',
+            params: [],
+            when: 'editable',
+            template: [
+              {
+                op: 'insert_block',
+                blockType: 'acme.kpi.card',
+                initialText: 'KPI 77',
+                properties: { value: 77 },
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  ],
 });
 try {
   const events = [];
-  ed.onTransaction;
-  ed.subscribeDocumentChange((ev) => events.push(ev));
-  ed.dispatchIntent({ type: 'InsertText', text: 'Standalone WASM web test' });
-  ed.dispatchCommand({ type: 'Custom', name: 'acme.insert_kpi', args: {} });
-  assert.equal(ed.getRootIds().length, 2);
-  assert.equal(ed.getBlock(ed.getRootIds()[1]).properties.value, 77);
-  assert.equal(events.length, 2);
-  const exported = ed.exportSerialized();
-  const validation = ed.validateDocument(exported);
-  assert.equal(validation.valid, true);
-  assert.equal(createTheme(darkTheme, { colors: { accent: '#38BDF8' } }).colors.accent, '#38BDF8');
+  ed.store.subscribe(() => events.push(ed.store.getSnapshot().revision));
+  const root0 = String(ed.store.getSnapshot().renderTree.root[0].id);
+  ed.callBatch([{
+    kind: 'set_selection',
+    payload: { selection: { kind: 'collapsed', position: { blockId: root0, offset: { unit: 'utf16', value: 0 } } } },
+  }]);
+  ed.dispatchIntent(intents.insertText('Standalone WASM web test'));
+  ed.executeExtensionCommand('acme.kpi.insert', {});
+  const snap = ed.store.getSnapshot();
+  assert.equal(snap.renderTree.root.length, 2);
+  assert.equal(events.length >= 2, true);
+  const exported = ed.exportDocument();
+  assert.ok(exported.documentJson.includes('Standalone WASM web test'));
 } finally {
-  ed.destroy();
+  ed.dispose();
 }
-console.log('[standalone-consumer] OK — isolated @ravz/react WASM tarball verified with ZERO monorepo access.');
+console.log('[standalone-consumer] OK — isolated @ravz/{wasm,core,web,react} tarballs verified with ZERO monorepo access.');
 EOF
 
 node consumer-web.mjs

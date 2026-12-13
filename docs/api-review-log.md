@@ -26,11 +26,13 @@ This ledger is the authoritative human-reviewed record required by Phase 5 (`§1
 | Surface | Package / Module | Stable | Experimental | Internal | Total Exported |
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | **Rust** | `ravz-api` (`crates/ravz-api/src/lib.rs`) | 51 | 15 | 4 | **70** |
-| **TypeScript** | `@ravz/core` (`packages/core/src/index.ts`) | 68 | 13 | 0 | **81** |
+| **TypeScript Core** | `@ravz/core` (`packages/core/src/index.ts`) | 68 | 13 | 0 | **81** |
+| **TypeScript Web** | `@ravz/web` (`packages/web/src/index.ts`) | 42 | 2 | 0 | **44** |
+| **TypeScript React** | `@ravz/react` (`packages/react/src/index.ts`) | 43 | 36 | 0 | **79** |
 | **Swift** | `RavzCore` (`native/ios/Sources/RavzCore/`) | 12 | 0 | 0 | **12** |
 | **Kotlin** | `dev.ravz.core` (`native/android/ravz-core/`) | 10 | 0 | 0 | **10** |
 | **Dart** | `ravz_protocol_types` (`[Default-D2]`, generated types) | 9 | 0 | 0 | **9** |
-| **Total** | **5 Shipped Surfaces** | **150** | **28** | **4** | **182** |
+| **Total** | **7 Shipped Surfaces** | **235** | **66** | **4** | **305** |
 
 ---
 
@@ -62,9 +64,11 @@ During the Phase 5 public API audit, **30 accidental exports and leaky signature
   - Forward-evolvability verified: options/configs use extensible structs/interfaces (`CreateConfig`, `CreateCoreEditorOptions`), wire enums decode unknown error codes to `'unknown'` (`BND-012`), and zero third-party or internal types appear in `stable` signatures.
   - Declarative `T1` extension contracts (`defineExtension`, `ExtensionManifest`, `ConflictPolicy`, `ExtensionStatus`, `ResolvedUiItem`, `queryExtensions`, `queryUiItems`, `resolveKeymap`, `executeExtensionCommand`) promoted to `stable` candidate; `T2` host handler execution (`HandlerPort`, `HostExtensionService`, `ExtensionHandlerPort`, `createExtensionHandlerCallbacks`) retained in `experimental`.
 
-### `REV-2026-W00` — Web & React Error Code Registration (`0.1.0`)
+### `REV-2026-W01` — Web DOM Adapter (`@ravz/web`), Headless React Layer (`@ravz/react`) & Additive Core Seams (`0.1.0`)
 
-- **Date:** 2026-12-13
-- **Classification:** `additive` (registered `WEB-*`, `RCT-*`, and `LIM-WEB-*` error codes updating `RegisteredErrorCode` and `RavzRegisteredErrorCode`)
+- **Date:** 2026-12-06
+- **Classification:** `additive` (new `typescript_web` and `typescript_react` surfaces; additive `exportSelection()`, `intents.pasteSlice()`, `CoreSnapshot.{decorations,lastEvents}`, and `WEB-*`/`RCT-*`/`LIM-WEB-*` error codes)
+- **ADR References:** `ADR-W01` through `ADR-W12`
 - **Checklist Verification:**
-  - Updated `RegisteredErrorCode` (172 → 197 literals) and `RavzRegisteredErrorCode` (173 → 198 cases) via single-source codegen.
+  - `@ravz/web` (`typescript_web`) promotes proven core contracts (`createSurface`, `DOM_CONTRACT_ATTRIBUTES`, `FUNCTIONAL_STYLE_CONTRACT`, `DEFAULT_ENGLISH_MESSAGES`, `detectWebCapabilities`, `sanitizeLinkUrl`, `sanitizeAssetUrl`, `toFixedPxQ26_6`, `fromFixedPxQ26_6`, `normalizeKeyboardEventToChord`) to `stable` freeze candidate while keeping pluggable codecs/ports/telemetry option types `experimental`. Zero React or `@ravz/wasm` types appear in `.d.ts`.
+  - `@ravz/react` (`typescript_react`) promotes `RavzProvider`, `EditorContent`, selector hooks (`useEditor`, `useOptionalEditor`, `useEditorStatus`, `useEditorState`, `useSelection`, `useCommands`, `useCommand`, `useCapabilities`, `useEditorEvent`, `useDiagnostics`, `useUiItems`, `shallowEqual`), `RavzMessagesProvider`, and `Toolbar` primitives (`Toolbar`, `ToolbarGroup`, `ToolbarButton`, `ToolbarToggle`, `ToolbarDropdown`, `ToolbarSeparator`) to `stable` freeze candidate while retaining `ToolbarCustomItem`, `Menu*`, `Dialog*`, `Tooltip*`, `FloatingLayer`, and `SelectionToolbar` in `experimental` (`§14.1.2`). Zero internal wrapper types (`primitives/internal/*`) or `./testing` symbols leak into public `.d.ts`.

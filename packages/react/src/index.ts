@@ -1,123 +1,235 @@
+"use client";
+
 /**
- * Official stabilized public entrypoint for `@ravz/react` (`publicApiVersion = 1`).
+ * `@ravz/react` Layer 1 Headless React Integration & Primitives Public Entrypoint (`§5`, `§9`–`§10`, `§14.1`).
  *
- * Pure-Rust WebAssembly engine + unified React DOM rich-text block editor.
- * Internal stores, WASM memory pointers, and private adapters are strictly encapsulated (`API-001`).
+ * Ships zero CSS. Every exported symbol is explicitly tiered (`stable` or `experimental`) in
+ * `contracts/api/tiers.json` and guarded by `tools/api-snapshot/verify-snapshots.mjs`.
  */
 
 export {
-  initRavzWasm,
-  initRavzWasmSync,
-  isRavzWasmInitialized,
-  getRavzWasmMemoryBytes,
-} from './wasm/WasmBridge';
-
-export { createEditor, RavzEditor } from './public/createEditor';
-export type { CreateEditorOptions } from './public/createEditor';
-export { useEditor } from './public/useEditor';
-export type { UseEditorOptions } from './public/useEditor';
-export { EditorSurface } from './public/EditorSurface';
-export type { EditorSurfaceProps, VirtualizationMode } from './public/EditorSurface';
-export { DocumentView } from './public/DocumentView';
-export type { DocumentViewProps } from './public/DocumentView';
-
+  EditorContent,
+  type EditorContentHandle,
+  type EditorContentProps,
+  type IslandComponentProps,
+  type IslandRendererMap,
+} from './content/editor-content';
 export {
-  PUBLIC_API_VERSION,
-  EXTENSION_ABI_VERSION,
-  defineBlockExtension,
-  defineInlineExtension,
-  defineCommand,
-  buildExtensionManifest,
-} from './public/extensions';
-export type {
-  PropertyFieldInput,
-  BlockExtensionSpec,
-  InlineExtensionSpec,
-  CommandExtensionSpec,
-  EditorExtensionsInput,
-} from './public/extensions';
-
+  assertSingleReactCopy,
+  computeDocumentStats,
+  extractDocumentOutline,
+  formatShortcutChord,
+  preloadRavz,
+  useCapabilityDetails,
+  useDocumentStats,
+  useDocumentTitle,
+  useEffectiveShortcuts,
+  useOutline,
+  useSchemaFeatures,
+  useSurfaceGeometry,
+  type ActiveLinkSummary,
+  type CapabilityDetails,
+  type DocumentStats,
+  type OutlineEntry,
+  type PlatformShortcutHint,
+  type SchemaFeatures,
+  type SurfaceGeometryBridge,
+  type TableContextSummary,
+} from './hooks/capabilities-and-geometry';
 export {
-  BlockRendererRegistry,
-  InlineRendererRegistry,
-  BUILTIN_BLOCK_TYPES,
-} from './render/BlockRendererRegistry';
-export type {
-  BlockRendererProps,
-  BlockRendererComponent,
-  CustomBlockRendererActions,
-  CustomBlockRendererProps,
-  CustomBlockRendererComponent,
-  InlineRendererProps,
-  InlineRendererComponent,
-} from './render/BlockRendererRegistry';
-export { createDefaultRendererRegistry } from './render/builtins/index';
-export { BlockErrorBoundary } from './render/BlockErrorBoundary';
-export type { BlockErrorBoundaryProps } from './render/BlockErrorBoundary';
-export { renderWithFaultIsolation } from './render/faultIsolation';
-export { UnknownBlockFallback } from './render/UnknownBlockFallback';
-
-export { BUILTIN_SLASH_ITEMS, filterSlashItems } from './ui/slashItems';
-export type { SlashCommandItem } from './ui/slashItems';
-export { DEFAULT_MENTION_ITEMS, filterMentionItems } from './ui/mentionItems';
-export type { MentionCandidateItem } from './ui/mentionItems';
-export type { ToolbarItemSpec } from './ui/FloatingToolbar';
-export type { BlockActionItem } from './ui/BlockActionsMenu';
-
+  commands,
+  CONTRACT_BUILD_HASH,
+  isRavzError,
+  PROTOCOL_VERSION,
+  RavzError,
+  SDK_VERSION,
+  type BuiltinCommandPayload,
+  type CommandDispatchOutcome,
+  type CommandPayload,
+  type CoreSnapshot,
+  type CoreWasmLoadOptions,
+  type CreateCoreEditorOptions,
+  type DocumentStoragePort,
+  type EditorMode,
+  type ErrorCode,
+  type ExtensionDefinition,
+  type MarkKindWire,
+  type RavzCoreEditor,
+  type RenderBlockMirror,
+  type ResolvedUiItemWire,
+  type WireOffset,
+  type WirePosition,
+  type WireSelection,
+} from '@ravz/core';
 export {
-  BUILTIN_DEFAULT_KEYBINDINGS,
-  KeymapResolver,
-  normalizeKeyCombo,
-} from './public/keymap';
-export type { KeyBinding, KeymapOverrides, KeyMatchInput } from './public/keymap';
+  DOM_CONTRACT_ATTRIBUTES,
+  RAVZ_BLOCK_DRAG_MIME,
+  type AssetResolution,
+  type AssetResolver,
+  type LogicalSelectionRect,
+  type WebGeometryPort,
+} from '@ravz/web';
+export {
+  shallowEqual,
+  useCapabilities,
+  useCommand,
+  useCommands,
+  useDiagnostics,
+  useEditor,
+  useEditorEvent,
+  useEditorState,
+  useEditorStatus,
+  useOptionalEditor,
+  useSelection,
+  useUiItems,
+  type BoundCommandState,
+  type EditorCommandDispatcher,
+  type EditorStatusSnapshot,
+} from './hooks/hooks';
+export {
+  RavzMessagesProvider,
+  useRavzMessages,
+  type RavzMessagesProviderProps,
+} from './i18n/context';
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  type DialogCloseProps,
+  type DialogContentProps,
+  type DialogDescriptionProps,
+  type DialogProps,
+  type DialogTitleProps,
+  type DialogTriggerProps,
+} from './primitives/dialog/dialog';
+export {
+  FloatingLayer,
+  SelectionToolbar,
+  type FloatingLayerProps,
+  type FloatingPlacementOption,
+  type SelectionToolbarProps,
+  type VirtualAnchorRect,
+} from './primitives/floating/floating';
+export {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  type MenuContentProps,
+  type MenuItemProps,
+  type MenuProps,
+  type MenuSeparatorProps,
+  type MenuTriggerProps,
+} from './primitives/menu/menu';
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarCustomItem,
+  ToolbarDropdown,
+  ToolbarGroup,
+  ToolbarSeparator,
+  ToolbarToggle,
+  type ToolbarButtonProps,
+  type ToolbarCustomItemProps,
+  type ToolbarDropdownProps,
+  type ToolbarGroupProps,
+  type ToolbarProps,
+  type ToolbarSeparatorProps,
+  type ToolbarToggleProps,
+} from './primitives/toolbar/toolbar';
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  type TooltipContentProps,
+  type TooltipProps,
+  type TooltipTriggerProps,
+} from './primitives/tooltip/tooltip';
+export {
+  RavzProvider,
+  type EditorLifecycleStatus,
+  type RavzDiagnosticItem,
+  type RavzProviderProps,
+} from './provider/provider';
+export {
+  SERVER_IDLE_CORE_SNAPSHOT,
+  isServerRenderEnvironment,
+} from './ssr';
 
-export { lightTheme } from './theme/lightTheme';
-export { darkTheme } from './theme/darkTheme';
-export { createTheme } from './theme/createTheme';
-export type { EditorThemeOverrides } from './theme/createTheme';
-export { ThemeContext, useEditorTheme } from './theme/ThemeContext';
-export { COLOR_SWATCHES, resolveTextColor, resolveHighlightColor } from './theme/colorTokens';
-export type { ColorSwatchOption } from './theme/colorTokens';
-export { scaleThemeForDynamicType } from './theme/tokens';
-export type {
-  EditorTheme,
-  EditorThemeColors,
-  EditorThemeTypography,
-  EditorThemeSpacing,
-  EditorThemeRadii,
-  EditorThemeToolbar,
-  ThemeMode,
-} from './theme/tokens';
+/** @public */
+export type ReactExportTier = 'stable' | 'experimental' | 'internal';
 
-export { RavzSdkError } from './types/wire';
-export type {
-  BlockIdString,
-  BlockSnapshot,
-  ChangeSetSnapshot,
-  ChildConversionPolicyName,
-  CommandInput,
-  CompositionSnapshot,
-  DeleteUnitName,
-  DeltaPayload,
-  DocumentChangeEvent,
-  DocumentSliceWire,
-  DocumentSnapshot,
-  EditorModeName,
-  EditorTransactionEvent,
-  FullStateSnapshot,
-  InlineRunSnapshot,
-  InputIntentInput,
-  MarkKindName,
-  MarkSnapshot,
-  ParentKey,
-  PropertyValueJson,
-  SelectionInput,
-  SelectionSnapshot,
-  SliceNodeWire,
-  TextPointSnapshot,
-  ToolbarSnapshot,
-  TransactionKindName,
-  TransactionOriginName,
-  ValidationResult,
-  WireSegmentInput,
-} from './types/wire';
+/** @public */
+export const REACT_EXPORT_MANIFEST: ReadonlyArray<{
+  readonly symbol: string;
+  readonly tier: ReactExportTier;
+}> = Object.freeze([
+  { symbol: 'RavzProvider', tier: 'stable' },
+  { symbol: 'EditorContent', tier: 'stable' },
+  { symbol: 'useEditor', tier: 'stable' },
+  { symbol: 'useOptionalEditor', tier: 'stable' },
+  { symbol: 'useEditorStatus', tier: 'stable' },
+  { symbol: 'useEditorState', tier: 'stable' },
+  { symbol: 'useSelection', tier: 'stable' },
+  { symbol: 'useCommands', tier: 'stable' },
+  { symbol: 'useCommand', tier: 'stable' },
+  { symbol: 'useCapabilities', tier: 'stable' },
+  { symbol: 'useEditorEvent', tier: 'stable' },
+  { symbol: 'useDiagnostics', tier: 'stable' },
+  { symbol: 'useUiItems', tier: 'stable' },
+  { symbol: 'useCapabilityDetails', tier: 'stable' },
+  { symbol: 'useSchemaFeatures', tier: 'stable' },
+  { symbol: 'useSurfaceGeometry', tier: 'stable' },
+  { symbol: 'useEffectiveShortcuts', tier: 'stable' },
+  { symbol: 'useDocumentStats', tier: 'experimental' },
+  { symbol: 'useDocumentTitle', tier: 'experimental' },
+  { symbol: 'useOutline', tier: 'experimental' },
+  { symbol: 'computeDocumentStats', tier: 'experimental' },
+  { symbol: 'extractDocumentOutline', tier: 'experimental' },
+  { symbol: 'DocumentStats', tier: 'experimental' },
+  { symbol: 'OutlineEntry', tier: 'experimental' },
+  { symbol: 'formatShortcutChord', tier: 'stable' },
+  { symbol: 'preloadRavz', tier: 'stable' },
+  { symbol: 'assertSingleReactCopy', tier: 'stable' },
+  { symbol: 'commands', tier: 'stable' },
+  { symbol: 'RavzError', tier: 'stable' },
+  { symbol: 'isRavzError', tier: 'stable' },
+  { symbol: 'PROTOCOL_VERSION', tier: 'stable' },
+  { symbol: 'SDK_VERSION', tier: 'stable' },
+  { symbol: 'CONTRACT_BUILD_HASH', tier: 'stable' },
+  { symbol: 'DOM_CONTRACT_ATTRIBUTES', tier: 'stable' },
+  { symbol: 'RAVZ_BLOCK_DRAG_MIME', tier: 'stable' },
+  { symbol: 'shallowEqual', tier: 'stable' },
+  { symbol: 'RavzMessagesProvider', tier: 'stable' },
+  { symbol: 'useRavzMessages', tier: 'stable' },
+  { symbol: 'Toolbar', tier: 'stable' },
+  { symbol: 'ToolbarGroup', tier: 'stable' },
+  { symbol: 'ToolbarButton', tier: 'stable' },
+  { symbol: 'ToolbarToggle', tier: 'stable' },
+  { symbol: 'ToolbarDropdown', tier: 'stable' },
+  { symbol: 'ToolbarSeparator', tier: 'stable' },
+  { symbol: 'ToolbarCustomItem', tier: 'experimental' },
+  { symbol: 'Menu', tier: 'experimental' },
+  { symbol: 'MenuTrigger', tier: 'experimental' },
+  { symbol: 'MenuContent', tier: 'experimental' },
+  { symbol: 'MenuItem', tier: 'experimental' },
+  { symbol: 'MenuSeparator', tier: 'experimental' },
+  { symbol: 'Dialog', tier: 'experimental' },
+  { symbol: 'DialogTrigger', tier: 'experimental' },
+  { symbol: 'DialogContent', tier: 'experimental' },
+  { symbol: 'DialogTitle', tier: 'experimental' },
+  { symbol: 'DialogDescription', tier: 'experimental' },
+  { symbol: 'DialogClose', tier: 'experimental' },
+  { symbol: 'Tooltip', tier: 'experimental' },
+  { symbol: 'TooltipTrigger', tier: 'experimental' },
+  { symbol: 'TooltipContent', tier: 'experimental' },
+  { symbol: 'FloatingLayer', tier: 'experimental' },
+  { symbol: 'SelectionToolbar', tier: 'experimental' },
+  { symbol: 'SERVER_IDLE_CORE_SNAPSHOT', tier: 'stable' },
+  { symbol: 'isServerRenderEnvironment', tier: 'stable' },
+  { symbol: 'REACT_EXPORT_MANIFEST', tier: 'stable' },
+]);

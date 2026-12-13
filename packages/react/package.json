@@ -1,31 +1,41 @@
 {
   "name": "@ravz/react",
   "version": "0.1.0",
-  "description": "Ravz SDK pure-Rust WebAssembly block-based rich-text document editor SDK for React Web",
+  "description": "Ravz SDK Layer 1 headless React provider, selector hooks, EditorContent mount, and accessible headless toolbar/menu/dialog/tooltip/floating primitives",
   "license": "Apache-2.0 OR MIT",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "files": [
     "dist",
-    "src",
-    "wasm"
+    "src"
   ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "ravzCompatibility": {
     "ffiAbiVersion": 1,
     "extensionAbiVersion": 1,
     "publicApiVersion": 1,
     "documentSchemaVersion": 1
   },
-  "dependencies": {},
+  "dependencies": {
+    "@ravz/core": "0.1.0",
+    "@ravz/web": "0.1.0"
+  },
   "peerDependencies": {
-    "react": ">=18.2.0",
-    "react-dom": ">=18.2.0"
+    "react": ">=18.2.0 || ^19.0.0",
+    "react-dom": ">=18.2.0 || ^19.0.0"
   }
 }

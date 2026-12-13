@@ -1,0 +1,7 @@
+{
+  "name": "@ravz-examples/react-composable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Proof composable editor built exclusively from public @ravz/react, @ravz/web, and @ravz/core APIs"
+}

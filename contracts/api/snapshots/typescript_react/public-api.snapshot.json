@@ -1,0 +1,1361 @@
+{
+  "generatedBy": "tools/api-snapshot/generate-snapshots.mjs",
+  "extractorVersion": "1.0.0",
+  "language": "typescript_react",
+  "package": "@ravz/react",
+  "sdkVersion": "0.1.0",
+  "surfaceSha256": "938366c521f17b39fe46d0287a9c6f5ac403cc8d442d317da5df7c28d69e40c5",
+  "symbols": [
+    {
+      "symbol": "ActiveLinkSummary",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ActiveLinkSummary",
+      "members": [
+        "readonly href: string",
+        "readonly title: string | null"
+      ]
+    },
+    {
+      "symbol": "AssetResolution",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { AssetResolution } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "AssetResolver",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { AssetResolver } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "BoundCommandState",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface BoundCommandState",
+      "members": [
+        "readonly active: boolean",
+        "readonly enabled: boolean",
+        "readonly run: (args?: Record<string, unknown>) => CommandDispatchOutcome"
+      ]
+    },
+    {
+      "symbol": "BuiltinCommandPayload",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { BuiltinCommandPayload } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CONTRACT_BUILD_HASH",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CONTRACT_BUILD_HASH } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CapabilityDetails",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface CapabilityDetails",
+      "members": [
+        "readonly activeBlockId: string | null",
+        "readonly activeBlockType: string | null",
+        "readonly activeLink: ActiveLinkSummary | null",
+        "readonly activeMarks: readonly MarkKindWire[]",
+        "readonly canIndent: boolean",
+        "readonly canOutdent: boolean",
+        "readonly canRedo: boolean",
+        "readonly canSplit: boolean",
+        "readonly canToggleMarks: boolean",
+        "readonly canUndo: boolean",
+        "readonly headingLevel: number | null",
+        "readonly isComposing: boolean",
+        "readonly partialMarks: readonly MarkKindWire[]",
+        "readonly readOnly: boolean",
+        "readonly refusalReasons: Readonly<Record<string, string>>",
+        "readonly tableContext: TableContextSummary | null",
+        "readonly todoChecked: boolean | null"
+      ]
+    },
+    {
+      "symbol": "CommandDispatchOutcome",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CommandDispatchOutcome } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CommandPayload",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CommandPayload } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CoreSnapshot",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CoreSnapshot } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CoreWasmLoadOptions",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CoreWasmLoadOptions } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "CreateCoreEditorOptions",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { CreateCoreEditorOptions } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "DOM_CONTRACT_ATTRIBUTES",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { DOM_CONTRACT_ATTRIBUTES } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "Dialog",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function Dialog(props: DialogProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "DialogClose",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DialogClose: import(\"react\").ForwardRefExoticComponent<DialogCloseProps & { ref?: import(\"react\").Ref<HTMLButtonElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "DialogCloseProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "DialogContent",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DialogContent: import(\"react\").ForwardRefExoticComponent<DialogContentProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "DialogContentProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogContentProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly dismissOnOutsideClick?: boolean | undefined",
+        "readonly portalContainer?: Element | DocumentFragment | null | undefined"
+      ]
+    },
+    {
+      "symbol": "DialogDescription",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DialogDescription: import(\"react\").ForwardRefExoticComponent<DialogDescriptionProps & { ref?: import(\"react\").Ref<HTMLParagraphElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "DialogDescriptionProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "DialogProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogProps",
+      "members": [
+        "readonly children?: ReactNode | undefined",
+        "readonly defaultOpen?: boolean | undefined",
+        "readonly onOpenChange?: ((open: boolean) => void) | undefined",
+        "readonly open?: boolean | undefined",
+        "readonly returnFocusToEditorOnClose?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "DialogTitle",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DialogTitle: import(\"react\").ForwardRefExoticComponent<DialogTitleProps & { ref?: import(\"react\").Ref<HTMLHeadingElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "DialogTitleProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "DialogTrigger",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const DialogTrigger: import(\"react\").ForwardRefExoticComponent<DialogTriggerProps & { ref?: import(\"react\").Ref<HTMLButtonElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "DialogTriggerProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "DocumentStats",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface DocumentStats",
+      "members": [
+        "readonly blocks: number",
+        "readonly characters: number",
+        "readonly readingMinutes: number",
+        "readonly words: number"
+      ]
+    },
+    {
+      "symbol": "DocumentStoragePort",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { DocumentStoragePort } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "EditorCommandDispatcher",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface EditorCommandDispatcher",
+      "members": [
+        "readonly commands: typeof commands",
+        "readonly dispatch: (command: CommandPayload) => CommandDispatchOutcome",
+        "readonly executeExtensionCommand: (commandId: string, args?: Record<string, unknown>) => CommandDispatchOutcome"
+      ]
+    },
+    {
+      "symbol": "EditorContent",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const EditorContent: import(\"react\").ForwardRefExoticComponent<EditorContentProps & { ref?: import(\"react\").Ref<EditorContentHandle>; }>",
+      "members": []
+    },
+    {
+      "symbol": "EditorContentHandle",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface EditorContentHandle",
+      "members": [
+        "blur(): void",
+        "focus(options?: SurfaceFocusOptions): void",
+        "readonly hostElement: HTMLDivElement | null",
+        "readonly surface: Surface | null"
+      ]
+    },
+    {
+      "symbol": "EditorContentProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface EditorContentProps",
+      "members": [
+        "readonly accessibleName: AccessibleSurfaceName",
+        "readonly autoFocus?: boolean | undefined",
+        "readonly children?: never",
+        "readonly className?: string | undefined",
+        "readonly clipboardCodecs?: readonly ClipboardCodec[] | undefined",
+        "readonly dir?: 'ltr' | 'rtl' | 'auto' | undefined",
+        "readonly id?: string | undefined",
+        "readonly islands?: IslandRendererMap | undefined",
+        "readonly lang?: string | undefined",
+        "readonly onFiles?: FileIntakeHandler | undefined",
+        "readonly onLinkActivate?: ((href: string) => void) | undefined",
+        "readonly placeholder?: string | undefined",
+        "readonly platformAssist?: PlatformAssistOptions | undefined",
+        "readonly readOnly?: boolean | undefined",
+        "readonly resolveAsset?: AssetResolver | undefined",
+        "readonly style?: CSSProperties | undefined",
+        "readonly tabPolicy?: TabKeyPolicy | undefined",
+        "readonly telemetry?: TelemetryOptions | undefined",
+        "readonly urlPolicy?: UrlSecurityPolicy | undefined"
+      ]
+    },
+    {
+      "symbol": "EditorLifecycleStatus",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type EditorLifecycleStatus = 'idle' | 'initializing' | 'ready' | 'error' | 'disposing' | 'disposed'",
+      "members": []
+    },
+    {
+      "symbol": "EditorMode",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { EditorMode } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "EditorStatusSnapshot",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface EditorStatusSnapshot",
+      "members": [
+        "readonly error: RavzError | null",
+        "readonly isReady: boolean",
+        "readonly status: EditorLifecycleStatus"
+      ]
+    },
+    {
+      "symbol": "ErrorCode",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { ErrorCode } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "ExtensionDefinition",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { ExtensionDefinition } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "FloatingLayer",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const FloatingLayer: import(\"react\").ForwardRefExoticComponent<FloatingLayerProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "FloatingLayerProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface FloatingLayerProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly getAnchorRect: () => VirtualAnchorRect | null",
+        "readonly offsetPx?: number | undefined",
+        "readonly open: boolean",
+        "readonly placement?: FloatingPlacementOption | undefined",
+        "readonly portalContainer?: Element | DocumentFragment | null | undefined"
+      ]
+    },
+    {
+      "symbol": "FloatingPlacementOption",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type FloatingPlacementOption = 'top' | 'bottom' | 'top-start' | 'bottom-start' | 'top-end' | 'bottom-end'",
+      "members": []
+    },
+    {
+      "symbol": "IslandComponentProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface IslandComponentProps",
+      "members": [
+        "readonly blockId: string",
+        "readonly editable: boolean",
+        "readonly kind: string",
+        "readonly props: Readonly<Record<string, unknown>>"
+      ]
+    },
+    {
+      "symbol": "IslandRendererMap",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type IslandRendererMap = Readonly<Record<string, ComponentType<IslandComponentProps>>>",
+      "members": []
+    },
+    {
+      "symbol": "LogicalSelectionRect",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { LogicalSelectionRect } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "MarkKindWire",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { MarkKindWire } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "Menu",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function Menu(props: MenuProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "MenuContent",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const MenuContent: import(\"react\").ForwardRefExoticComponent<MenuContentProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "MenuContentProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MenuContentProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly offsetPx?: number | undefined",
+        "readonly placement?: FloatingPlacementOption | undefined",
+        "readonly portalContainer?: Element | DocumentFragment | null | undefined"
+      ]
+    },
+    {
+      "symbol": "MenuItem",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const MenuItem: import(\"react\").ForwardRefExoticComponent<MenuItemProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "MenuItemProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MenuItemProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly disabled?: boolean | undefined",
+        "readonly onSelect?: (() => void) | undefined",
+        "readonly textValue?: string | undefined"
+      ]
+    },
+    {
+      "symbol": "MenuProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MenuProps",
+      "members": [
+        "readonly children?: ReactNode | undefined",
+        "readonly defaultOpen?: boolean | undefined",
+        "readonly onOpenChange?: ((open: boolean) => void) | undefined",
+        "readonly open?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "MenuSeparator",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const MenuSeparator: import(\"react\").ForwardRefExoticComponent<MenuSeparatorProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "MenuSeparatorProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MenuSeparatorProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "MenuTrigger",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const MenuTrigger: import(\"react\").ForwardRefExoticComponent<MenuTriggerProps & { ref?: import(\"react\").Ref<HTMLButtonElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "MenuTriggerProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "OutlineEntry",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface OutlineEntry",
+      "members": [
+        "readonly blockId: string",
+        "readonly level: number",
+        "readonly text: string"
+      ]
+    },
+    {
+      "symbol": "PROTOCOL_VERSION",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { PROTOCOL_VERSION } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "PlatformShortcutHint",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type PlatformShortcutHint = 'apple' | 'standard' | 'unknown'",
+      "members": []
+    },
+    {
+      "symbol": "RAVZ_BLOCK_DRAG_MIME",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { RAVZ_BLOCK_DRAG_MIME } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "REACT_EXPORT_MANIFEST",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const REACT_EXPORT_MANIFEST: ReadonlyArray<{ readonly symbol: string; readonly tier: ReactExportTier; }>",
+      "members": []
+    },
+    {
+      "symbol": "RavzCoreEditor",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { RavzCoreEditor } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "RavzDiagnosticItem",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RavzDiagnosticItem",
+      "members": [
+        "readonly code: string",
+        "readonly detail: string",
+        "readonly severity: 'error' | 'warning'",
+        "readonly source: 'extension' | 'web' | 'react'"
+      ]
+    },
+    {
+      "symbol": "RavzError",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { RavzError } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "RavzMessagesProvider",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function RavzMessagesProvider(props: RavzMessagesProviderProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "RavzMessagesProviderProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RavzMessagesProviderProps",
+      "members": [
+        "readonly children?: ReactNode | undefined",
+        "readonly messages?: Partial<MessageCatalog> | undefined"
+      ]
+    },
+    {
+      "symbol": "RavzProvider",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function RavzProvider(props: RavzProviderProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "RavzProviderProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface RavzProviderProps",
+      "members": [
+        "readonly children?: ReactNode | undefined",
+        "readonly createOptions?: CreateCoreEditorOptions | undefined",
+        "readonly editor?: RavzCoreEditor | undefined",
+        "readonly onDiagnostic?: ((diagnostic: RavzDiagnosticItem) => void) | undefined"
+      ]
+    },
+    {
+      "symbol": "ReactExportTier",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export type ReactExportTier = 'stable' | 'experimental' | 'internal'",
+      "members": []
+    },
+    {
+      "symbol": "RenderBlockMirror",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { RenderBlockMirror } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "ResolvedUiItemWire",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { ResolvedUiItemWire } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "SDK_VERSION",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { SDK_VERSION } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "SERVER_IDLE_CORE_SNAPSHOT",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const SERVER_IDLE_CORE_SNAPSHOT: CoreSnapshot",
+      "members": []
+    },
+    {
+      "symbol": "SchemaFeatures",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SchemaFeatures",
+      "members": [
+        "readonly blockKinds: readonly string[]",
+        "readonly hasAlignment: boolean",
+        "readonly headingLevels: readonly number[]",
+        "readonly marks: readonly MarkKindWire[]"
+      ]
+    },
+    {
+      "symbol": "SelectionToolbar",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const SelectionToolbar: import(\"react\").ForwardRefExoticComponent<SelectionToolbarProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "SelectionToolbarProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SelectionToolbarProps extends Omit<ToolbarProps, 'primaryEditorToolbar'>",
+      "members": [
+        "readonly offsetPx?: number | undefined",
+        "readonly placement?: FloatingPlacementOption | undefined",
+        "readonly portalContainer?: Element | DocumentFragment | null | undefined"
+      ]
+    },
+    {
+      "symbol": "SurfaceGeometryBridge",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface SurfaceGeometryBridge",
+      "members": [
+        "readonly getBlockIdAtPoint: (clientX: number, clientY: number) => string | null",
+        "readonly getBlockRect: (blockId: string) => LogicalSelectionRect | null",
+        "readonly getCaretRect: (position?: WirePosition) => LogicalSelectionRect | null",
+        "readonly getGeometry: () => WebGeometryPort | null",
+        "readonly getSelectionRects: (selection?: WireSelection) => readonly LogicalSelectionRect[]",
+        "readonly getSurfaceElement: () => HTMLElement | null"
+      ]
+    },
+    {
+      "symbol": "TableContextSummary",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TableContextSummary",
+      "members": [
+        "readonly blockId: string",
+        "readonly columns: number",
+        "readonly hasHeaderRow: boolean",
+        "readonly rows: number"
+      ]
+    },
+    {
+      "symbol": "Toolbar",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const Toolbar: import(\"react\").ForwardRefExoticComponent<ToolbarProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarButton",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const ToolbarButton: import(\"react\").ForwardRefExoticComponent<ToolbarButtonProps & { ref?: import(\"react\").Ref<HTMLButtonElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarButtonProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'>",
+      "members": [
+        "readonly active?: boolean | undefined",
+        "readonly asChild?: boolean | undefined",
+        "readonly disabled?: boolean | undefined",
+        "readonly focusableWhenDisabled?: boolean | undefined",
+        "readonly returnFocusToEditor?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "ToolbarCustomItem",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const ToolbarCustomItem: import(\"react\").ForwardRefExoticComponent<ToolbarCustomItemProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarCustomItemProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarCustomItemProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly disabled?: boolean | undefined",
+        "readonly focusableWhenDisabled?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "ToolbarDropdown",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function ToolbarDropdown(props: ToolbarDropdownProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarDropdownProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarDropdownProps",
+      "members": [
+        "readonly children: ReactNode",
+        "readonly contentProps?: Omit<MenuContentProps, 'children'> | undefined",
+        "readonly disabled?: boolean | undefined",
+        "readonly triggerChildren: ReactNode",
+        "readonly triggerLabel: string"
+      ]
+    },
+    {
+      "symbol": "ToolbarGroup",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const ToolbarGroup: import(\"react\").ForwardRefExoticComponent<ToolbarGroupProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarGroupProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarGroupProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "ToolbarProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly orientation?: 'horizontal' | 'vertical' | undefined",
+        "readonly primaryEditorToolbar?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "ToolbarSeparator",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const ToolbarSeparator: import(\"react\").ForwardRefExoticComponent<ToolbarSeparatorProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarSeparatorProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarSeparatorProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly orientation?: 'horizontal' | 'vertical' | undefined"
+      ]
+    },
+    {
+      "symbol": "ToolbarToggle",
+      "kind": "const",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const ToolbarToggle: import(\"react\").ForwardRefExoticComponent<ToolbarToggleProps & { ref?: import(\"react\").Ref<HTMLButtonElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "ToolbarToggleProps",
+      "kind": "interface",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface ToolbarToggleProps extends Omit<ToolbarButtonProps, 'active'>",
+      "members": [
+        "readonly onPressedChange?: ((pressed: boolean) => void) | undefined",
+        "readonly pressed: boolean"
+      ]
+    },
+    {
+      "symbol": "Tooltip",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function Tooltip(props: TooltipProps): ReactElement",
+      "members": []
+    },
+    {
+      "symbol": "TooltipContent",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const TooltipContent: import(\"react\").ForwardRefExoticComponent<TooltipContentProps & { ref?: import(\"react\").Ref<HTMLDivElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "TooltipContentProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined",
+        "readonly offsetPx?: number | undefined",
+        "readonly placement?: FloatingPlacementOption | undefined",
+        "readonly portalContainer?: Element | DocumentFragment | null | undefined"
+      ]
+    },
+    {
+      "symbol": "TooltipProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TooltipProps",
+      "members": [
+        "readonly children?: ReactNode | undefined",
+        "readonly defaultOpen?: boolean | undefined",
+        "readonly onOpenChange?: ((open: boolean) => void) | undefined",
+        "readonly open?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "TooltipTrigger",
+      "kind": "const",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare const TooltipTrigger: import(\"react\").ForwardRefExoticComponent<TooltipTriggerProps & { ref?: import(\"react\").Ref<HTMLElement>; }>",
+      "members": []
+    },
+    {
+      "symbol": "TooltipTriggerProps",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface TooltipTriggerProps extends HTMLAttributes<HTMLElement>",
+      "members": [
+        "readonly asChild?: boolean | undefined"
+      ]
+    },
+    {
+      "symbol": "VirtualAnchorRect",
+      "kind": "interface",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export interface VirtualAnchorRect",
+      "members": [
+        "readonly bottom: number",
+        "readonly height: number",
+        "readonly left: number",
+        "readonly right: number",
+        "readonly top: number",
+        "readonly width: number",
+        "readonly x: number",
+        "readonly y: number"
+      ]
+    },
+    {
+      "symbol": "WebGeometryPort",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { WebGeometryPort } from '@ravz/web'",
+      "members": []
+    },
+    {
+      "symbol": "WireOffset",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { WireOffset } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "WirePosition",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { WirePosition } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "WireSelection",
+      "kind": "type",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { WireSelection } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "assertSingleReactCopy",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function assertSingleReactCopy(): boolean",
+      "members": []
+    },
+    {
+      "symbol": "commands",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { commands } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "computeDocumentStats",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function computeDocumentStats(tree: RenderTreeMirror | null): DocumentStats",
+      "members": []
+    },
+    {
+      "symbol": "extractDocumentOutline",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function extractDocumentOutline(tree: RenderTreeMirror | null): readonly OutlineEntry[]",
+      "members": []
+    },
+    {
+      "symbol": "formatShortcutChord",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function formatShortcutChord(canonicalChord: string | null | undefined, platform: PlatformShortcutHint): string | null",
+      "members": []
+    },
+    {
+      "symbol": "isRavzError",
+      "kind": "type",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export { isRavzError } from '@ravz/core'",
+      "members": []
+    },
+    {
+      "symbol": "isServerRenderEnvironment",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function isServerRenderEnvironment(): boolean",
+      "members": []
+    },
+    {
+      "symbol": "preloadRavz",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function preloadRavz(options?: CoreWasmLoadOptions): Promise<void>",
+      "members": []
+    },
+    {
+      "symbol": "shallowEqual",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function shallowEqual<T>(a: T, b: T): boolean",
+      "members": []
+    },
+    {
+      "symbol": "useCapabilities",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useCapabilities(commandIds: readonly string[]): Readonly<Record<string, boolean>>",
+      "members": []
+    },
+    {
+      "symbol": "useCapabilityDetails",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useCapabilityDetails(): CapabilityDetails",
+      "members": []
+    },
+    {
+      "symbol": "useCommand",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useCommand(commandId: string, options?: { readonly returnFocusToSurface?: boolean | undefined; }): BoundCommandState",
+      "members": []
+    },
+    {
+      "symbol": "useCommands",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useCommands(): EditorCommandDispatcher",
+      "members": []
+    },
+    {
+      "symbol": "useDiagnostics",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useDiagnostics(): readonly RavzDiagnosticItem[]",
+      "members": []
+    },
+    {
+      "symbol": "useDocumentStats",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useDocumentStats(): DocumentStats",
+      "members": []
+    },
+    {
+      "symbol": "useDocumentTitle",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useDocumentTitle(): string",
+      "members": []
+    },
+    {
+      "symbol": "useEditor",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useEditor(): RavzCoreEditor",
+      "members": []
+    },
+    {
+      "symbol": "useEditorEvent",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useEditorEvent(eventKind: BoundaryEventWire['kind'] | 'change', handler: (events: readonly BoundaryEventWire[], snapshot: CoreSnapshot) => void): void",
+      "members": []
+    },
+    {
+      "symbol": "useEditorState",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useEditorState<T>(selector: (snapshot: CoreSnapshot) => T, isEqual?: (a: T, b: T) => boolean): T",
+      "members": []
+    },
+    {
+      "symbol": "useEditorStatus",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useEditorStatus(): EditorStatusSnapshot",
+      "members": []
+    },
+    {
+      "symbol": "useEffectiveShortcuts",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useEffectiveShortcuts(platform: PlatformShortcutHint, overrides?: Readonly<Record<string, string | null>> | undefined): Readonly<Record<string, string | null>>",
+      "members": []
+    },
+    {
+      "symbol": "useOptionalEditor",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useOptionalEditor(): RavzCoreEditor | null",
+      "members": []
+    },
+    {
+      "symbol": "useOutline",
+      "kind": "function",
+      "tier": "experimental",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useOutline(): readonly OutlineEntry[]",
+      "members": []
+    },
+    {
+      "symbol": "useRavzMessages",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useRavzMessages(): MessageCatalog",
+      "members": []
+    },
+    {
+      "symbol": "useSchemaFeatures",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useSchemaFeatures(): SchemaFeatures",
+      "members": []
+    },
+    {
+      "symbol": "useSelection",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useSelection(): WireSelection",
+      "members": []
+    },
+    {
+      "symbol": "useSurfaceGeometry",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useSurfaceGeometry(): SurfaceGeometryBridge",
+      "members": []
+    },
+    {
+      "symbol": "useUiItems",
+      "kind": "function",
+      "tier": "stable",
+      "deprecated": false,
+      "deprecationNote": null,
+      "signature": "export declare function useUiItems(location?: string): readonly ResolvedUiItemWire[]",
+      "members": []
+    }
+  ]
+}
