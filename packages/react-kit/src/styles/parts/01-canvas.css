@@ -1,0 +1,50 @@
+@layer ravz.base {
+  :where([data-ravz-root][data-ravz-canvas='page']) {
+    background: var(--ravz-surface-canvas);
+  }
+
+  :where([data-ravz-root][data-ravz-canvas='page'] [data-ravz-part='content']) {
+    background: var(--ravz-surface-content);
+    border: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    border-radius: var(--ravz-radius-page);
+    box-shadow: var(--ravz-toolbar-shadow);
+    margin-block: var(--ravz-space-lg);
+    padding-block: var(--ravz-space-xl);
+    padding-inline: var(--ravz-space-xl);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='header']) {
+    max-width: var(--ravz-content-max-width);
+    margin-inline: auto;
+    padding-block-start: var(--ravz-space-lg);
+    padding-block-end: var(--ravz-space-sm);
+    padding-inline: var(--ravz-space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ravz-space-xs);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='meta']) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ravz-space-sm);
+    font-size: var(--ravz-ui-font-size-sm);
+    line-height: var(--ravz-ui-line-height-sm);
+    color: var(--ravz-text-secondary);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='badge']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ravz-space-xs);
+    padding-block: var(--ravz-space-xxs);
+    padding-inline: var(--ravz-space-sm);
+    border-radius: var(--ravz-control-radius);
+    border: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    background: var(--ravz-surface-muted);
+    color: var(--ravz-text-secondary);
+    font-size: var(--ravz-ui-font-size-sm);
+    font-weight: var(--ravz-ui-font-weight-medium);
+  }
+}

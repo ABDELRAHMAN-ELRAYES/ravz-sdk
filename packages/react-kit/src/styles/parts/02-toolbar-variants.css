@@ -1,0 +1,36 @@
+@layer ravz.chrome {
+  :where([data-ravz-root] [data-ravz-part='toolbar'][data-ravz-variant='card']) {
+    margin-block: var(--ravz-space-sm);
+    margin-inline: var(--ravz-space-md);
+    border: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    border-radius: var(--ravz-radius-card);
+    background: var(--ravz-surface-raised);
+    box-shadow: var(--ravz-toolbar-shadow);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='toolbar'][data-ravz-variant='floating']) {
+    margin-block: var(--ravz-space-sm);
+    margin-inline: auto;
+    max-width: fit-content;
+    border: var(--ravz-border-width-hairline) solid var(--ravz-border-subtle);
+    border-radius: var(--ravz-radius-card);
+    background: var(--ravz-surface-raised);
+    box-shadow: var(--ravz-popover-shadow);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='toolbar-separator']) {
+    height: var(--ravz-separator-height);
+    margin-inline: var(--ravz-space-xs);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='toolbar-button'][aria-haspopup='menu']) {
+    background: var(--ravz-dropdown-trigger-bg);
+    padding-inline: var(--ravz-space-sm);
+    gap: var(--ravz-space-xs);
+    font-weight: var(--ravz-ui-font-weight-medium);
+  }
+
+  :where([data-ravz-root] [data-ravz-part='toolbar-button'][aria-haspopup='menu']:hover:not(:disabled)) {
+    background: var(--ravz-state-pressed-bg);
+  }
+}
