@@ -32,11 +32,13 @@ jobs:
       - name: Install TypeScript 4.9.5
         run: npm install -g typescript@4.9.5
 
-      - name: Install isolated React test peer in .cache
+      - name: Install isolated React 18/19 test peers in .cache
         run: |
-          mkdir -p .cache/web-test-deps
+          mkdir -p .cache/web-test-deps .cache/react18-test-deps
           printf '{"name":"ravz-web-test-deps","private":true,"type":"module","dependencies":{"react":"19.2.0","react-dom":"19.2.0"}}\n' > .cache/web-test-deps/package.json
+          printf '{"name":"ravz-react18-test-deps","private":true,"type":"module","dependencies":{"react":"18.3.1","react-dom":"18.3.1"}}\n' > .cache/react18-test-deps/package.json
           (cd .cache/web-test-deps && npm install --no-audit --no-fund)
+          (cd .cache/react18-test-deps && npm install --no-audit --no-fund)
 
       - name: Run full verification gate
         run: make check

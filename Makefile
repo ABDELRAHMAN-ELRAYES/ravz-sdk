@@ -17,6 +17,7 @@ phase0-check:
 	node tools/api-snapshot/test-snapshot-guards.mjs
 	node tools/api-snapshot/test-deprecation-dry-run.mjs
 	node tools/api-snapshot/generate-api-docs.mjs --check
+	node tools/docs/gen-composable-guide.mjs --check
 
 zero-dep-audit:
 	./tools/arch-check/verify-zero-deps.sh
@@ -42,15 +43,34 @@ wasm:
 	./tools/build/build-wasm.sh
 
 web-test: wasm
-	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs apps/example-extension/test-reference-extensions.mjs
-	@if command -v tsc >/dev/null 2>&1; then \
-		tsc -p packages/react/tsconfig.json --noEmit; \
-		tsc -p packages/wasm/tsconfig.json --noEmit; \
-		tsc -p packages/core/tsconfig.json --noEmit; \
+	node tools/tokens-gen/generate.mjs --check
+	node tools/contrast-check/verify-contrast.mjs
+	node tools/icons-gen/generate.mjs --check
+	node tools/icons-gen/test-icons-gen.mjs
+	node tools/styling-docs/generate.mjs --check
+	./tools/build/build-web-packages.sh
+	node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs tests/conformance/wasm/regressions_rc01_rc16.test.mjs tests/conformance/wasm/phase4_core_and_wasm.test.mjs tests/conformance/wasm/phase5_extensions_wasm.test.mjs tests/conformance/wasm/codegen_and_readiness.test.mjs tests/conformance/wasm/hostile_boundary_corpus.test.mjs tests/conformance/wasm/hostile_extension_corpus.test.mjs apps/example-extension/test-reference-extensions.mjs packages/react-kit/tests/toolbar-resolver.test.mjs packages/react-kit/tests/ravz-editor-integration.test.mjs
+	RAVZ_TEST_REACT_VERSION=18 node --import ./tests/conformance/support/register-ts-resolve.mjs --test tests/conformance/wasm/react_web_wasm_sdk.test.mjs packages/react-kit/tests/ravz-editor-integration.test.mjs
+	@TSC=""; \
+	if command -v tsc >/dev/null 2>&1; then \
+		TSC="tsc"; \
 	elif [ -x "$$HOME/.local/share/pnpm/tsc" ]; then \
-		"$$HOME/.local/share/pnpm/tsc" -p packages/react/tsconfig.json --noEmit; \
-		"$$HOME/.local/share/pnpm/tsc" -p packages/wasm/tsconfig.json --noEmit; \
-		"$$HOME/.local/share/pnpm/tsc" -p packages/core/tsconfig.json --noEmit; \
+		TSC="$$HOME/.local/share/pnpm/tsc"; \
+	fi; \
+	if [ -n "$$TSC" ]; then \
+		set -e; \
+		"$$TSC" -p packages/tokens/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/icons/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/wasm/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/core/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/web/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/react/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/react-kit/tsconfig.json --noEmit; \
+		"$$TSC" -p packages/testing/tsconfig.json --noEmit; \
+		"$$TSC" -p apps/example-react-composable/tsconfig.json --noEmit; \
+		"$$TSC" -p apps/example-react-complete/tsconfig.json --noEmit; \
+		"$$TSC" -p apps/example-nextjs/tsconfig.json --noEmit; \
+		"$$TSC" -p apps/playground-web/tsconfig.json --noEmit; \
 	fi
 
 phase4-bindings-check: wasm

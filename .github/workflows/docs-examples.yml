@@ -1,0 +1,30 @@
+name: Docs and Samples Compilation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-samples-and-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify tokens, icons, and styling contract
+        run: |
+          node tools/tokens-gen/generate.mjs --check
+          node tools/contrast-check/verify-contrast.mjs
+          node tools/icons-gen/generate.mjs --check
+          node tools/styling-docs/generate.mjs --check
+      - name: Install TypeScript 4.9.5
+        run: npm install -g typescript@4.9.5
+      - name: Typecheck samples
+        run: |
+          tsc -p packages/tokens/tsconfig.json --noEmit
+          tsc -p packages/icons/tsconfig.json --noEmit
+          tsc -p packages/react-kit/tsconfig.json --noEmit
+          tsc -p apps/example-react-complete/tsconfig.json --noEmit
+          tsc -p apps/example-nextjs/tsconfig.json --noEmit
