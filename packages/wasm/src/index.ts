@@ -126,12 +126,29 @@ async function loadWasmModule(options?: WasmInitOptions): Promise<WebAssembly.Mo
     return WebAssembly.compile(ab);
   }
 
+  const metaUrl = (import.meta as unknown as { url: string }).url;
+  const isNodeRuntime =
+    typeof (globalThis as { process?: { versions?: { node?: unknown } } }).process?.versions?.node === 'string';
+
+  if (!isNodeRuntime) {
+    const fetcher = options?.fetchImpl ?? globalThis.fetch;
+    if (!fetcher) {
+      throw new Error('WASM_LOAD_FAILED: wasmUrl/wasmBytes required in non-Node environments without fetch');
+    }
+    const fallbackUrl = new URL('../../wasm/ravz_wasm.wasm', metaUrl);
+    const resp = await fetcher(fallbackUrl);
+    if (!resp.ok) {
+      throw new Error(`WASM_LOAD_FAILED: HTTP ${resp.status} loading ${fallbackUrl.href}`);
+    }
+    const ab = await resp.arrayBuffer();
+    return WebAssembly.compile(ab);
+  }
+
   // Node.js local artifact loader (never executed in browsers when wasmBytes/wasmUrl is passed)
   const fsModuleName = 'node:fs/promises';
   const urlModuleName = 'node:url';
   const fsMod = (await import(fsModuleName)) as { readFile(p: string): Promise<Uint8Array> };
   const urlMod = (await import(urlModuleName)) as { fileURLToPath(u: URL): string };
-  const metaUrl = (import.meta as unknown as { url: string }).url;
   const wasmFileUrl = new URL('../wasm/ravz_wasm.wasm', metaUrl);
   const wasmPath = urlMod.fileURLToPath(wasmFileUrl);
   const buf = await fsMod.readFile(wasmPath);

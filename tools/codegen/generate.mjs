@@ -157,6 +157,7 @@ export type BuiltinCommandPayload =
   | { readonly name: 'MoveBlockUp'; readonly blockId: string }
   | { readonly name: 'MoveBlockDown'; readonly blockId: string }
   | { readonly name: 'ChangeBlockType'; readonly blockId: string; readonly newType: string; readonly newProperties?: Record<string, unknown>; readonly childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete' }
+  | { readonly name: 'ExecuteSlashCommand'; readonly blockId: string; readonly slashStartUtf16: number; readonly slashEndUtf16: number; readonly blockType?: string | null; readonly properties?: Record<string, unknown>; readonly customCommand?: string | null; readonly customArgs?: Record<string, unknown> }
   | { readonly name: 'IndentBlock'; readonly blockId: string }
   | { readonly name: 'OutdentBlock'; readonly blockId: string }
   | { readonly name: 'ToggleTodo'; readonly blockId: string }
@@ -208,7 +209,21 @@ export type ProtocolRequest =
   | { readonly kind: 'ext_command'; readonly payload: { readonly commandId: string; readonly args?: Record<string, unknown> } }
   | { readonly kind: 'query_extensions'; readonly payload?: Record<string, never> }
   | { readonly kind: 'query_ui_items'; readonly payload?: { readonly kind?: string; readonly platform?: ExtensionKeymapPlatform } }
-  | { readonly kind: 'resolve_keymap'; readonly payload: { readonly chord: string; readonly previousChord?: string | null } }
+  | {
+      readonly kind: 'resolve_keymap';
+      readonly payload:
+        | { readonly chord: string; readonly previousChord?: string | null }
+        | {
+            readonly strokes: readonly {
+              readonly key: string;
+              readonly ctrl: boolean;
+              readonly meta: boolean;
+              readonly alt: boolean;
+              readonly shift: boolean;
+            }[];
+            readonly platform?: ExtensionKeymapPlatform;
+          };
+    }
   | { readonly kind: 'fault_inject'; readonly payload: { readonly target: 'panic_in_request' | 'panic_mid_render_update' | 'force_internal_error' | 'trigger_host_callback_check' } };
 
 export interface ExtensionDiagnosticWire {
