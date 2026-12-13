@@ -32,10 +32,92 @@ export const commands = {
   removeLink(): CommandPayload {
     return { name: 'RemoveLink' };
   },
+  insertBlockBefore(
+    blockType: string,
+    targetBlockId?: string | null,
+    properties?: Record<string, unknown>,
+  ): CommandPayload {
+    return {
+      name: 'InsertBlockBefore',
+      blockType,
+      ...(targetBlockId !== undefined ? { targetBlockId } : {}),
+      ...(properties !== undefined ? { properties } : {}),
+    };
+  },
   insertBlockAfter(blockType: string, properties?: Record<string, unknown>): CommandPayload {
     return properties !== undefined
       ? { name: 'InsertBlockAfter', blockType, properties }
       : { name: 'InsertBlockAfter', blockType };
+  },
+  insertBlockAfterTarget(
+    targetBlockId: string,
+    blockType: string,
+    properties?: Record<string, unknown>,
+  ): CommandPayload {
+    return properties !== undefined
+      ? { name: 'InsertBlockAfterTarget', targetBlockId, blockType, properties }
+      : { name: 'InsertBlockAfterTarget', targetBlockId, blockType };
+  },
+  deleteBlocks(blockIds: readonly string[]): CommandPayload {
+    return { name: 'DeleteBlocks', blockIds };
+  },
+  duplicateBlocks(blockIds: readonly string[]): CommandPayload {
+    return { name: 'DuplicateBlocks', blockIds };
+  },
+  moveBlock(
+    blockId: string,
+    newParent?: string | null,
+    afterSibling?: string | null,
+  ): CommandPayload {
+    return {
+      name: 'MoveBlock',
+      blockId,
+      ...(newParent !== undefined ? { newParent } : {}),
+      ...(afterSibling !== undefined ? { afterSibling } : {}),
+    };
+  },
+  moveBlockUp(blockId: string): CommandPayload {
+    return { name: 'MoveBlockUp', blockId };
+  },
+  moveBlockDown(blockId: string): CommandPayload {
+    return { name: 'MoveBlockDown', blockId };
+  },
+  changeBlockType(
+    blockId: string,
+    newType: string,
+    newProperties?: Record<string, unknown>,
+    childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete',
+  ): CommandPayload {
+    return {
+      name: 'ChangeBlockType',
+      blockId,
+      newType,
+      ...(newProperties !== undefined ? { newProperties } : {}),
+      ...(childPolicy !== undefined ? { childPolicy } : {}),
+    };
+  },
+  updateBlockProperties(blockId: string, patch: Record<string, unknown>): CommandPayload {
+    return { name: 'UpdateBlockProperties', blockId, patch };
+  },
+  executeSlashCommand(params: {
+    readonly blockId: string;
+    readonly slashStartUtf16: number;
+    readonly slashEndUtf16: number;
+    readonly blockType?: string | null;
+    readonly properties?: Record<string, unknown>;
+    readonly customCommand?: string | null;
+    readonly customArgs?: Record<string, unknown>;
+  }): CommandPayload {
+    return {
+      name: 'ExecuteSlashCommand',
+      blockId: params.blockId,
+      slashStartUtf16: params.slashStartUtf16,
+      slashEndUtf16: params.slashEndUtf16,
+      ...(params.blockType !== undefined ? { blockType: params.blockType } : {}),
+      ...(params.properties !== undefined ? { properties: params.properties } : {}),
+      ...(params.customCommand !== undefined ? { customCommand: params.customCommand } : {}),
+      ...(params.customArgs !== undefined ? { customArgs: params.customArgs } : {}),
+    };
   },
   splitBlock(): CommandPayload {
     return { name: 'SplitBlockAtSelection' };
@@ -99,5 +181,8 @@ export const intents = {
   },
   pastePlainText(text: string): IntentPayload {
     return { intentKind: 'paste_plain_text', text };
+  },
+  pasteSlice(sliceJson: string): IntentPayload {
+    return { intentKind: 'paste_slice', sliceJson };
   },
 } as const;

@@ -65,7 +65,7 @@ export class CoreStoreController implements RavzExternalStore {
 
   public subscribe(listener: StoreListener): () => void {
     if (this.disposed) {
-      return () => {};
+      return () => { };
     }
     // Double-subscribing the same function reference is deduplicated deterministically (§13.6)
     let reg = this.rawListeners.get(listener);
@@ -92,7 +92,7 @@ export class CoreStoreController implements RavzExternalStore {
     isEqual: (a: T, b: T) => boolean = Object.is,
   ): () => void {
     if (this.disposed) {
-      return () => {};
+      return () => { };
     }
     const entry: SelectorRegistration<T> = {
       slice,
