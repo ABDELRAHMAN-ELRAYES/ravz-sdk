@@ -18,10 +18,21 @@ if [[ -f packages/react/wasm/ravz_ffi.wasm && -f target/wasm/ravz_ffi.wasm ]]; t
   fi
 fi
 
+if [[ -f packages/wasm/wasm/ravz_wasm.wasm && -f target/wasm/ravz_wasm.wasm ]]; then
+  if ! cmp -s target/wasm/ravz_wasm.wasm packages/wasm/wasm/ravz_wasm.wasm; then
+    echo "ERROR (REL-002): packages/wasm/wasm/ravz_wasm.wasm is out of sync with target/wasm/ravz_wasm.wasm" >&2
+    exit 1
+  fi
+fi
+
 node -e '
   const fs = require("fs");
   const versions = JSON.parse(fs.readFileSync("contracts/versions.json", "utf8"));
-  for (const pkgPath of ["packages/react-native/package.json", "packages/react/package.json"]) {
+  for (const pkgPath of [
+    "packages/react-native/package.json",
+    "packages/web/package.json",
+    "packages/react/package.json",
+  ]) {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
     const compat = pkg.ravzCompatibility || {};
     for (const key of ["ffiAbiVersion", "extensionAbiVersion", "publicApiVersion", "documentSchemaVersion"]) {
@@ -35,7 +46,8 @@ node -e '
   const podspec = fs.readFileSync("packages/react-native/RavzSdk.podspec", "utf8");
   const cmake = fs.readFileSync("packages/react-native/android/CMakeLists.txt", "utf8");
   const bridgeRn = fs.readFileSync("packages/react-native/src/bridge/NativeBridge.ts", "utf8");
-  const bridgeWeb = fs.readFileSync("packages/react/src/bridge/NativeBridge.ts", "utf8");
+  const coreEditor = fs.readFileSync("packages/core/src/editor.ts", "utf8");
+  const reactEntry = fs.readFileSync("packages/react/src/index.ts", "utf8").trimStart();
 
   if (!podspec.includes(`"${rnPkg.version}"`)) {
     console.error(`ERROR (REL-002): RavzSdk.podspec version mismatch vs package.json ${rnPkg.version}`);
@@ -49,10 +61,18 @@ node -e '
     console.error("ERROR (REL-003): CMakeLists.txt missing self-contained package include resolution");
     process.exit(1);
   }
-  if (!bridgeRn.includes("FFI-ABI-MISMATCH") || !bridgeWeb.includes("FFI-ABI-MISMATCH")) {
+  if (!bridgeRn.includes("FFI-ABI-MISMATCH")) {
     console.error("ERROR (REL-002): NativeBridge.ts missing FFI-ABI-MISMATCH guard");
+    process.exit(1);
+  }
+  if (!coreEditor.includes("CONTRACT_BUILD_HASH") || !coreEditor.includes("PROTOCOL_VERSION")) {
+    console.error("ERROR (REL-002): packages/core/src/editor.ts missing protocol/contract build hash negotiation guard");
+    process.exit(1);
+  }
+  if (!reactEntry.startsWith("\"use client\";") && !reactEntry.startsWith("\x27use client\x27;")) {
+    console.error("ERROR (REL-003): packages/react/src/index.ts missing \"use client\" directive");
     process.exit(1);
   }
 '
 
-echo "[release-check] OK — ABI compatibility, podspec/pkg versions, header parity, and FFI-ABI-MISMATCH verified."
+echo "[release-check] OK — ABI compatibility, podspec/pkg versions, header/WASM parity, and protocol guards verified."
