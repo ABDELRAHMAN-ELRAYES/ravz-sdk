@@ -811,6 +811,11 @@ fn execute_single_request_on_slot(
         Err(panic_api_err) => {
             // Contained panic (`BND-010`, `BND-011`): transition ONLY this editor to `Faulted`!
             let _ = slot.with_locked(|ed| {
+                if !ed.recovery.has_materialized()
+                    && ed.engine.state().revision == ed.recovery.last_committed_revision()
+                {
+                    let _ = materialize_recovery_cache_now(ed);
+                }
                 ed.lifecycle = LifecycleState::Faulted {
                     code: codes::INTERNAL_PANIC,
                     reason: panic_api_err.message.clone(),
@@ -1075,7 +1080,7 @@ fn execute_locked_request(
                 }
             };
             let reset_upd = reset_render_session_from_engine(ed)?;
-            refresh_recovery_cache(ed)?;
+            ed.recovery.mark_committed(ed.engine.state().revision);
             let snap_json = encode_reset_update_canonical(&reset_upd);
             let ev = ed
                 .events
@@ -1111,8 +1116,14 @@ fn execute_locked_request(
             }
             // In `Faulted` state, safely return `RecoveryCache::last_committed_json` (`H-A6`, `§10.5`)!
             let (doc_json, rev) = if matches!(ed.lifecycle, LifecycleState::Faulted { .. }) {
+                if !ed.recovery.has_materialized() {
+                    materialize_recovery_cache_now(ed)?;
+                }
                 (
-                    ed.recovery.last_committed_json().to_owned(),
+                    ed.recovery
+                        .last_committed_json()
+                        .unwrap_or_default()
+                        .to_owned(),
                     ed.recovery.last_committed_revision(),
                 )
             } else {
@@ -1337,7 +1348,7 @@ fn execute_locked_request(
         }
         ProtocolRequest::QueryCapabilities { commands } => {
             let caps = ed.engine.capabilities();
-            let data = encode_capabilities_json(&caps, commands);
+            let data = encode_capabilities_json(&caps, ed.engine.state(), commands);
             Ok((
                 RequestResult::Ok { data_json: data },
                 Vec::new(),
@@ -2061,6 +2072,9 @@ fn execute_fault_inject(
                 }
             }
             FaultTargetWire::PanicMidRenderUpdate => {
+                if !ed.recovery.has_materialized() {
+                    materialize_recovery_cache_now(ed)?;
+                }
                 ed.render_session.arm_fault_injection_mid_update();
                 let cs = ed
                     .engine
@@ -2071,6 +2085,9 @@ fn execute_fault_inject(
                 finalize_mutation_events(ed, &cs, "{\"armed\":true}".to_owned())
             }
             FaultTargetWire::ForceInternalError => {
+                if !ed.recovery.has_materialized() {
+                    let _ = materialize_recovery_cache_now(ed);
+                }
                 let err = ApiError::new(
                     codes::INTERNAL_RENDER_INVARIANT,
                     "injected unrecoverable internal error",
@@ -2125,16 +2142,30 @@ fn reset_render_session_from_engine(
     ed.render_session.reset(&r_input).map_err(ApiError::from)
 }
 
-fn refresh_recovery_cache(ed: &mut ManagedEditor) -> Result<(), ApiError> {
-    let encoded = encode_document_with_limits(
-        ed.engine.document(),
-        &CodecLimits {
-            max_payload_bytes: ed.limits.max_request_bytes,
-            ..CodecLimits::default()
-        },
-    )
-    .map_err(ApiError::from)?;
-    ed.recovery.update(encoded, ed.engine.state().revision);
+fn materialize_recovery_cache_now(ed: &mut ManagedEditor) -> Result<(), ApiError> {
+    let rev = ed.recovery.last_committed_revision();
+    let encoded = if ed.ext_kind_versions.is_empty() {
+        encode_document_with_limits(
+            ed.engine.document(),
+            &CodecLimits {
+                max_payload_bytes: ed.limits.max_request_bytes,
+                ..CodecLimits::default()
+            },
+        )
+        .map_err(ApiError::from)?
+    } else {
+        let mut stamped = ed.engine.document().clone();
+        stamp_document_extension_requirements(&mut stamped, &ed.ext_kind_versions);
+        encode_document_with_limits(
+            &stamped,
+            &CodecLimits {
+                max_payload_bytes: ed.limits.max_request_bytes,
+                ..CodecLimits::default()
+            },
+        )
+        .map_err(ApiError::from)?
+    };
+    ed.recovery.store_materialized(encoded, rev);
     Ok(())
 }
 
@@ -2168,7 +2199,7 @@ fn finalize_mutation_events(
         || !cs.moved_blocks.is_empty()
         || cs.metadata_changed;
     if doc_mutated {
-        refresh_recovery_cache(ed)?;
+        ed.recovery.mark_committed(cs.revision);
     }
 
     let mut out_events = Vec::new();
@@ -2390,7 +2421,7 @@ fn capture_slices(
     }
     if flags.capabilities {
         let caps = engine.capabilities();
-        slices.capabilities_json = Some(encode_capabilities_json(&caps, &[]));
+        slices.capabilities_json = Some(encode_capabilities_json(&caps, engine.state(), &[]));
     }
     if flags.metadata {
         slices.metadata_props = Some(engine.document().metadata.attributes.clone());
@@ -2425,24 +2456,179 @@ fn capture_slices(
     slices
 }
 
-fn encode_capabilities_json(caps: &Capabilities, filter: &[String]) -> String {
-    let mut out = String::from("{\"activeMarks\":[");
+fn encode_capabilities_json(
+    caps: &Capabilities,
+    state: &ravz_editor::EditorState,
+    filter: &[String],
+) -> String {
+    let focus_block_id = match &state.selection {
+        Selection::Collapsed(p) => Some(p.block_id),
+        Selection::TextRange { focus, .. } => Some(focus.block_id),
+        Selection::Block(ids) => ids.first().copied(),
+        Selection::None => None,
+    };
+    let focus_block = focus_block_id.and_then(|id| state.doc.block(id));
+    let text_cap = focus_block
+        .and_then(|b| state.registry.get(&b.block_type))
+        .map(|d| d.text_capability);
+    let can_toggle_marks =
+        !caps.is_read_only && matches!(text_cap, Some(ravz_doc::TextCapability::RichText));
+
+    let mut out = String::from("{\"activeBlockId\":");
+    match focus_block_id {
+        Some(bid) => json_escape(&bid.as_u128().to_string(), &mut out),
+        None => out.push_str("null"),
+    }
+    out.push_str(",\"activeBlockType\":");
+    match &caps.active_block_type {
+        Some(bt) => json_escape(bt.as_str(), &mut out),
+        None => out.push_str("null"),
+    }
+    out.push_str(",\"activeLink\":");
+    let active_link = caps.active_marks.iter().find_map(|m| match m {
+        ravz_doc::richtext::Mark::Link { href, title } => Some((href.as_str(), title.as_deref())),
+        _ => None,
+    });
+    match active_link {
+        Some((href, title)) => {
+            out.push_str("{\"href\":");
+            json_escape(href, &mut out);
+            out.push_str(",\"title\":");
+            match title {
+                Some(t) => json_escape(t, &mut out),
+                None => out.push_str("null"),
+            }
+            out.push('}');
+        }
+        None => out.push_str("null"),
+    }
+    out.push_str(",\"activeMarks\":[");
     for (i, m) in caps.active_marks.iter().enumerate() {
         if i > 0 {
             out.push(',');
         }
         json_escape(m.kind().as_str(), &mut out);
     }
-    let can_toggle_marks = !caps.is_read_only && caps.active_block_type.is_some();
+    out.push_str("],\"partialMarks\":[");
+    for (i, m) in caps.partial_marks.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        json_escape(m.kind().as_str(), &mut out);
+    }
     out.push_str(&format!(
-        "],\"canIndent\":{},\"canOutdent\":{},\"canRedo\":{},\"canSplit\":{},\"canToggleMarks\":{},\"canUndo\":{}",
+        "],\"canIndent\":{},\"canOutdent\":{},\"canRedo\":{},\"canSplit\":{},\"canToggleMarks\":{},\"canUndo\":{},\"headingLevel\":{},\"isComposing\":{}",
         caps.can_indent,
         caps.can_outdent,
         caps.can_redo,
         caps.can_split,
         can_toggle_marks,
-        caps.can_undo
+        caps.can_undo,
+        caps.heading_level.map_or_else(|| "null".to_owned(), |l| l.to_string()),
+        caps.is_composing
     ));
+
+    // Table context when focus block is core.table
+    out.push_str(",\"tableContext\":");
+    if let Some(blk) = focus_block.filter(|b| b.block_type.as_str() == ravz_doc::builtin::TABLE) {
+        let cols = match blk.properties.get("columns") {
+            Some(ravz_doc::PropertyValue::Int(c)) => *c,
+            _ => 0,
+        };
+        let row_count = match blk.properties.get("rows") {
+            Some(ravz_doc::PropertyValue::List(r)) => r.len(),
+            _ => 0,
+        };
+        let has_header = matches!(
+            blk.properties.get("has_header_row"),
+            Some(ravz_doc::PropertyValue::Bool(true))
+        );
+        out.push_str("{\"blockId\":");
+        json_escape(&blk.id.as_u128().to_string(), &mut out);
+        out.push_str(&format!(
+            ",\"columns\":{cols},\"hasHeaderRow\":{has_header},\"rows\":{row_count}}}"
+        ));
+    } else {
+        out.push_str("null");
+    }
+
+    // Schema feature inventory (driven directly by BlockRegistry; alignment is false on built-in schema)
+    let mut block_kinds: Vec<&str> = state
+        .registry
+        .definitions()
+        .map(|(id, _)| id.as_str())
+        .collect();
+    block_kinds.sort_unstable();
+    let has_alignment = state
+        .registry
+        .definitions()
+        .any(|(_, def)| def.validator.default_properties().contains_key("alignment"));
+    out.push_str(",\"schemaFeatures\":{\"blockKinds\":[");
+    for (i, kind) in block_kinds.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        json_escape(kind, &mut out);
+    }
+    out.push_str(&format!(
+        "],\"hasAlignment\":{has_alignment},\"headingLevels\":[1,2,3],\"marks\":[\"bold\",\"italic\",\"underline\",\"strikethrough\",\"code\",\"link\",\"textColor\",\"highlight\"]}}"
+    ));
+
+    // Typed refusal reasons for unavailable commands
+    out.push_str(",\"refusalReasons\":{");
+    let mut refusal_entries: Vec<(&str, &str)> = Vec::new();
+    if caps.is_read_only {
+        for cmd_name in [
+            "ToggleMark",
+            "ApplyMark",
+            "RemoveMark",
+            "ApplyLink",
+            "RemoveLink",
+            "ChangeBlockType",
+            "InsertBlockAfter",
+            "IndentBlock",
+            "OutdentBlock",
+            "Undo",
+            "Redo",
+        ] {
+            refusal_entries.push((cmd_name, "CMD-READ-ONLY"));
+        }
+    } else {
+        if !caps.can_undo {
+            refusal_entries.push(("Undo", "HIS-NOTHING-TO-UNDO"));
+        }
+        if !caps.can_redo {
+            refusal_entries.push(("Redo", "HIS-NOTHING-TO-REDO"));
+        }
+        if !can_toggle_marks {
+            let reason = if focus_block.is_none() {
+                "SEL-INVALID-BLOCK"
+            } else {
+                "SCH-TEXT-CAPABILITY"
+            };
+            refusal_entries.push(("ToggleMark", reason));
+            refusal_entries.push(("ApplyMark", reason));
+            refusal_entries.push(("RemoveMark", reason));
+            refusal_entries.push(("ApplyLink", reason));
+            refusal_entries.push(("RemoveLink", reason));
+        }
+        if !caps.can_indent {
+            refusal_entries.push(("IndentBlock", "CMD-CANNOT-EXECUTE"));
+        }
+        if !caps.can_outdent {
+            refusal_entries.push(("OutdentBlock", "CMD-CANNOT-EXECUTE"));
+        }
+    }
+    for (i, (k, v)) in refusal_entries.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        json_escape(k, &mut out);
+        out.push(':');
+        json_escape(v, &mut out);
+    }
+    out.push('}');
+
     if !filter.is_empty() {
         out.push_str(",\"commands\":{");
         let mut sorted = filter.to_vec();
@@ -2457,7 +2643,9 @@ fn encode_capabilities_json(caps: &Capabilities, filter: &[String]) -> String {
             let avail = match name.as_str() {
                 "Undo" => caps.can_undo,
                 "Redo" => caps.can_redo,
-                "ToggleMark" | "ApplyMark" | "RemoveMark" => can_toggle_marks,
+                "ToggleMark" | "ApplyMark" | "RemoveMark" | "ApplyLink" | "RemoveLink" => {
+                    can_toggle_marks
+                }
                 "IndentBlock" => caps.can_indent,
                 "OutdentBlock" => caps.can_outdent,
                 "SplitBlockAtSelection" => caps.can_split,
@@ -2467,7 +2655,14 @@ fn encode_capabilities_json(caps: &Capabilities, filter: &[String]) -> String {
         }
         out.push('}');
     }
-    out.push_str(&format!(",\"readOnly\":{}}}", caps.is_read_only));
+    out.push_str(&format!(
+        ",\"readOnly\":{},\"todoChecked\":{}}}",
+        caps.is_read_only,
+        caps.todo_checked.map_or_else(
+            || "null".to_owned(),
+            |c| if c { "true" } else { "false" }.to_owned()
+        )
+    ));
     out
 }
 
@@ -2521,6 +2716,25 @@ fn encode_queried_state(ed: &mut ManagedEditor, requested: &[String]) -> String 
     if wants("metadata") {
         out.push_str(",\"metadata\":");
         encode_prop_map_into(&ed.engine.document().metadata.attributes, &mut out);
+    }
+    if requested.iter().any(|r| r == "selectionSlice") {
+        out.push_str(",\"selectionSlice\":");
+        match ed.engine.extract_selection_slice() {
+            Ok(slice) => {
+                let slice_json =
+                    ravz_editor::encode_slice_json(&slice, &ed.engine.state().registry)
+                        .unwrap_or_default();
+                let plain_text = ravz_editor::slice_to_plain_text(&slice);
+                out.push_str("{\"isEmpty\":false,\"plainText\":");
+                json_escape(&plain_text, &mut out);
+                out.push_str(",\"sliceJson\":");
+                json_escape(&slice_json, &mut out);
+                out.push('}');
+            }
+            Err(_) => {
+                out.push_str("{\"isEmpty\":true,\"plainText\":\"\",\"sliceJson\":\"\"}");
+            }
+        }
     }
     let _ = CaretAffinity::Downstream;
     let _ = builtin::PARAGRAPH;
