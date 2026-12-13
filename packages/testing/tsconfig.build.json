@@ -1,0 +1,32 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "paths": {
+      "@ravz/core": [
+        "../core/dist/index.d.ts"
+      ],
+      "@ravz/web": [
+        "../web/dist/index.d.ts"
+      ],
+      "@ravz/web/testing": [
+        "../web/dist/testing/index.d.ts"
+      ],
+      "@ravz/react": [
+        "../react/dist/index.d.ts"
+      ],
+      "@ravz/react/testing": [
+        "../react/dist/testing/index.d.ts"
+      ]
+    },
+    "noEmitOnError": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
