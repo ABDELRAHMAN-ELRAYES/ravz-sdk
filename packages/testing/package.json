@@ -1,0 +1,17 @@
+{
+  "name": "@ravz/testing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private browser, DOM projection, resource-ledger, accessibility, and conformance test utilities for Ravz SDK",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

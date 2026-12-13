@@ -127,14 +127,16 @@ for bind_toml in bindings/*/Cargo.toml; do
     fi
 done
 
-# 6. Verify packages/{wasm,core,react-native,react} package.json have zero external runtime dependencies.
-for pkg_json in packages/wasm/package.json packages/core/package.json packages/react-native/package.json packages/react/package.json; do
+# 6. Verify packages/{wasm,core,web,react-native,react} package.json have zero external runtime dependencies.
+ALLOWED_INTERNAL_DEPS='["@ravz/wasm","@ravz/core","@ravz/web"]'
+for pkg_json in packages/wasm/package.json packages/core/package.json packages/web/package.json packages/react-native/package.json packages/react/package.json; do
   if [[ -f "$pkg_json" ]]; then
     node -e '
       const fs = require("fs");
       const filePath = process.argv[1];
+      const allowedInternal = new Set(JSON.parse(process.argv[2]));
       const pkg = JSON.parse(fs.readFileSync(filePath, "utf8"));
-      const deps = Object.keys(pkg.dependencies || {}).filter(d => d !== "@ravz/wasm");
+      const deps = Object.keys(pkg.dependencies || {}).filter(d => !allowedInternal.has(d));
       if (deps.length > 0) {
         console.error(`ERROR: ${filePath} external dependencies must be empty, found:`, deps);
         process.exit(1);
@@ -143,6 +145,10 @@ for pkg_json in packages/wasm/package.json packages/core/package.json packages/r
       const badPeers = peers.filter(p => p !== "react" && p !== "react-native" && p !== "react-dom");
       if (badPeers.length > 0) {
         console.error(`ERROR: ${filePath} unexpected peerDependencies:`, badPeers);
+        process.exit(1);
+      }
+      if (filePath.includes("packages/web/") && peers.length > 0) {
+        console.error(`ERROR: ${filePath} (@ravz/web) must be framework-free (zero peerDependencies), found:`, peers);
         process.exit(1);
       }
       const devDeps = Object.keys(pkg.devDependencies || {});
@@ -154,7 +160,7 @@ for pkg_json in packages/wasm/package.json packages/core/package.json packages/r
         console.error(`ERROR: ${filePath} license must be "Apache-2.0 OR MIT", found:`, pkg.license);
         process.exit(1);
       }
-    ' "$pkg_json"
+    ' "$pkg_json" "$ALLOWED_INTERNAL_DEPS"
   fi
 done
 

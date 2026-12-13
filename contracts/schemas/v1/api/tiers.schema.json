@@ -44,6 +44,12 @@
         "typescript": {
           "$ref": "#/$defs/surfaceEntry"
         },
+        "typescript_web": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
+        "typescript_react": {
+          "$ref": "#/$defs/surfaceEntry"
+        },
         "swift": {
           "$ref": "#/$defs/surfaceEntry"
         },

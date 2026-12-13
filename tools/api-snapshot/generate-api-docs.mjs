@@ -8,6 +8,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const LANGUAGES = [
   { id: 'rust', title: 'Rust (`ravz-api`)' },
   { id: 'typescript', title: 'TypeScript (`@ravz/core`)' },
+  { id: 'typescript_web', title: 'TypeScript Web Adapter (`@ravz/web`)' },
   { id: 'swift', title: 'Swift (`RavzCore`)' },
   { id: 'kotlin', title: 'Kotlin (`dev.ravz.core`)' },
   { id: 'dart', title: 'Dart (`ravz_protocol_types`, Default-D2)' },

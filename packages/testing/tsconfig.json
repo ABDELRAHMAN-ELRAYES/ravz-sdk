@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ravz/wasm": ["../wasm/src/index.ts"],
+      "@ravz/core": ["../core/src/index.ts"],
+      "@ravz/web": ["../web/src/index.ts"],
+      "@ravz/web/testing": ["../web/src/testing/index.ts"],
+      "@ravz/react": ["../react/src/index.ts"],
+      "@ravz/react/testing": ["../react/src/testing/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

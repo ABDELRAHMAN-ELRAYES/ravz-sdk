@@ -1,0 +1,395 @@
+{
+  "executedAt": "2026-12-06",
+  "host": "linux-x64",
+  "nodeVersion": "v26.13.1",
+  "engines": {
+    "chromium": {
+      "status": "executed",
+      "version": "159.0.8154.6",
+      "strictCspCheck": {
+        "carrierOk": true,
+        "cssomWhiteSpace": "pre-wrap",
+        "violationsAfterSafeOps": [],
+        "innerHtmlBlockedByTrustedTypes": true
+      },
+      "features": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "editContext": true,
+        "plaintextOnlyContentEditable": true,
+        "cssCustomHighlightApi": true,
+        "selectionGetComposedRanges": true,
+        "shadowRootGetSelection": true,
+        "inputEventGetTargetRanges": true,
+        "trustedTypesSupported": true
+      },
+      "wasmBench": {
+        "dispatchIntentUs": {
+          "meanUnquantized": 142,
+          "p50": 100,
+          "p95": 200,
+          "p99": 800,
+          "max": 5700
+        },
+        "resolveKeymapUs": {
+          "meanUnquantized": 23.5,
+          "p50": 0,
+          "p95": 100,
+          "p99": 200,
+          "max": 300
+        }
+      },
+      "crossBlockComparison": {
+        "singleRoot1A": {
+          "rangeCount": 1,
+          "selectedText": "llo\n\nWor",
+          "crossesBlocks": true
+        },
+        "perBlock1B": {
+          "crossesBlocksProgrammatic": true,
+          "error": null,
+          "activeHostRestrictedToFirstBlock": true
+        }
+      },
+      "p1InterceptResult": {
+        "domUnmutatedByBrowserUnderP1": true,
+        "inputFiredWhenPrevented": false,
+        "recordedEvents": [
+          {
+            "type": "keydown",
+            "key": "X",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertText",
+            "cancelable": true,
+            "data": "X",
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "X",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertParagraph",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Shift",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertLineBreak",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "keyup",
+            "key": "Shift",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Backspace",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "deleteContentBackward",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Backspace",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Delete",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "deleteContentForward",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Delete",
+            "isComposing": false
+          }
+        ]
+      },
+      "compositionResult": {
+        "mode": "simulated_cdp_ime",
+        "events": [
+          {
+            "type": "compositionstart",
+            "data": ""
+          },
+          {
+            "type": "compositionupdate",
+            "data": "にほ"
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertCompositionText",
+            "cancelable": false,
+            "data": "にほ",
+            "targetRangesLen": 1
+          },
+          {
+            "type": "input",
+            "inputType": "insertCompositionText",
+            "cancelable": false,
+            "data": "にほ",
+            "targetRangesLen": 0
+          },
+          {
+            "type": "compositionupdate",
+            "data": "日本"
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertCompositionText",
+            "cancelable": false,
+            "data": "日本",
+            "targetRangesLen": 1
+          },
+          {
+            "type": "input",
+            "inputType": "insertCompositionText",
+            "cancelable": false,
+            "data": "日本",
+            "targetRangesLen": 0
+          },
+          {
+            "type": "compositionend",
+            "data": "日本"
+          }
+        ]
+      },
+      "domEdgeCases": {
+        "emptyBlockHeightPx": 18,
+        "emptyBlockCaretPlaced": true,
+        "rtlComputedDirection": "rtl",
+        "islandIsContentEditable": false
+      },
+      "hostingContexts": {
+        "iframeOwnerDocumentSelectionOk": true,
+        "shadowDom": {
+          "setBaseAndExtentWorked": true,
+          "documentSelectionExposesShadowNodeDirectly": true,
+          "getComposedRangesWorked": true,
+          "shadowRootGetSelectionWorked": true
+        }
+      }
+    },
+    "firefox": {
+      "status": "executed",
+      "version": "159.0",
+      "strictCspCheck": {
+        "carrierOk": true,
+        "cssomWhiteSpace": "pre-wrap",
+        "violationsAfterSafeOps": [],
+        "innerHtmlBlockedByTrustedTypes": true
+      },
+      "features": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+        "editContext": false,
+        "plaintextOnlyContentEditable": true,
+        "cssCustomHighlightApi": true,
+        "selectionGetComposedRanges": true,
+        "shadowRootGetSelection": false,
+        "inputEventGetTargetRanges": true,
+        "trustedTypesSupported": true
+      },
+      "wasmBench": {
+        "dispatchIntentUs": {
+          "meanUnquantized": 145,
+          "p50": 0,
+          "p95": 1000,
+          "p99": 2000,
+          "max": 2000
+        },
+        "resolveKeymapUs": {
+          "meanUnquantized": 15,
+          "p50": 0,
+          "p95": 0,
+          "p99": 1000,
+          "max": 1000
+        }
+      },
+      "crossBlockComparison": {
+        "singleRoot1A": {
+          "rangeCount": 1,
+          "selectedText": "llo\n\nWor",
+          "crossesBlocks": true
+        },
+        "perBlock1B": {
+          "crossesBlocksProgrammatic": true,
+          "error": null,
+          "activeHostRestrictedToFirstBlock": true
+        }
+      },
+      "p1InterceptResult": {
+        "domUnmutatedByBrowserUnderP1": true,
+        "inputFiredWhenPrevented": false,
+        "recordedEvents": [
+          {
+            "type": "keydown",
+            "key": "X",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertText",
+            "cancelable": true,
+            "data": "X",
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "X",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertParagraph",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Shift",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "insertLineBreak",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Enter",
+            "isComposing": false
+          },
+          {
+            "type": "keyup",
+            "key": "Shift",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Backspace",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "deleteContentBackward",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Backspace",
+            "isComposing": false
+          },
+          {
+            "type": "keydown",
+            "key": "Delete",
+            "isComposing": false
+          },
+          {
+            "type": "beforeinput",
+            "inputType": "deleteContentForward",
+            "cancelable": true,
+            "data": null,
+            "targetRangesLen": 1
+          },
+          {
+            "type": "keyup",
+            "key": "Delete",
+            "isComposing": false
+          }
+        ]
+      },
+      "compositionResult": {
+        "mode": "not_executed_no_cdp_ime_protocol_delivered",
+        "probe": {
+          "syntheticInsertCompositionCancelable": false,
+          "isComposingPropSupported": true
+        }
+      },
+      "domEdgeCases": {
+        "emptyBlockHeightPx": 22,
+        "emptyBlockCaretPlaced": true,
+        "rtlComputedDirection": "rtl",
+        "islandIsContentEditable": false
+      },
+      "hostingContexts": {
+        "iframeOwnerDocumentSelectionOk": true,
+        "shadowDom": {
+          "setBaseAndExtentWorked": true,
+          "documentSelectionExposesShadowNodeDirectly": true,
+          "getComposedRangesWorked": true,
+          "shadowRootGetSelectionWorked": false
+        }
+      }
+    },
+    "webkit": {
+      "status": "blocked_or_failed",
+      "error": "browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /home/abdelrahman/.cache/ms-playwright/webkit-2388/pw_run.sh --inspector-pipe --headless --no-startup-window\n<launched> pid=180016\n[pid=180016][err] /home/abdelrahman/.cache/ms-playwright/webkit-2388/minibrowser-wpe/bin/MiniBrowser: error while loading shared libraries: libicudata.so.74: cannot open shared object file: No such file or directory\nCall log:\n  - <launching> /home/abdelrahman/.cache/ms-playwright/webkit-2388/pw_run.sh --inspector-pipe --headless --no-startup-window\n  - <launched> pid=180016\n  - [pid=180016][err] /home/abdelrahman/.cache/ms-playwright/webkit-2388/minibrowser-wpe/bin/MiniBrowser: error while loading shared libraries: libicudata.so.74: cannot open shared object file: No such file or directory\n  - [pid=180016] <gracefully close start>\n  - [pid=180016] <kill>\n  - [pid=180016] <will force kill>\n  - [pid=180016] exception while trying to kill process: Error: kill ESRCH\n  - [pid=180016] <process did exit: exitCode=127, signal=null>\n  - [pid=180016] starting temporary directories cleanup\n  - [pid=180016] finished temporary directories cleanup\n  - [pid=180016] <gracefully close end>\n"
+    }
+  }
+}

@@ -90,14 +90,141 @@ export function checkNoSpikeImports(dirs) {
 
 export function checkHeadlessNoCss(dir) {
   const violations = [];
-  for (const file of walkFiles(dir, ['.css', '.scss', '.ts', '.tsx'])) {
-    if (file.endsWith('.css') || file.endsWith('.scss')) {
+  if (!fs.existsSync(dir)) return violations;
+  for (const file of walkFiles(dir, ['.css', '.scss', '.less', '.ts', '.tsx', '.js', '.mjs'])) {
+    if (file.endsWith('.css') || file.endsWith('.scss') || file.endsWith('.less')) {
       violations.push(`Headless package contains stylesheet: ${file}`);
       continue;
     }
     const text = fs.readFileSync(file, 'utf8');
-    if (/import\s+['"][^'"]+\.(css|scss)['"]/.test(text)) {
+    if (/import\s+(?:[^'"]+\s+from\s+)?['"][^'"]+\.(css|scss|less)['"]/.test(text)) {
       violations.push(`Headless package imports stylesheet: ${file}`);
+    }
+    if (/\badoptedStyleSheets\b/.test(text) || /createElement\(\s*['"]style['"]\s*\)/.test(text)) {
+      violations.push(`Headless package injects stylesheet or <style> element: ${file}`);
+    }
+    if (/\.setAttribute\(\s*['"]style['"]/.test(text)) {
+      violations.push(`Headless package writes inline style attribute string instead of CSSOM: ${file}`);
+    }
+  }
+  return violations;
+}
+
+export function checkWebFrameworkFree(dir) {
+  const violations = [];
+  if (!fs.existsSync(dir)) return violations;
+  for (const file of walkFiles(dir, ['.ts', '.tsx', '.js', '.mjs'])) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (/(?:from|import)\s+['"](?:react|react-dom|vue|svelte|solid-js)(?:\/[^'"]*)?['"]/.test(text)) {
+      violations.push(`Framework-free @ravz/web imports UI framework (§3.2 Rule 1): ${file}`);
+    }
+  }
+  return violations;
+}
+
+export function checkForbiddenWebSinks(dir) {
+  const violations = [];
+  if (!fs.existsSync(dir)) return violations;
+  const sinkPatterns = [
+    { re: /\.\s*(?:innerHTML|outerHTML)\s*=/, name: 'innerHTML/outerHTML assignment' },
+    { re: /\.\s*insertAdjacentHTML\s*\(/, name: 'insertAdjacentHTML' },
+    { re: /\bdocument\.write\s*\(/, name: 'document.write' },
+    { re: /\.\s*createContextualFragment\s*\(/, name: 'Range.createContextualFragment' },
+    { re: /\.\s*srcdoc\s*=/, name: 'iframe.srcdoc assignment' },
+    { re: /\bdangerouslySetInnerHTML\b/, name: 'React dangerouslySetInnerHTML' },
+    { re: /(?:^|[^a-zA-Z0-9_$.])eval\s*\(/, name: 'eval()' },
+    { re: /\bnew\s+Function\s*\(/, name: 'new Function()' },
+  ];
+  for (const file of walkFiles(dir, ['.ts', '.tsx', '.js', '.mjs'])) {
+    const stripped = fs
+      .readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    for (const { re, name } of sinkPatterns) {
+      if (re.test(stripped)) {
+        violations.push(`Forbidden HTML/script sink (${name}, WEB-006): ${file}`);
+      }
+    }
+  }
+  return violations;
+}
+
+export function checkNoBareGlobalDomAccess(dir, allowSubdir = 'src/env') {
+  const violations = [];
+  if (!fs.existsSync(dir)) return violations;
+  const normAllow = allowSubdir.replace(/\\/g, '/');
+  for (const file of walkFiles(dir, ['.ts', '.tsx', '.js', '.mjs'])) {
+    const rel = path.relative(dir, file).replace(/\\/g, '/');
+    if (rel.startsWith(normAllow + '/') || rel === normAllow || file.endsWith('.d.ts')) {
+      continue;
+    }
+    const stripped = fs
+      .readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    if (/(?:^|[^a-zA-Z0-9_$.])(?:window|document)\s*\./.test(stripped)) {
+      violations.push(`Direct global window/document access outside ${allowSubdir} (WEB-009): ${file}`);
+    }
+  }
+  return violations;
+}
+
+export function checkWebAndReactInwardDeps(webDir, reactDir) {
+  const violations = [];
+  for (const [label, dir] of [
+    ['@ravz/web', webDir],
+    ['@ravz/react', reactDir],
+  ]) {
+    if (!dir || !fs.existsSync(dir)) continue;
+    for (const file of walkFiles(dir, ['.ts', '.tsx', '.js', '.mjs'])) {
+      const rel = path.relative(dir, file).replace(/\\/g, '/');
+      const text = fs.readFileSync(file, 'utf8');
+      if (/from\s+['"]@ravz\/wasm(?:\/[^'"]*)?['"]/.test(text)) {
+        violations.push(`${label} imports private @ravz/wasm carrier directly (§3.2 Rule 2): ${file}`);
+      }
+      if (label === '@ravz/web' && /from\s+['"]@ravz\/react(?:\/[^'"]*)?['"]/.test(text)) {
+        violations.push(`@ravz/web imports upward @ravz/react (§3.2): ${file}`);
+      }
+      if (!rel.startsWith('src/testing/') && /from\s+['"]@ravz\/testing(?:\/[^'"]*)?['"]/.test(text)) {
+        violations.push(`Production ${label} file imports private @ravz/testing (§3.2 Rule 9): ${file}`);
+      }
+      if (
+        label === '@ravz/react' &&
+        !rel.startsWith('src/primitives/') &&
+        /(?:primitives\/internal|\.\.\/internal\/primitives)/.test(text)
+      ) {
+        violations.push(`Non-primitive file imports primitives/internal wrapper (§3.2 Rule 8): ${file}`);
+      }
+    }
+  }
+  return violations;
+}
+
+const ALLOWED_REACT_KIT_IMPORTS = new Set([
+  '@ravz/react',
+  '@ravz/tokens',
+  '@ravz/icons',
+  'react',
+  'react-dom',
+]);
+
+export function checkReactKitBoundaries(kitDir) {
+  const violations = [];
+  if (!kitDir || !fs.existsSync(kitDir)) return violations;
+  const srcDir = path.join(kitDir, 'src');
+  if (!fs.existsSync(srcDir)) return violations;
+  const importRe =
+    /(?:^|\n)\s*(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+  for (const file of walkFiles(srcDir, ['.ts', '.tsx', '.js', '.mjs'])) {
+    const text = fs.readFileSync(file, 'utf8');
+    let m;
+    while ((m = importRe.exec(text)) !== null) {
+      const spec = m[1];
+      if (spec.startsWith('./') || spec.startsWith('../')) continue;
+      if (ALLOWED_REACT_KIT_IMPORTS.has(spec)) continue;
+      violations.push(
+        `@ravz/react-kit imports forbidden module '${spec}' (allowed: @ravz/react, @ravz/tokens, @ravz/icons, react, react-dom): ${file}`,
+      );
     }
   }
   return violations;
@@ -182,11 +309,29 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     path.join(ROOT, 'native'),
   ]);
   const entryViolations = checkPublicEntryImportsOnly(path.join(ROOT, 'packages'));
-  const refExtViolations = checkReferenceExtensionUsesPublicApiOnly(path.join(ROOT, 'apps/example-extension'));
+  const refExtViolations = [
+    ...checkReferenceExtensionUsesPublicApiOnly(path.join(ROOT, 'apps/example-extension')),
+    ...checkReferenceExtensionUsesPublicApiOnly(path.join(ROOT, 'apps/example-react-composable')),
+    ...checkReferenceExtensionUsesPublicApiOnly(path.join(ROOT, 'apps/playground-web')),
+  ];
   const cssViolations = [
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/wasm')),
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/core')),
+    ...checkHeadlessNoCss(path.join(ROOT, 'packages/web')),
   ];
+  const webFrameworkViolations = checkWebFrameworkFree(path.join(ROOT, 'packages/web'));
+  const sinkViolations = [
+    ...checkForbiddenWebSinks(path.join(ROOT, 'packages/web')),
+    ...checkForbiddenWebSinks(path.join(ROOT, 'packages/icons')),
+  ];
+  const kitBoundaryViolations = checkReactKitBoundaries(path.join(ROOT, 'packages/react-kit'));
+  const globalDomViolations = [
+    ...checkNoBareGlobalDomAccess(path.join(ROOT, 'packages/web'), 'src/env'),
+  ];
+  const inwardPkgViolations = checkWebAndReactInwardDeps(
+    path.join(ROOT, 'packages/web'),
+    null,
+  );
   const nativeUiViolations = checkNativeCoreNoUiFrameworkImports(path.join(ROOT, 'native'));
 
   // Parse workspace Cargo.toml dependency edges for crates/ and bindings/
@@ -237,6 +382,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...entryViolations,
     ...refExtViolations,
     ...cssViolations,
+    ...webFrameworkViolations,
+    ...sinkViolations,
+    ...globalDomViolations,
+    ...inwardPkgViolations,
+    ...kitBoundaryViolations,
     ...nativeUiViolations,
     ...bindingRuleViolations,
     ...edgeViolations,
