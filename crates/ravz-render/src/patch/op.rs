@@ -253,6 +253,8 @@ pub fn encode_patch_op_json(out: &mut String, op: &PatchOp) {
                 None => out.push_str("null"),
                 Some(tp) => encode_table_pos_json(out, tp),
             }
+            out.push_str(",\"tableGrid\":");
+            crate::tree::build::encode_table_grid_json(out, table_grid.as_ref());
             out.push_str(",\"hasTableGrid\":");
             out.push_str(if table_grid.is_some() {
                 "true"

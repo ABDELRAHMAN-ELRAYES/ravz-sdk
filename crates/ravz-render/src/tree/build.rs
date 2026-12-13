@@ -1001,48 +1001,7 @@ pub(crate) fn encode_block_node_header(out: &mut String, node: &BlockNode) {
         Some(tp) => encode_table_pos_json(out, tp),
     }
     out.push_str(",\"tableGrid\":");
-    match &node.table_grid {
-        None => out.push_str("null"),
-        Some(grid) => {
-            out.push_str("{\"rowCount\":");
-            out.push_str(&grid.row_count.to_string());
-            out.push_str(",\"colCount\":");
-            out.push_str(&grid.col_count.to_string());
-            out.push_str(",\"hasHeaderRow\":");
-            out.push_str(if grid.has_header_row { "true" } else { "false" });
-            out.push_str(",\"degradedFallback\":");
-            out.push_str(if grid.degraded_fallback {
-                "true"
-            } else {
-                "false"
-            });
-            out.push_str(",\"rows\":[");
-            for (ri, r) in grid.rows.iter().enumerate() {
-                if ri > 0 {
-                    out.push(',');
-                }
-                out.push_str("{\"rowIndex\":");
-                out.push_str(&r.row_index.to_string());
-                out.push_str(",\"isHeaderRow\":");
-                out.push_str(if r.is_header_row { "true" } else { "false" });
-                out.push_str(",\"cells\":[");
-                for (ci, c) in r.cells.iter().enumerate() {
-                    if ci > 0 {
-                        out.push(',');
-                    }
-                    out.push_str("{\"slotIndex\":");
-                    out.push_str(&c.slot_index.to_string());
-                    out.push_str(",\"text\":");
-                    push_escaped_json_str(out, &c.text);
-                    out.push_str(",\"pos\":");
-                    encode_table_pos_json(out, &c.pos);
-                    out.push('}');
-                }
-                out.push_str("]}");
-            }
-            out.push_str("]}");
-        }
-    }
+    encode_table_grid_json(out, node.table_grid.as_ref());
     out.push_str(",\"island\":");
     match &node.island {
         None => out.push_str("null"),
@@ -1339,4 +1298,52 @@ pub(crate) fn encode_semantics_json(out: &mut String, sem: &crate::ports::a11y::
         push_escaped_json_str(out, act.as_str());
     }
     out.push_str("]}");
+}
+
+pub(crate) fn encode_table_grid_json(
+    out: &mut String,
+    grid: Option<&crate::derive::DerivedTableGrid>,
+) {
+    match grid {
+        None => out.push_str("null"),
+        Some(grid) => {
+            out.push_str("{\"rowCount\":");
+            out.push_str(&grid.row_count.to_string());
+            out.push_str(",\"colCount\":");
+            out.push_str(&grid.col_count.to_string());
+            out.push_str(",\"hasHeaderRow\":");
+            out.push_str(if grid.has_header_row { "true" } else { "false" });
+            out.push_str(",\"degradedFallback\":");
+            out.push_str(if grid.degraded_fallback {
+                "true"
+            } else {
+                "false"
+            });
+            out.push_str(",\"rows\":[");
+            for (ri, r) in grid.rows.iter().enumerate() {
+                if ri > 0 {
+                    out.push(',');
+                }
+                out.push_str("{\"rowIndex\":");
+                out.push_str(&r.row_index.to_string());
+                out.push_str(",\"isHeaderRow\":");
+                out.push_str(if r.is_header_row { "true" } else { "false" });
+                out.push_str(",\"cells\":[");
+                for (ci, c) in r.cells.iter().enumerate() {
+                    if ci > 0 {
+                        out.push(',');
+                    }
+                    out.push_str("{\"slotIndex\":");
+                    out.push_str(&c.slot_index.to_string());
+                    out.push_str(",\"text\":");
+                    push_escaped_json_str(out, &c.text);
+                    out.push_str(",\"pos\":");
+                    encode_table_pos_json(out, &c.pos);
+                    out.push('}');
+                }
+                out.push_str("]}");
+            }
+            out.push_str("]}");
+        }
+    }
 }
