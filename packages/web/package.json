@@ -1,0 +1,36 @@
+{
+  "name": "@ravz/web",
+  "version": "0.1.0",
+  "description": "Ravz SDK framework-free browser DOM editing surface, incremental patch renderer, input pipeline, selection sync, geometry ports, accessibility mapping, and island host",
+  "license": "Apache-2.0 OR MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "ravzCompatibility": {
+    "ffiAbiVersion": 1,
+    "extensionAbiVersion": 1,
+    "publicApiVersion": 1,
+    "documentSchemaVersion": 1
+  },
+  "dependencies": {
+    "@ravz/core": "0.1.0"
+  }
+}
