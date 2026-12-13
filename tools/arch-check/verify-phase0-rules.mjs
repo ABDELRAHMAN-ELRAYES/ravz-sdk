@@ -318,19 +318,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/wasm')),
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/core')),
     ...checkHeadlessNoCss(path.join(ROOT, 'packages/web')),
+    ...checkHeadlessNoCss(path.join(ROOT, 'packages/react')),
   ];
   const webFrameworkViolations = checkWebFrameworkFree(path.join(ROOT, 'packages/web'));
   const sinkViolations = [
     ...checkForbiddenWebSinks(path.join(ROOT, 'packages/web')),
+    ...checkForbiddenWebSinks(path.join(ROOT, 'packages/react')),
     ...checkForbiddenWebSinks(path.join(ROOT, 'packages/icons')),
+    ...checkForbiddenWebSinks(path.join(ROOT, 'packages/react-kit')),
   ];
   const kitBoundaryViolations = checkReactKitBoundaries(path.join(ROOT, 'packages/react-kit'));
   const globalDomViolations = [
     ...checkNoBareGlobalDomAccess(path.join(ROOT, 'packages/web'), 'src/env'),
+    ...checkNoBareGlobalDomAccess(path.join(ROOT, 'packages/react'), 'src/ssr.ts'),
   ];
   const inwardPkgViolations = checkWebAndReactInwardDeps(
     path.join(ROOT, 'packages/web'),
-    null,
+    path.join(ROOT, 'packages/react'),
   );
   const nativeUiViolations = checkNativeCoreNoUiFrameworkImports(path.join(ROOT, 'native'));
 

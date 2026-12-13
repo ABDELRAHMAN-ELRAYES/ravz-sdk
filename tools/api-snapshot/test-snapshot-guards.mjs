@@ -240,6 +240,31 @@ withSandbox((dir) => {
   );
 });
 
+// 10. Internal wrapper / disallowed import leaking into `@ravz/react` `.d.ts` MUST fail (`THIRD_PARTY_TYPE_LEAK`)
+withSandbox((dir) => {
+  const reactIdx = path.join(dir, 'packages/react/src/index.ts');
+  fs.appendFileSync(
+    reactIdx,
+    "\nexport type { FloatingPositionAdapter } from './primitives/internal/overlay-adapters';\n",
+    'utf8',
+  );
+  const tiersPath = path.join(dir, 'contracts/api/tiers.json');
+  const tiers = JSON.parse(fs.readFileSync(tiersPath, 'utf8'));
+  tiers.surfaces.typescript_react.symbols.push({
+    symbol: 'FloatingPositionAdapter',
+    kind: 'interface',
+    tier: 'experimental',
+  });
+  fs.writeFileSync(tiersPath, JSON.stringify(tiers, null, 2), 'utf8');
+
+  const res = verifyWorkspaceApiGovernance(dir);
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) => e.code === 'THIRD_PARTY_TYPE_LEAK' && e.language === 'typescript_react'),
+    `Expected THIRD_PARTY_TYPE_LEAK on typescript_react, got: ${JSON.stringify(res.errors)}`,
+  );
+});
+
 console.log(
-  '[test-snapshot-guards] OK — all 9 negative API governance fixtures failed with exact expected codes across Rust, Swift, @ravz/core, and @ravz/web.',
+  '[test-snapshot-guards] OK — all 10 negative API governance fixtures failed with exact expected codes across Rust, Swift, @ravz/core, @ravz/web, and @ravz/react.',
 );

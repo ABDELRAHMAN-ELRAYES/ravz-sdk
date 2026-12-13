@@ -775,180 +775,6 @@
         }
       ]
     },
-    "swift": {
-      "package": "RavzCore",
-      "entrypoint": "native/ios/Sources/RavzCore/RavzCore.swift",
-      "symbols": [
-        {
-          "symbol": "RavzBoundaryErrorPayload",
-          "kind": "struct",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzEditor",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzError",
-          "kind": "struct",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzErrorClass",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionConflictPolicy",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionState",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzHostHello",
-          "kind": "struct",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzProtocolConstants",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzRegisteredErrorCode",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzRuntime",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireOffset",
-          "kind": "struct",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireUnit",
-          "kind": "enum",
-          "tier": "stable"
-        }
-      ]
-    },
-    "kotlin": {
-      "package": "dev.ravz.core",
-      "entrypoint": "native/android/ravz-core/src/main/kotlin/dev/ravz/core/RavzEditor.kt",
-      "symbols": [
-        {
-          "symbol": "RavzEditor",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzErrorClass",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzException",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionConflictPolicy",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionState",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzProtocolConstants",
-          "kind": "object",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzRegisteredErrorCode",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzRuntime",
-          "kind": "object",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireOffset",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireUnit",
-          "kind": "enum",
-          "tier": "stable"
-        }
-      ]
-    },
-    "dart": {
-      "package": "ravz_protocol_types",
-      "entrypoint": "tools/codegen/generated/dart/ravz_protocol_types.dart",
-      "note": "Default-D2: generated Dart boundary protocol types; full Flutter FFI runtime lands in Phase 9.",
-      "symbols": [
-        {
-          "symbol": "kRegisteredRavzErrorCodes",
-          "kind": "const",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzBoundaryException",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzErrorClass",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionConflictPolicy",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzExtensionState",
-          "kind": "enum",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzHostHello",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzProtocolConstants",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireOffset",
-          "kind": "class",
-          "tier": "stable"
-        },
-        {
-          "symbol": "RavzWireUnit",
-          "kind": "enum",
-          "tier": "stable"
-        }
-      ]
-    },
     "typescript_web": {
       "package": "@ravz/web",
       "entrypoint": "packages/web/src/index.ts",
@@ -1176,6 +1002,826 @@
         {
           "symbol": "toFixedPxQ26_6",
           "kind": "function",
+          "tier": "stable"
+        }
+      ]
+    },
+    "typescript_react": {
+      "package": "@ravz/react",
+      "entrypoint": "packages/react/src/index.ts",
+      "symbols": [
+        {
+          "symbol": "ActiveLinkSummary",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "assertSingleReactCopy",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "AssetResolution",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "AssetResolver",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "BoundCommandState",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "BuiltinCommandPayload",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CapabilityDetails",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CommandDispatchOutcome",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CommandPayload",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "commands",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "computeDocumentStats",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CONTRACT_BUILD_HASH",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "CoreSnapshot",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CoreWasmLoadOptions",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "CreateCoreEditorOptions",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "Dialog",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogClose",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogCloseProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogContent",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogContentProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogDescription",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogDescriptionProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogTitle",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogTitleProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogTrigger",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DialogTriggerProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DocumentStats",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DocumentStoragePort",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "DOM_CONTRACT_ATTRIBUTES",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorCommandDispatcher",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorContent",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorContentHandle",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorContentProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorLifecycleStatus",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "EditorMode",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "EditorStatusSnapshot",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ErrorCode",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ExtensionDefinition",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "extractDocumentOutline",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "FloatingLayer",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "FloatingLayerProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "FloatingPlacementOption",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "formatShortcutChord",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "IslandComponentProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "IslandRendererMap",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "isRavzError",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "isServerRenderEnvironment",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "LogicalSelectionRect",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MarkKindWire",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "Menu",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuContent",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuContentProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuItem",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuItemProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuSeparator",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuSeparatorProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuTrigger",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "MenuTriggerProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "OutlineEntry",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "PlatformShortcutHint",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "preloadRavz",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "PROTOCOL_VERSION",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RAVZ_BLOCK_DRAG_MIME",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzCoreEditor",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "RavzDiagnosticItem",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzError",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzMessagesProvider",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzMessagesProviderProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProvider",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProviderProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "REACT_EXPORT_MANIFEST",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ReactExportTier",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RenderBlockMirror",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ResolvedUiItemWire",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "SchemaFeatures",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SDK_VERSION",
+          "kind": "type",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SelectionToolbar",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "SelectionToolbarProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "SERVER_IDLE_CORE_SNAPSHOT",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "shallowEqual",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "SurfaceGeometryBridge",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "TableContextSummary",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "Toolbar",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarButton",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarButtonProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarCustomItem",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ToolbarCustomItemProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "ToolbarDropdown",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarDropdownProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarGroup",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarGroupProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarSeparator",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarSeparatorProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarToggle",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "ToolbarToggleProps",
+          "kind": "interface",
+          "tier": "stable"
+        },
+        {
+          "symbol": "Tooltip",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "TooltipContent",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "TooltipContentProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "TooltipProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "TooltipTrigger",
+          "kind": "const",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "TooltipTriggerProps",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "useCapabilities",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useCapabilityDetails",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useCommand",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useCommands",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useDiagnostics",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useDocumentStats",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "useDocumentTitle",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "useEditor",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useEditorEvent",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useEditorState",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useEditorStatus",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useEffectiveShortcuts",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useOptionalEditor",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useOutline",
+          "kind": "function",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "useRavzMessages",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useSchemaFeatures",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useSelection",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useSurfaceGeometry",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "useUiItems",
+          "kind": "function",
+          "tier": "stable"
+        },
+        {
+          "symbol": "VirtualAnchorRect",
+          "kind": "interface",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "WebGeometryPort",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "WireOffset",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "WirePosition",
+          "kind": "type",
+          "tier": "experimental"
+        },
+        {
+          "symbol": "WireSelection",
+          "kind": "type",
+          "tier": "experimental"
+        }
+      ]
+    },
+    "swift": {
+      "package": "RavzCore",
+      "entrypoint": "native/ios/Sources/RavzCore/RavzCore.swift",
+      "symbols": [
+        {
+          "symbol": "RavzBoundaryErrorPayload",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzEditor",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzError",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzHostHello",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRegisteredErrorCode",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRuntime",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "struct",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    },
+    "kotlin": {
+      "package": "dev.ravz.core",
+      "entrypoint": "native/android/ravz-core/src/main/kotlin/dev/ravz/core/RavzEditor.kt",
+      "symbols": [
+        {
+          "symbol": "RavzEditor",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzException",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "object",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRegisteredErrorCode",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzRuntime",
+          "kind": "object",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
+          "tier": "stable"
+        }
+      ]
+    },
+    "dart": {
+      "package": "ravz_protocol_types",
+      "entrypoint": "tools/codegen/generated/dart/ravz_protocol_types.dart",
+      "note": "Default-D2: generated Dart boundary protocol types; full Flutter FFI runtime lands in Phase 9.",
+      "symbols": [
+        {
+          "symbol": "kRegisteredRavzErrorCodes",
+          "kind": "const",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzBoundaryException",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzErrorClass",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionConflictPolicy",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzExtensionState",
+          "kind": "enum",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzHostHello",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzProtocolConstants",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireOffset",
+          "kind": "class",
+          "tier": "stable"
+        },
+        {
+          "symbol": "RavzWireUnit",
+          "kind": "enum",
           "tier": "stable"
         }
       ]
