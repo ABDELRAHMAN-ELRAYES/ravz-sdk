@@ -1,0 +1,36 @@
+{
+  "name": "@ravz/react-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Complete Editor (<RavzEditor>) and styled UI kit for React built strictly over @ravz/react public API, @ravz/tokens, and @ravz/icons.",
+  "sideEffects": [
+    "./dist/styles.css",
+    "./src/styles/ravz.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@ravz/tokens": "workspace:*",
+    "@ravz/icons": "workspace:*"
+  },
+  "peerDependencies": {
+    "@ravz/react": "0.1.0",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}
