@@ -4,7 +4,7 @@
   "language": "typescript",
   "package": "@ravz/core",
   "sdkVersion": "0.1.0",
-  "surfaceSha256": "b937df3ed51dfb38fbf2e39e116e3709591f457865d05c97027795bc43167b80",
+  "surfaceSha256": "f9c15ba270f05706742ac487e7c86b69a2d48cec7807e284e5342d7b80417f88",
   "symbols": [
     {
       "symbol": "BatchEnvelope",
@@ -775,7 +775,7 @@
       "tier": "stable",
       "deprecated": false,
       "deprecationNote": null,
-      "signature": "export type RegisteredErrorCode = /* 172 registered error code literals */",
+      "signature": "export type RegisteredErrorCode = /* 197 registered error code literals */",
       "members": []
     },
     {

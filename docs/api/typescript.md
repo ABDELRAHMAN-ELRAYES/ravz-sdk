@@ -4,7 +4,7 @@
 
 - **SDK Version:** `0.1.0` (Phase 5 Freeze Candidate; contractual SemVer 2.0 lock begins at Public Beta)
 - **Package:** `@ravz/core`
-- **Snapshot SHA-256:** `b937df3ed51dfb38fbf2e39e116e3709591f457865d05c97027795bc43167b80`
+- **Snapshot SHA-256:** `f9c15ba270f05706742ac487e7c86b69a2d48cec7807e284e5342d7b80417f88`
 - **Exported Counts:** 68 `stable`, 13 `experimental` (`internal` symbols omitted)
 
 ---
@@ -58,7 +58,7 @@
 | `RavzCoreEditor` | `class` | `export declare class RavzCoreEditor` |
 | `RavzError` | `class` | `export declare class RavzError extends Error` |
 | `RavzExternalStore` | `interface` | `export interface RavzExternalStore` |
-| `RegisteredErrorCode` | `type` | `export type RegisteredErrorCode = /* 172 registered error code literals */` |
+| `RegisteredErrorCode` | `type` | `export type RegisteredErrorCode = /* 197 registered error code literals */` |
 | `RenderBlockMirror` | `interface` | `export interface RenderBlockMirror` |
 | `RenderTreeMirror` | `interface` | `export interface RenderTreeMirror` |
 | `RequestResultWire` | `type` | `export type RequestResultWire = { readonly status: 'ok'; readonly data: Record<string, unknown>; } \| { readonly status: 'not_applicable'; readonly data: { readonly reason: string; }; } \| { readonly status: 'rejected'; readonly error: BoundaryErrorWire; } \| { readonly status: 'error'; readonly error: BoundaryErrorWire; } \| { readonly status: 'skipped'; }` |

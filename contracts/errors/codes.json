@@ -1329,6 +1329,231 @@
       "summary": "Too many host handlers declared",
       "since": 1,
       "status": "active"
+    },
+    {
+      "code": "WEB-001",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "Model and DOM are inconsistent (canonical DOM serialization differs from render tree outside composition)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-002",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "DOM selection and engine selection are inconsistent after a settled commit",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-003",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "security",
+      "summary": "Foreign DOM mutation detected and repaired from engine state",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-004",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "A patch or selection write touched the active IME composing region",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-005",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "An island boundary was crossed (inner event or mutation interpreted by surface adapter)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-006",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "security",
+      "summary": "Untrusted data reached a forbidden HTML-injection or code-evaluation sink",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-007",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "Resources remained registered in resource ledger after surface or provider dispose",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-008",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "A browser default-action decision awaited asynchronous work",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-009",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "internal",
+      "summary": "Global document or window accessed directly in adapter logic instead of ownerDocument",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-010",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "unsupported",
+      "summary": "Required browser editing or selection capability unavailable in host environment",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-011",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "DOM position could not be mapped to an engine position or vice versa",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-012",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "A second editing surface was attached to an editor instance that already owns an attached surface",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-013",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "unsupported",
+      "summary": "Unsupported or unknown InputEvent inputType canceled and reported",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-014",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "limit",
+      "summary": "Foreign-mutation repair storm tripped the surface circuit breaker",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "WEB-015",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "security",
+      "summary": "Clipboard, drag-and-drop, or file intake payload rejected due to size, shape, or hostile content",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-001",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "RavzProvider misuse: supply exactly one of editor or createOptions (not both or neither)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-002",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "Ravz React hook invoked outside an enclosing RavzProvider",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-003",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "Selector returned an unstable fresh reference on unchanged store snapshot (development diagnostic)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-004",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "Extension list prop changed after editor creation and was ignored (remount via key to reconfigure)",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-005",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "Attempted to use a disposed editor through the React headless layer",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "RCT-006",
+      "domain": "react-headless",
+      "phase": 6,
+      "class": "semantic",
+      "summary": "Missing required accessibleName or aria-labelledby on editing surface or toolbar",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-WEB-CLIPBOARD-BYTES",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "limit",
+      "summary": "Clipboard or drop payload exceeds maximum byte budget",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-WEB-COMPOSITION-QUEUE",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "limit",
+      "summary": "Queued external updates during active IME composition exceeded maximum queue length",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-WEB-OBSERVER-BACKLOG",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "limit",
+      "summary": "Foreign-mutation observer record backlog exceeded maximum batch ceiling",
+      "since": 1,
+      "status": "active"
+    },
+    {
+      "code": "LIM-WEB-DIAGNOSTICS",
+      "domain": "web-adapter",
+      "phase": 6,
+      "class": "limit",
+      "summary": "Adapter diagnostic ring buffer exceeded maximum capacity (oldest dropped)",
+      "since": 1,
+      "status": "active"
     }
   ]
 }

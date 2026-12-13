@@ -28,6 +28,14 @@ Every platform renderer (Web DOM, React Native, native iOS, native Android, Flut
 4. **Float-Free Integer Coordinates (`ADR R04`, `ADR R11`):** Report geometry and block metrics in `Q26.6` `FixedPx(i32)` (`1/64` logical px) tagged with the active `RenderEpoch` and declared `OffsetUnit`.
 5. **Security & Fallbacks (`REN-009`, `REN-015`):** Render `Unknown`/`Unsafe` links as inert, render `Placeholder` and unsupported `Island` blocks via their declared fallback without executing untrusted island payloads, and expose complete `Semantics` to native assistive technology (`REN-006`).
 
+## Platform Adapter & Headless UI Areas (`WEB-*`, `RCT-*`, `LIM-WEB-*`)
+- **`WEB-*` (`web-adapter`):** Invariant and diagnostic codes for `@ravz/web` covering projection consistency (`WEB-001`), selection sync (`WEB-002`), foreign-mutation repair (`WEB-003`, `WEB-014`), composition lock (`WEB-004`), island isolation (`WEB-005`), sink & host-global hygiene (`WEB-006`, `WEB-009`), resource disposal (`WEB-007`), synchronous default-action decisions (`WEB-008`), capability/mapping/attach/input/payload handling (`WEB-010..015`), and adapter limits (`LIM-WEB-*`).
+- **`RCT-*` (`react-headless`):** Provider ownership (`RCT-001`), missing context (`RCT-002`), selector stability (`RCT-003`), fixed-at-create extension prop diagnostics (`RCT-004`), disposed-editor access (`RCT-005`), and required accessible naming (`RCT-006`).
+
+## Platform-Adapter & Headless Diagnostic Areas (`WEB-*`, `RCT-*`, `LIM-WEB-*`)
+- **`web-adapter` (`WEB-001`..`WEB-015`, `LIM-WEB-*`):** Invariant and diagnostic codes for DOM projection parity, selection synchronization, foreign-mutation repair, composition lock, island isolation, forbidden sinks, resource ledger hygiene, synchronous default-action rules, `ownerDocument` scoping, and hostile clipboard/drop limits.
+- **`react-headless` (`RCT-001`..`RCT-006`):** Provider ownership, context scoping, selector stability, fixed post-create extension set, disposed-handle guards, and accessible-name requirements.
+
 ## Compatibility Rules
 - **Additive (non-breaking):** adding new optional fields, new error codes, new tokens, or new conformance vectors.
 - **Breaking:** renaming/removing error codes, changing existing error semantics, removing required schema fields, or changing canonical wire encoding. Requires major contract version bump + ADR.
