@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-12-13",
+  "browser": "chromium 159.0.8154.6",
+  "reviewPolicy": "Human review required before updating baselines (Phase 7 §18.4)",
+  "baselines": [
+    {
+      "id": "light",
+      "file": "light.png",
+      "bytes": 15129,
+      "sha256": "0ff7e893e2d19f2d",
+      "viewport": "960x600"
+    },
+    {
+      "id": "dark",
+      "file": "dark.png",
+      "bytes": 15082,
+      "sha256": "14ed41459b23d84f",
+      "viewport": "960x600"
+    },
+    {
+      "id": "high-contrast",
+      "file": "high-contrast.png",
+      "bytes": 13206,
+      "sha256": "1b8c31df95cd590a",
+      "viewport": "960x600"
+    },
+    {
+      "id": "high-contrast-light",
+      "file": "high-contrast-light.png",
+      "bytes": 13498,
+      "sha256": "2b0cae91a8f1590d",
+      "viewport": "960x600"
+    },
+    {
+      "id": "rtl-arabic",
+      "file": "rtl-arabic.png",
+      "bytes": 11688,
+      "sha256": "f967847947ccf094",
+      "viewport": "960x600"
+    },
+    {
+      "id": "pseudo-locale",
+      "file": "pseudo-locale.png",
+      "bytes": 15506,
+      "sha256": "32b1c89497ec2cfa",
+      "viewport": "960x600"
+    },
+    {
+      "id": "compact",
+      "file": "compact.png",
+      "bytes": 10597,
+      "sha256": "b5f35532b37808e9",
+      "viewport": "420x600"
+    }
+  ]
+}
