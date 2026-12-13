@@ -316,10 +316,14 @@ export async function runReactAndA11ySuite({
     await new Promise((res) => setTimeout(res, 30));
     const modeAfterEdit = modeRenderCount;
 
-    // Trigger throwing island
+    // Trigger throwing island and wait for IslandErrorBoundary fallback to commit
     ed.executeExtensionCommand('acme.fault_island.insert', {});
-    await new Promise((res) => setTimeout(res, 50));
-    const faultFallback = box.querySelector('[data-ravz-island-fault="true"]');
+    let faultFallback = null;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      faultFallback = box.querySelector('[data-ravz-island-fault="true"]');
+      if (faultFallback) break;
+      await new Promise((res) => setTimeout(res, 16));
+    }
 
     // Test RTL Toolbar roving focus (`ArrowLeft` advances forward visually in RTL)
     const tbButtons = Array.from(box.querySelectorAll('[role="toolbar"] button'));
