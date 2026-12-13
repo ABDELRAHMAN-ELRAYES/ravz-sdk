@@ -13,8 +13,8 @@
 | **Platform Bindings & Core Wrappers** | `bindings/{wasm,uniffi}`, `packages/{wasm,core}`, `native/{ios,android}` | Narrow 5-function pure-`std` carriers (`ravz-wasm`, `ravz-uniffi`), `@ravz/core` typed TS client + selector store, Swift `RavzCore`, Kotlin `dev.ravz.core`, and single-source TS/Swift/Kotlin/Dart codegen | **Implemented** (Phase 04; mobile device runs pending) |
 | **Conformance & Oracle Runner** | `crates/ravz-conformance` | Dev-only deterministic ID/clock/PRNG shrinker, `NaiveTreeOracle`, `FullCloneTxOracle`, `MarkerPositionOracle`, and `doc` + `editor` + `render` + `api` + `skeleton` JSON vector harnesses | **Implemented** (Phases 00–04) |
 | **Language-Neutral Contracts** | `contracts/` | Draft 2020-12 schemas (`document`, `editor`, `render`, `boundary`), `errors/codes.json` (139 codes), `tokens/tokens.json`, `style/roles.json`, `a11y/semantics.json`, and 122 conformance vectors | **Implemented** (Phases 00–04) |
-| **Pre-Phase-0 C-ABI / WASM Bridge** | `bindings/ffi` | Hand-written `extern "C"` C-ABI rewired exclusively onto `ravz-api` | **Legacy** (Active & ASan-verified; superseded by `ravz-api` + `ravz-wasm`/`ravz-uniffi`) |
-| **Pre-Phase-0 Web & RN Packages** | `packages/react`, `packages/react-native` | Granular external-store React Web (WASM) and React Native (JSI) views, IME lock, and overlays | **Legacy** (Active & passing tests; migrated onto `ravz-render` in Phases 06 & 08) |
+| **Extension Host & Public API Governance** | `crates/ravz-extension`, `tools/api-snapshot` | `T1` declarative + `T2` quarantined host handlers (`EXT-001`..`EXT-022`), 7-surface API snapshots & tier enforcement | **Implemented** (Phase 05; extended in Phase 06) |
+| **Web DOM Adapter & Headless React Layer** | `packages/web` (`@ravz/web`), `packages/react` (`@ravz/react`), `packages/testing` (`@ravz/testing`) | Single `contenteditable="true"` surface, atomic `PatchOp`/`DomBlockIndex` renderer, `P1`/`P2` input & IME pipeline, UTF-16 selection sync + open `ShadowRoot`/`iframe`, `Q26.6` `GeometryPort`, 23-role ARIA + live announcer, Strict-CSP/Trusted-Types safety, `RavzProvider`, selector hooks, headless `Toolbar`/`Menu`/`Dialog`/`Tooltip`/`FloatingLayer`/`SelectionToolbar`, SSR + `hydrateRoot` | **Implemented** (Phase 06; Safari/WebKit & live IME/AT hardware runs pending) |
 | **Architecture & Contract Gates** | `tools/{arch-check,contracts-check,vectors,tokens-gen,bench-compare}` | Automated zero-dep audit, inward DAG check, no-graphics/shaping check, schema/vector provenance/float-free validators, and codegen drift gates | **Implemented** |
 
 ---
@@ -41,13 +41,12 @@ flowchart TD
     end
 
     subgraph AdapterTier["Tier 3: Platform Adapters & UI Kits"]
-        LegacyUI["packages/react & packages/react-native (Legacy Active)"]
-        PlannedUI["Web DOM (P6-P7), Native iOS/Android/RN (P8), Flutter (P9) (Planned)"]
+        WebUI["@ravz/web & @ravz/react Headless Primitives (Phase 06: Implemented)"]
+        LegacyRN["packages/react-native (Legacy Active) -> P7 Web Styled, P8 Native, P9 Flutter"]
     end
 
     subgraph BoundaryTier["Tier 2: Bindings, Public Facade & Extension Host"]
-        LegacyFFI["bindings/ffi C-ABI + JSI + WASM (Legacy Active)"]
-        PlannedFacade["Unified Facade (P4) & ravz-extension Host (P5) (Planned)"]
+        Facade["crates/ravz-api, ravz-extension, ravz-wasm, ravz-uniffi, @ravz/core (Implemented)"]
     end
 
     subgraph CoreTier["Tier 1: Pure-Rust std Shared Core (Implemented - Zero External Crates)"]
@@ -56,14 +55,12 @@ flowchart TD
         Doc["crates/ravz-doc (Phase 01: Model, Schema, Ordering, RichText, Kernel, Codec)"]
     end
 
-    subgraph ContractTier["Cross-Cutting Authority: contracts/ (Implemented)"]
-        Contracts["JSON Schemas v1 + codes.json + tokens.json + roles.json + semantics.json + 102 Vectors"]
+    subgraph ContractTier["Cross-Cutting Authority: contracts/ & docs/architecture/ (Implemented)"]
+        Contracts["JSON Schemas + codes.json + adapter-contract.md + headless-components.md"]
     end
 
-    HostPersist <--> LegacyUI
-    HostPersist <-. "Planned P6-P10" .-> PlannedUI
-    LegacyUI --> LegacyFFI --> Editor
-    PlannedUI -.-> PlannedFacade -.-> Render
+    HostPersist <--> WebUI
+    WebUI --> Facade --> Render
     Render --> Editor --> Doc
     CoreTier -. "Verified in CI" .-> Contracts
 ```
