@@ -19,10 +19,12 @@ jobs:
           node tools/contrast-check/verify-contrast.mjs
           node tools/icons-gen/generate.mjs --check
           node tools/styling-docs/generate.mjs --check
+      - name: Install TypeScript 4.9.5
+        run: npm install -g typescript@4.9.5
       - name: Typecheck samples
         run: |
-          npx -y typescript@4.9.5 -p packages/tokens/tsconfig.json --noEmit
-          npx -y typescript@4.9.5 -p packages/icons/tsconfig.json --noEmit
-          npx -y typescript@4.9.5 -p packages/react-kit/tsconfig.json --noEmit
-          npx -y typescript@4.9.5 -p apps/example-react-complete/tsconfig.json --noEmit
-          npx -y typescript@4.9.5 -p apps/example-nextjs/tsconfig.json --noEmit
+          tsc -p packages/tokens/tsconfig.json --noEmit
+          tsc -p packages/icons/tsconfig.json --noEmit
+          tsc -p packages/react-kit/tsconfig.json --noEmit
+          tsc -p apps/example-react-complete/tsconfig.json --noEmit
+          tsc -p apps/example-nextjs/tsconfig.json --noEmit
