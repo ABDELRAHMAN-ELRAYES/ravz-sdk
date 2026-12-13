@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-06",
+  "honestLabelPolicy": {
+    "verified (automated)": "Executed directly via real browser DOM events or Playwright WebDriver keyboard/pointer APIs in headless Chromium/Firefox.",
+    "simulated": "Exercised via synthetic DOM CompositionEvent/InputEvent sequences or CDP input dispatch in headless browsers — NOT real OS IME software.",
+    "protocol delivered, not executed": "Step-by-step manual test script authored and delivered; requires human operator with native OS IME hardware/locale.",
+    "blocked": "Target runtime could not launch in this container environment due to documented OS shared-library prerequisite."
+  },
+  "browsers": {
+    "chromium_159_linux_x64": {
+      "version": "159.0.8154.6",
+      "execution": "headless Playwright",
+      "strictCspAndTrustedTypes": "verified (automated)",
+      "getComposedRangesSupported": true,
+      "editContextSupported": true
+    },
+    "firefox_159_linux_x64": {
+      "version": "159.0",
+      "execution": "headless Playwright",
+      "strictCspAndTrustedTypes": "verified (automated)",
+      "getComposedRangesSupported": true,
+      "editContextSupported": false
+    },
+    "webkit_wpe_27_2_linux_x64": {
+      "version": "27.2",
+      "status": "blocked",
+      "reason": "Playwright WPE WebKit build requires Ubuntu libicudata.so.74 shared library absent on Manjaro Linux host; Safari/WebKit requires macOS/iOS host or Ubuntu 24.04 container."
+    }
+  },
+  "scenarios": [
+    {
+      "id": "INP-LATIN-TYPING",
+      "category": "keyboard_and_beforeinput",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-ASTRAL-EMOJI-COMBINING-RTL",
+      "category": "unicode_and_bidi",
+      "description": "Multi-scalar skin-tone emoji + Arabic RTL runs mapped monotonically in UTF-16 coordinates",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-ENTER-SPLIT-AND-BACKSPACE",
+      "category": "structural_editing",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-UNKNOWN-BEFORINPUT-TYPE",
+      "category": "diagnostic_resilience",
+      "description": "Unrecognized inputType emits WEB-013 non-fatal diagnostic without mutating document",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-CLIPBOARD-SLICE-AND-CUSTOM-CODEC",
+      "category": "clipboard",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-FILE-DROP-INTAKE",
+      "category": "drag_and_drop",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "INP-SHADOW-ROOT-AND-IFRAME",
+      "category": "hosting_contexts",
+      "status": "verified (automated)",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "IME-SIMULATED-COMPOSITION-AND-EXTERNAL-DEFER",
+      "category": "ime_composition",
+      "description": "Synthetic compositionstart/compositionupdate/compositionend sequence + WEB-004 deferred external patch",
+      "status": "simulated",
+      "browsers": ["chromium_159", "firefox_159"],
+      "suite": "tests/e2e/web/suite-core-surface.mjs"
+    },
+    {
+      "id": "IME-MACOS-JAPANESE-KOTOERI",
+      "category": "real_os_ime",
+      "status": "protocol delivered, not executed",
+      "protocol": "tests/input-matrix/manual-ime-protocol.md"
+    },
+    {
+      "id": "IME-WINDOWS-CHINESE-PINYIN-MSPY",
+      "category": "real_os_ime",
+      "status": "protocol delivered, not executed",
+      "protocol": "tests/input-matrix/manual-ime-protocol.md"
+    },
+    {
+      "id": "IME-ANDROID-GBOARD-AUTOCORRECT",
+      "category": "mobile_soft_keyboard",
+      "status": "protocol delivered, not executed",
+      "protocol": "tests/input-matrix/manual-ime-protocol.md"
+    },
+    {
+      "id": "IME-IOS-SAFARI-SWIPE-AND-DEAD-KEYS",
+      "category": "mobile_soft_keyboard",
+      "status": "protocol delivered, not executed",
+      "protocol": "tests/input-matrix/manual-ime-protocol.md"
+    }
+  ]
+}
