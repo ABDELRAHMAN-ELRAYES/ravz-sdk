@@ -163,7 +163,7 @@ impl Document {
         }
 
         let siblings = self.children_of(target.parent_id);
-        let target_pos = siblings.iter().position(|&id| id == target_id);
+        let target_pos = self.find_sibling_index(siblings, target_id);
         let is_immediately_adjacent =
             target_pos.is_some_and(|idx| siblings.get(idx + 1) == Some(&source_id));
         if !is_immediately_adjacent {

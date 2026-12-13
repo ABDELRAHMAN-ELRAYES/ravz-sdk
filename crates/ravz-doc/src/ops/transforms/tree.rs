@@ -46,7 +46,11 @@ impl Document {
 
         // Validate `after_sibling` belongs to `parent` before minting or mutating.
         if let Some(sib_id) = after_sibling {
-            if !self.children_of(parent).contains(&sib_id) {
+            if !self
+                .blocks
+                .get(&sib_id)
+                .is_some_and(|b| b.parent_id == parent)
+            {
                 return Err(DocumentError::BlockNotFound {
                     raw_id: sib_id.as_u128(),
                 });
@@ -276,7 +280,11 @@ impl Document {
                     raw_id: sib_id.as_u128(),
                 });
             }
-            if !self.children_of(new_parent).contains(&sib_id) {
+            if !self
+                .blocks
+                .get(&sib_id)
+                .is_some_and(|b| b.parent_id == new_parent)
+            {
                 return Err(DocumentError::BlockNotFound {
                     raw_id: sib_id.as_u128(),
                 });

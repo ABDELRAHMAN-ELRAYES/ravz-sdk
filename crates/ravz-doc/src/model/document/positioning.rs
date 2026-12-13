@@ -21,6 +21,61 @@ impl Document {
         self.children_index.resort_parent(parent, &self.blocks);
     }
 
+    /// Locates `sib_id` inside a sorted sibling slice using `O(log N)` binary search on
+    /// `(PositionKey, BlockId)`, falling back to linear scan only if the index is unsorted.
+    pub(crate) fn find_sibling_index(
+        &self,
+        siblings: &[BlockId],
+        sib_id: BlockId,
+    ) -> Option<usize> {
+        if let Some(target) = self.blocks.get(&sib_id) {
+            if let Ok(idx) =
+                siblings.binary_search_by(|&other_id| match self.blocks.get(&other_id) {
+                    Some(ob) => ob
+                        .position
+                        .cmp_with_tiebreak(other_id, &target.position, sib_id),
+                    None => std::cmp::Ordering::Less,
+                })
+            {
+                return Some(idx);
+            }
+        }
+        siblings.iter().position(|&id| id == sib_id)
+    }
+
+    fn try_compute_position_under(
+        &self,
+        parent: ParentId,
+        after_sibling: Option<BlockId>,
+    ) -> Result<Option<PositionKey>, DocumentError> {
+        let siblings = self.children_of(parent);
+        match after_sibling {
+            None => {
+                let first_key = siblings
+                    .first()
+                    .and_then(|id| self.blocks.get(id))
+                    .map(|b| &b.position);
+                Ok(PositionKey::between(None, first_key))
+            }
+            Some(sib_id) => {
+                let pos = self.find_sibling_index(siblings, sib_id).ok_or(
+                    DocumentError::BlockNotFound {
+                        raw_id: sib_id.as_u128(),
+                    },
+                )?;
+                let left_key = siblings
+                    .get(pos)
+                    .and_then(|id| self.blocks.get(id))
+                    .map(|b| &b.position);
+                let right_key = siblings
+                    .get(pos + 1)
+                    .and_then(|id| self.blocks.get(id))
+                    .map(|b| &b.position);
+                Ok(PositionKey::between(left_key, right_key))
+            }
+        }
+    }
+
     /// Computes a [`PositionKey`] for inserting under `parent` immediately after `after_sibling`
     /// (`None` = prepend at start; `Some(sib)` = insert right after `sib`).
     ///
@@ -31,41 +86,12 @@ impl Document {
         parent: ParentId,
         after_sibling: Option<BlockId>,
     ) -> Result<PositionKey, DocumentError> {
-        let try_compute = |doc: &Self| -> Result<Option<PositionKey>, DocumentError> {
-            let siblings = doc.children_of(parent);
-            match after_sibling {
-                None => {
-                    let first_key = siblings
-                        .first()
-                        .and_then(|id| doc.blocks.get(id))
-                        .map(|b| &b.position);
-                    Ok(PositionKey::between(None, first_key))
-                }
-                Some(sib_id) => {
-                    let pos = siblings.iter().position(|&id| id == sib_id).ok_or(
-                        DocumentError::BlockNotFound {
-                            raw_id: sib_id.as_u128(),
-                        },
-                    )?;
-                    let left_key = siblings
-                        .get(pos)
-                        .and_then(|id| doc.blocks.get(id))
-                        .map(|b| &b.position);
-                    let right_key = siblings
-                        .get(pos + 1)
-                        .and_then(|id| doc.blocks.get(id))
-                        .map(|b| &b.position);
-                    Ok(PositionKey::between(left_key, right_key))
-                }
-            }
-        };
-
-        if let Some(key) = try_compute(self)? {
+        if let Some(key) = self.try_compute_position_under(parent, after_sibling)? {
             return Ok(key);
         }
 
         self.rebalance_children(parent);
-        if let Some(key) = try_compute(self)? {
+        if let Some(key) = self.try_compute_position_under(parent, after_sibling)? {
             return Ok(key);
         }
 
@@ -79,31 +105,8 @@ impl Document {
         parent: ParentId,
         after_sibling: Option<BlockId>,
     ) -> Result<bool, DocumentError> {
-        let siblings = self.children_of(parent);
-        match after_sibling {
-            None => {
-                let first_key = siblings
-                    .first()
-                    .and_then(|id| self.blocks.get(id))
-                    .map(|b| &b.position);
-                Ok(PositionKey::between(None, first_key).is_none())
-            }
-            Some(sib_id) => {
-                let pos = siblings.iter().position(|&id| id == sib_id).ok_or(
-                    DocumentError::BlockNotFound {
-                        raw_id: sib_id.as_u128(),
-                    },
-                )?;
-                let left_key = siblings
-                    .get(pos)
-                    .and_then(|id| self.blocks.get(id))
-                    .map(|b| &b.position);
-                let right_key = siblings
-                    .get(pos + 1)
-                    .and_then(|id| self.blocks.get(id))
-                    .map(|b| &b.position);
-                Ok(PositionKey::between(left_key, right_key).is_none())
-            }
-        }
+        Ok(self
+            .try_compute_position_under(parent, after_sibling)?
+            .is_none())
     }
 }
