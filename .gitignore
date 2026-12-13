@@ -1,25 +1,39 @@
+# Rust & native build outputs
 /target
-/dist
-**/*.rs.bk
-.DS_Store
-*.swp
-*~
+**/target/
 /compile_commands.json
+**/*.rs.bk
+**/*.so
+**/*.dylib
+**/*.dll
+**/*.a
+**/*.o
+**/*.node
+**/*.wasm
+
+# JavaScript / TypeScript / Web build outputs & caches
+/dist
+**/dist/
+**/dist-web/
+**/.next/
+**/.vite/
+**/.turbo/
+**/.cache/
 /.cache
+**/node_modules/
+**/*.tsbuildinfo
+**/*.tgz
 
-/native/android/ravz-core/.gradle
-/native/android/ravz-core/build
-
-/apps/*/node_modules
+# Android / Gradle / iOS / Flutter build outputs
+**/.gradle/
+**/build/
+!tools/build/
 /apps/*/.expo
 /apps/*/android
 /apps/*/ios
-/apps/*/dist
-/apps/*/dist-web
-
-/spikes/*/target/
-/packages/*/dist
-/packages/*/build/
-/packages/*/node_modules
-/packages/*/.gradle
 /packages/*/prebuilt
+
+# OS & editor swap files
+.DS_Store
+*.swp
+*~
