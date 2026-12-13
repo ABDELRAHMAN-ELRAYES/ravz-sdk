@@ -1,7 +1,7 @@
 # S07 — Platform Support Matrix and Rollout Order
 
-- **Status:** Proposed — awaiting user confirmation
-- **Date Verified:** 2026-11-26
+- **Status:** Accepted (confirmed `2026-12-06`: desktop Chromium 115+, Firefox 115+, Safari 16.4+ in v1 supported tier; iOS Safari & Android Chrome best-effort in v1 with documented gaps)
+- **Date Verified:** 2026-12-06
 
 ## Context
 Rollout order and minimum OS/browser versions determine CI targets and support commitments.
