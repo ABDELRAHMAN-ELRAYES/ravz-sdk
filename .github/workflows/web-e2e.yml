@@ -62,4 +62,4 @@ jobs:
         run: make web-test
 
       - name: Run Playwright cross-browser E2E, Render Conformance, A11y, XSS Corpus & Strict CSP + Trusted Types suites
-        run: node tests/e2e/web/run-browser-suites.mjs
+        run: node --import ./tests/conformance/support/register-ts-resolve.mjs tests/e2e/web/run-browser-suites.mjs

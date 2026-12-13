@@ -8,7 +8,10 @@ Third-Party Attributions
    - Depends exclusively on the Rust standard library (`std`).
    - Zero external runtime crates are linked into core binaries.
 
-2. Candidate Icon Source (ADR S04 — Planned for Phase 7 UI Kit):
-   - Lucide Icons (ISC License, https://lucide.dev/license) — selected candidate
-     for internal SVG icon generation; attribution notice to be retained when
-     individual SVGs are vendored in Phase 7.
+2. Internal Icon Set (`packages/icons/svg/*`, `contracts/icons/manifest.json`, ADR-S04 & ADR-K03):
+   - Lucide Icons (ISC License, https://lucide.dev/license)
+   - Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+   - All other copyright (c) for Lucide are held by Lucide Contributors 2022-2026 (ISC).
+   - 42 validated 24×24 SVG icon geometries are vendored under `packages/icons/svg/` with per-icon
+     provenance recorded in `contracts/icons/manifest.json`. The ISC license permits closed-source
+     and commercial embedding when this copyright and permission notice is retained.
