@@ -35,6 +35,7 @@ export interface KeyboardControllerOptions {
   readonly isReadOnly: () => boolean;
   readonly isComposing: () => boolean;
   readonly getSelection: () => WireSelection;
+  readonly flushSelection?: (() => WireSelection) | undefined;
   readonly tabPolicy?: TabKeyPolicy | undefined;
   readonly onFocusToolbar?: (() => boolean) | undefined;
   readonly onEscapeSurface?: (() => void) | undefined;
@@ -67,10 +68,21 @@ function matchBuiltinFormattingOrHistoryShortcut(
   ev: KeyboardEvent,
   apple: boolean,
   readOnly: boolean,
+  activeBlockId: string | null,
+  selectedBlockIds: readonly string[],
 ): { readonly cmd: CommandPayload; readonly label: string } | null {
   const mod = apple ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
-  if (!mod || ev.altKey) return null;
+  if (!mod) return null;
   const lower = ev.key.toLowerCase();
+
+  // Mod+Alt+0..3 -> Paragraph / Heading 1..3
+  if (!readOnly && ev.altKey && !ev.shiftKey && activeBlockId) {
+    if (ev.key === '0') return { cmd: commands.changeBlockType(activeBlockId, 'core.paragraph'), label: 'Paragraph' };
+    if (ev.key === '1') return { cmd: commands.changeBlockType(activeBlockId, 'core.heading', { level: 1 }), label: 'Heading 1' };
+    if (ev.key === '2') return { cmd: commands.changeBlockType(activeBlockId, 'core.heading', { level: 2 }), label: 'Heading 2' };
+    if (ev.key === '3') return { cmd: commands.changeBlockType(activeBlockId, 'core.heading', { level: 3 }), label: 'Heading 3' };
+  }
+  if (ev.altKey) return null;
 
   if (!readOnly && lower === 'z') {
     return ev.shiftKey
@@ -85,9 +97,23 @@ function matchBuiltinFormattingOrHistoryShortcut(
     if (lower === 'i') return { cmd: commands.toggleMark('italic'), label: 'Italic' };
     if (lower === 'u') return { cmd: commands.toggleMark('underline'), label: 'Underline' };
     if (lower === 'e') return { cmd: commands.toggleMark('code'), label: 'Code' };
+    if (lower === 'd') {
+      const targets = selectedBlockIds.length > 0 ? selectedBlockIds : activeBlockId ? [activeBlockId] : [];
+      if (targets.length > 0) {
+        return { cmd: commands.duplicateBlocks(targets), label: 'Duplicate' };
+      }
+    }
   }
-  if (!readOnly && ev.shiftKey && lower === 'x') {
-    return { cmd: commands.toggleMark('strikethrough'), label: 'Strikethrough' };
+  if (!readOnly && ev.shiftKey) {
+    if (lower === 'x' || lower === 's') return { cmd: commands.toggleMark('strikethrough'), label: 'Strikethrough' };
+    if (lower === 'h') return { cmd: commands.applyHighlight('yellow'), label: 'Highlight' };
+    if (activeBlockId) {
+      if (ev.key === '7' || ev.code === 'Digit7') return { cmd: commands.changeBlockType(activeBlockId, 'core.numbered_list_item'), label: 'Numbered list' };
+      if (ev.key === '8' || ev.code === 'Digit8') return { cmd: commands.changeBlockType(activeBlockId, 'core.bullet_list_item'), label: 'Bulleted list' };
+      if (ev.key === '9' || ev.code === 'Digit9') return { cmd: commands.changeBlockType(activeBlockId, 'core.todo_item', { checked: false }), label: 'To-do list' };
+      if (lower === 'b') return { cmd: commands.changeBlockType(activeBlockId, 'core.quote'), label: 'Quote' };
+      if (lower === 'c') return { cmd: commands.changeBlockType(activeBlockId, 'core.code', { language: 'plain' }), label: 'Code block' };
+    }
   }
   return null;
 }
@@ -220,13 +246,15 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
       }
     }
 
-    // Node-selected island keyboard interactions (`Enter` to enter island controls, `Backspace`/`Delete` to remove, arrows to leave)
-    const currentSel = opts.getSelection();
-    if (currentSel.kind === 'blocks' && currentSel.blockIds.length === 1) {
-      const selectedId = currentSel.blockIds[0]!;
-      const rec = renderer.index.get(selectedId);
+    // Node-selected single or multi-block keyboard interactions (`Enter` to enter island, `Backspace`/`Delete` to remove 1..N blocks, arrows to navigate/extend)
+    const currentSel = opts.flushSelection ? opts.flushSelection() : opts.getSelection();
+    if (currentSel.kind === 'blocks' && currentSel.blockIds.length >= 1) {
+      const selectedIds = currentSel.blockIds;
+      const anchorId = selectedIds[0]!;
+      const focusId = selectedIds[selectedIds.length - 1]!;
+      const rec = renderer.index.get(focusId);
       if (rec) {
-        if (ev.key === 'Enter' && rec.element.hasAttribute(DOM_CONTRACT_ATTRIBUTES.island)) {
+        if (selectedIds.length === 1 && ev.key === 'Enter' && rec.element.hasAttribute(DOM_CONTRACT_ATTRIBUTES.island)) {
           const focusable = rec.element.querySelector<HTMLElement>(
             'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
           );
@@ -238,12 +266,35 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
         }
         if (!opts.isReadOnly() && (ev.key === 'Backspace' || ev.key === 'Delete')) {
           ev.preventDefault();
-          editor.dispatch({ name: 'DeleteBlocks', blockIds: [selectedId] });
+          editor.dispatch(commands.deleteBlocks(selectedIds));
           opts.onAfterCommit();
           return;
         }
-        if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') {
-          const nextId = findAdjacentEditableBlock(renderer, selectedId, 1);
+        if (ev.shiftKey && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+          const ordered = Array.from(renderer.index.values()).map((r) => r.blockId);
+          const anchorIdx = ordered.indexOf(anchorId);
+          const focusIdx = ordered.indexOf(focusId);
+          const nextFocusIdx = ev.key === 'ArrowDown' ? focusIdx + 1 : focusIdx - 1;
+          if (anchorIdx !== -1 && nextFocusIdx >= 0 && nextFocusIdx < ordered.length) {
+            ev.preventDefault();
+            const lo = Math.min(anchorIdx, nextFocusIdx);
+            const hi = Math.max(anchorIdx, nextFocusIdx);
+            const rangeIds =
+              nextFocusIdx >= anchorIdx
+                ? ordered.slice(lo, hi + 1)
+                : ordered.slice(lo, hi + 1).reverse();
+            editor.callBatch([
+              {
+                kind: 'set_selection',
+                payload: { selection: { kind: 'blocks', blockIds: rangeIds }, normalizeGrapheme: true },
+              },
+            ]);
+            opts.onAfterCommit();
+            return;
+          }
+        }
+        if (!ev.shiftKey && (ev.key === 'ArrowDown' || ev.key === 'ArrowRight')) {
+          const nextId = findAdjacentEditableBlock(renderer, focusId, 1);
           if (nextId) {
             ev.preventDefault();
             editor.callBatch([
@@ -259,8 +310,8 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
             return;
           }
         }
-        if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') {
-          const prevId = findAdjacentEditableBlock(renderer, selectedId, -1);
+        if (!ev.shiftKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft')) {
+          const prevId = findAdjacentEditableBlock(renderer, anchorId, -1);
           if (prevId) {
             const prevRec = renderer.index.get(prevId);
             ev.preventDefault();
@@ -369,6 +420,13 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
       }
     }
 
+    // Mod+K -> open Link Popover
+    if (!opts.isReadOnly() && primaryMod && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault();
+      surfaceEl.dispatchEvent(new CustomEvent('ravz:open-link-popover', { bubbles: true }));
+      return;
+    }
+
     // Extension & engine keymap resolution (`§7.4.1`)
     const hasCommandModifier = ev.ctrlKey || ev.metaKey || ev.altKey || ev.key.startsWith('F');
     if (hasCommandModifier || pendingFirstChord !== null) {
@@ -387,8 +445,23 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
           }
           return;
         }
-        // Check built-in shortcuts (`Mod+B/I/U/E/Z`, `Mod+Shift+Z/X`)
-        const builtin = matchBuiltinFormattingOrHistoryShortcut(ev, apple, opts.isReadOnly());
+        // Check built-in shortcuts (`Mod+B/I/U/E/D/Z`, `Mod+Shift+Z/X/S/H/7/8/9/B/C`, `Mod+Alt+0..3`)
+        const activeBlockId =
+          currentSel.kind === 'collapsed'
+            ? currentSel.position.blockId
+            : currentSel.kind === 'range'
+              ? currentSel.focus.blockId
+              : currentSel.kind === 'blocks' && currentSel.blockIds[0]
+                ? currentSel.blockIds[0]
+                : null;
+        const selectedBlockIds = currentSel.kind === 'blocks' ? currentSel.blockIds : [];
+        const builtin = matchBuiltinFormattingOrHistoryShortcut(
+          ev,
+          apple,
+          opts.isReadOnly(),
+          activeBlockId,
+          selectedBlockIds,
+        );
         if (builtin) {
           pendingFirstChord = null;
           ev.preventDefault();
@@ -399,8 +472,8 @@ export function attachKeyboardController(opts: KeyboardControllerOptions): () =>
           }
           return;
         }
-        // Two-stroke chord prefix support: remember modifier chord for one next keystroke
-        if (pendingFirstChord === null && (ev.ctrlKey || ev.metaKey)) {
+        // Arm two-stroke chord prefix ONLY when an extension actually registered a prefix
+        if (pendingFirstChord === null && (resolved as { isPrefix?: boolean }).isPrefix === true) {
           pendingFirstChord = chord;
           return;
         }

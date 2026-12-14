@@ -64,6 +64,22 @@ export class SelectionSynchronizer {
     return this.lastKnownEngineSelection;
   }
 
+  /**
+   * Synchronously flushes any pending DOM selection into the engine before shortcuts,
+   * formatting commands, or clipboard copy/cut run (eliminating microtask lag).
+   */
+  public flushPendingSelectionFromDom(): WireSelection {
+    if (
+      !this.disposed &&
+      this.isFocused &&
+      this.lastKnownEngineSelection.kind !== 'blocks' &&
+      this.opts.renderer.getComposingBlock() === null
+    ) {
+      this.readDomSelectionAndDispatchToEngine();
+    }
+    return this.lastKnownEngineSelection;
+  }
+
   private attachListeners(): void {
     const { doc, surfaceEl } = this.opts;
 
@@ -276,7 +292,16 @@ export class SelectionSynchronizer {
       return;
     }
 
-    if (normalized.kind === 'none' || normalized.kind === 'blocks') {
+    if (normalized.kind === 'none') {
+      return;
+    }
+    if (normalized.kind === 'blocks') {
+      const domSel = this.opts.doc.getSelection();
+      if (domSel && domSel.rangeCount > 0) {
+        this.activeWriteToken += 1;
+        this.ignoredTokenFloor = this.activeWriteToken;
+        domSel.removeAllRanges();
+      }
       return;
     }
 

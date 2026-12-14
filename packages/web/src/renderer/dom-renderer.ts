@@ -28,6 +28,7 @@ import {
 } from '../contract/attributes';
 import type { IslandController } from '../islands/host';
 import { sanitizeAssetUrl, sanitizeLinkUrl, type UrlSecurityPolicy } from '../security/url-policy';
+import { tokenizeCode } from '../syntax/tokenizer';
 import { DomBlockIndex, type BlockDomRecord, type RunDomSpan } from './index-map';
 
 /** @public */
@@ -199,7 +200,12 @@ function extractStyleRoleName(styleItem: unknown): { role: string; param?: strin
   if (styleItem && typeof styleItem === 'object') {
     const rec = styleItem as Record<string, unknown>;
     const role = String(rec.role ?? '');
-    const color = typeof rec.color === 'string' ? rec.color : undefined;
+    const color =
+      typeof rec.token === 'string'
+        ? rec.token
+        : typeof rec.color === 'string'
+          ? rec.color
+          : undefined;
     return color !== undefined ? { role, param: color } : { role };
   }
   return { role: '' };
@@ -651,6 +657,8 @@ export class DomRenderer {
         this.syncIslandBlock(rec.element, updatedMirror);
       } else if (updatedMirror.kind === 'core.table') {
         this.syncTableBlock(rec.element, updatedMirror);
+      } else if (updatedMirror.kind === 'core.code') {
+        this.renderBlockInlineContent(rec);
       }
       return;
     }
@@ -764,7 +772,11 @@ export class DomRenderer {
         },
       };
       // Fast single-text-node in-place characterData edit when formatting hasn't changed (`ADR-W07`)
+      const isHighlightedCode =
+        rec.mirror.kind === 'core.code' &&
+        String(rec.mirror.attrs?.codeLanguage ?? rec.mirror.attrs?.language ?? 'plain') !== 'plain';
       if (
+        !isHighlightedCode &&
         rec.runs.length === 1 &&
         rec.runs[0]!.kind === 'text' &&
         rec.runs[0]!.domNode.nodeType === 3 &&
@@ -1089,6 +1101,19 @@ export class DomRenderer {
       el.removeAttribute('data-ravz-callout-tone');
     }
 
+    const blockTextColor = node.attrs?.blockTextColor ?? node.attrs?.text_color;
+    if (typeof blockTextColor === 'string' && blockTextColor.length > 0) {
+      el.setAttribute('data-ravz-block-color', blockTextColor);
+    } else {
+      el.removeAttribute('data-ravz-block-color');
+    }
+    const blockBgColor = node.attrs?.blockBackgroundColor ?? node.attrs?.background_color;
+    if (typeof blockBgColor === 'string' && blockBgColor.length > 0) {
+      el.setAttribute('data-ravz-block-bg', blockBgColor);
+    } else {
+      el.removeAttribute('data-ravz-block-bg');
+    }
+
     if (this.selectedBlockIds.has(id)) {
       el.setAttribute(DOM_CONTRACT_ATTRIBUTES.selected, 'true');
     } else {
@@ -1215,11 +1240,35 @@ export class DomRenderer {
       ctrl.textContent = collapsed ? '▸' : '▾';
     } else if (desiredControlKind === 'callout-icon') {
       ctrl.setAttribute('aria-hidden', 'true');
-      const iconText =
-        typeof node.attrs?.calloutIcon === 'string' && node.attrs.calloutIcon.length > 0
-          ? node.attrs.calloutIcon
-          : '💡';
-      ctrl.textContent = iconText;
+      const customIcon =
+        typeof node.attrs?.calloutIcon === 'string' && node.attrs.calloutIcon.trim().length > 0
+          ? node.attrs.calloutIcon.trim()
+          : '';
+      if (customIcon && customIcon !== '💡') {
+        ctrl.textContent = customIcon;
+      } else {
+        while (ctrl.firstChild) ctrl.removeChild(ctrl.firstChild);
+        const svgNs = 'http://www.w3.org/2000/svg';
+        const svg = this.opts.doc.createElementNS(svgNs, 'svg');
+        svg.setAttribute('width', '18');
+        svg.setAttribute('height', '18');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const p1 = this.opts.doc.createElementNS(svgNs, 'path');
+        p1.setAttribute('d', 'M9 18h6');
+        const p2 = this.opts.doc.createElementNS(svgNs, 'path');
+        p2.setAttribute('d', 'M10 22h4');
+        const p3 = this.opts.doc.createElementNS(svgNs, 'path');
+        p3.setAttribute('d', 'M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14');
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        svg.appendChild(p3);
+        ctrl.appendChild(svg);
+      }
     } else if (desiredControlKind === 'code-header') {
       const rawLang = node.attrs?.codeLanguage ?? node.attrs?.language;
       const currentLang = typeof rawLang === 'string' && rawLang.length > 0 ? rawLang : 'plain';
@@ -1418,6 +1467,49 @@ export class DomRenderer {
     for (const d of this.decorationsById.values()) {
       if (d.blockId === record.blockId && d.end > d.start) {
         blockDecs.push(d);
+      }
+    }
+
+    // Colorful zero-dependency multi-language syntax highlighting for `core.code` blocks
+    if (record.mirror.kind === 'core.code') {
+      const rawLang = record.mirror.attrs?.codeLanguage ?? record.mirror.attrs?.language;
+      const lang = typeof rawLang === 'string' && rawLang.length > 0 ? rawLang : 'plain';
+      if (lang !== 'plain') {
+        const fullCode = rawRuns.map((r) => (r.hardBreak ? '\n' : r.text ?? '')).join('');
+        const tokens = tokenizeCode(fullCode, lang);
+        if (tokens.length > 0) {
+          const domSpans: RunDomSpan[] = [];
+          let cursor = 0;
+          for (const tok of tokens) {
+            if (tok.start > cursor) {
+              const gap = fullCode.slice(cursor, tok.start);
+              const tn = this.opts.doc.createTextNode(gap);
+              slot.appendChild(tn);
+              domSpans.push({ kind: 'text', domNode: tn, startUtf16: cursor, endUtf16: tok.start, text: gap });
+            }
+            const seg = fullCode.slice(tok.start, tok.end);
+            const tn = this.opts.doc.createTextNode(seg);
+            const span = this.opts.doc.createElement('span');
+            span.setAttribute('data-ravz-syntax', tok.kind);
+            span.appendChild(tn);
+            slot.appendChild(span);
+            domSpans.push({ kind: 'text', domNode: tn, startUtf16: tok.start, endUtf16: tok.end, text: seg });
+            cursor = tok.end;
+          }
+          if (cursor < fullCode.length) {
+            const tail = fullCode.slice(cursor);
+            const tn = this.opts.doc.createTextNode(tail);
+            slot.appendChild(tn);
+            domSpans.push({ kind: 'text', domNode: tn, startUtf16: cursor, endUtf16: fullCode.length, text: tail });
+          }
+          record.fillerBr = null;
+          record.element.removeAttribute(DOM_CONTRACT_ATTRIBUTES.empty);
+          record.runs = domSpans;
+          record.totalUtf16Len = fullCode.length;
+          this.syncAutoBlockDirection(record.element, record.mirror, fullCode);
+          this.index.set(record);
+          return;
+        }
       }
     }
 
