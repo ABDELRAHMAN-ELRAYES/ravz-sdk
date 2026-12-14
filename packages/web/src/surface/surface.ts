@@ -29,6 +29,7 @@ import { createIslandController, isInsideIslandBoundary, type IslandHostAdapter 
 import { DomRenderer, type AssetResolver } from '../renderer/dom-renderer';
 import { sanitizeLinkUrl, type UrlSecurityPolicy } from '../security/url-policy';
 import { SelectionSynchronizer } from '../selection/sync';
+import { attachTableController } from '../table/table-controller';
 import { createTelemetryRecorder, type TelemetryOptions } from '../telemetry/marks';
 
 /** @public */
@@ -341,6 +342,7 @@ export function createSurface(
       isReadOnly: () => currentReadOnly,
       isComposing: () => compositionCtrl.isComposing,
       getSelection: () => selectionSync.currentEngineSelection,
+      flushSelection: () => selectionSync.flushPendingSelectionFromDom(),
       tabPolicy: options.tabPolicy,
       onFocusToolbar: options.onFocusToolbar,
       onEscapeSurface: options.onEscapeSurface,
@@ -370,6 +372,15 @@ export function createSurface(
       onAfterCommit: syncSelectionAfterCommit,
     });
 
+    const detachTable = attachTableController({
+      doc,
+      surfaceEl,
+      editor,
+      renderer,
+      isReadOnly: () => currentReadOnly,
+      trackListener: internalLedger ? (label) => internalLedger.acquire('listener', label) : undefined,
+    });
+
     // Synchronous ClipboardEvent listeners (`copy`, `cut`, `paste`, §7.5) & Link click policy (`§12.3.2`)
     const extraListenerReleases: Array<() => void> = [];
     const bindSurfaceEvent = <K extends keyof HTMLElementEventMap>(
@@ -386,11 +397,13 @@ export function createSurface(
 
     bindSurfaceEvent('copy', (ev: ClipboardEvent) => {
       if (isInsideIslandBoundary(ev.target as Node | null, surfaceEl)) return;
+      selectionSync.flushPendingSelectionFromDom();
       handleClipboardCopyOrCut(ev, false, editor, clipboardRegistry, currentReadOnly, emitDiagnostic);
     });
 
     bindSurfaceEvent('cut', (ev: ClipboardEvent) => {
       if (isInsideIslandBoundary(ev.target as Node | null, surfaceEl)) return;
+      selectionSync.flushPendingSelectionFromDom();
       handleClipboardCopyOrCut(ev, true, editor, clipboardRegistry, currentReadOnly, emitDiagnostic);
       syncSelectionAfterCommit();
     });
@@ -409,70 +422,6 @@ export function createSurface(
       if (intent) {
         editor.dispatchIntent(intent);
         syncSelectionAfterCommit();
-      }
-    });
-
-    const commitTableCellElement = (cellEl: HTMLElement): void => {
-      if (currentReadOnly) return;
-      const blockId = cellEl.getAttribute('data-ravz-table-block-id');
-      const rowIdx = Number(cellEl.getAttribute('data-ravz-table-row') ?? '-1');
-      const colIdx = Number(cellEl.getAttribute('data-ravz-table-col') ?? '-1');
-      if (!blockId || rowIdx < 0 || colIdx < 0) return;
-      const rec = renderer.index.get(blockId);
-      const grid = rec?.mirror.tableGrid as
-        | {
-            colCount?: number;
-            hasHeaderRow?: boolean;
-            rows?: readonly { cells?: readonly { text?: string }[] }[];
-          }
-        | null
-        | undefined;
-      if (!grid || !Array.isArray(grid.rows) || rowIdx >= grid.rows.length) return;
-      const nextText =
-        cellEl.tagName.toLowerCase() === 'input'
-          ? (cellEl as HTMLInputElement).value
-          : (cellEl.textContent ?? '');
-      const currentRows: string[][] = grid.rows.map((r) =>
-        (r.cells ?? []).map((c: { text?: string }) => String(c.text ?? '')),
-      );
-      if (currentRows[rowIdx]?.[colIdx] === nextText) return;
-      if (!currentRows[rowIdx] || colIdx >= currentRows[rowIdx]!.length) return;
-      currentRows[rowIdx]![colIdx] = nextText;
-      editor.dispatch(
-        commands.updateBlockProperties(blockId, {
-          columns: Number(grid.colCount ?? currentRows[0]?.length ?? 1),
-          has_header_row: grid.hasHeaderRow === true,
-          rows: currentRows,
-        }),
-      );
-    };
-
-    bindSurfaceEvent('focusout', (ev: FocusEvent) => {
-      const target = ev.target as HTMLElement | null;
-      if (!target || typeof target.closest !== 'function') return;
-      const cellEl = target.closest('[data-ravz-table-cell="true"]') as HTMLElement | null;
-      if (cellEl && surfaceEl.contains(cellEl)) {
-        commitTableCellElement(cellEl);
-      }
-    });
-
-    bindSurfaceEvent('keydown', (ev: KeyboardEvent) => {
-      const target = ev.target as HTMLElement | null;
-      if (!target || typeof target.closest !== 'function') return;
-      const cellEl = target.closest('[data-ravz-table-cell="true"]') as HTMLElement | null;
-      if (!cellEl || !surfaceEl.contains(cellEl)) return;
-      if (ev.key === 'Tab' || (ev.key === 'Enter' && !ev.shiftKey)) {
-        ev.preventDefault();
-        commitTableCellElement(cellEl);
-        const tableEl = cellEl.closest('table');
-        if (!tableEl) return;
-        const cells = Array.from(tableEl.querySelectorAll('[data-ravz-table-cell="true"]')) as HTMLElement[];
-        const idx = cells.indexOf(cellEl);
-        if (idx >= 0) {
-          const nextIdx = ev.key === 'Tab' && ev.shiftKey ? idx - 1 : idx + 1;
-          const nextCell = cells[nextIdx];
-          if (nextCell) nextCell.focus();
-        }
       }
     });
 
@@ -578,44 +527,6 @@ export function createSurface(
           if (kind === 'toggle-disclosure') {
             ev.preventDefault();
             editor.dispatch(commands.toggleCollapse(blockId));
-            return;
-          }
-          if (kind === 'table-add-col' || kind === 'table-add-row') {
-            ev.preventDefault();
-            const rec = renderer.index.get(blockId);
-            const grid = rec?.mirror.tableGrid as
-              | {
-                  colCount?: number;
-                  hasHeaderRow?: boolean;
-                  rows?: readonly { cells?: readonly { text?: string }[] }[];
-                }
-              | null
-              | undefined;
-            if (grid && Array.isArray(grid.rows) && grid.rows.length > 0) {
-              const rows: string[][] = grid.rows.map((r) =>
-                (r.cells ?? []).map((c: { text?: string }) => String(c.text ?? '')),
-              );
-              const cols = Number(grid.colCount ?? rows[0]?.length ?? 1);
-              if (kind === 'table-add-col' && cols < 32) {
-                const nextRows = rows.map((r) => [...r, '']);
-                editor.dispatch(
-                  commands.updateBlockProperties(blockId, {
-                    columns: cols + 1,
-                    has_header_row: grid.hasHeaderRow === true,
-                    rows: nextRows,
-                  }),
-                );
-              } else if (kind === 'table-add-row' && rows.length < 512) {
-                const nextRows = [...rows, Array.from({ length: cols }, () => '')];
-                editor.dispatch(
-                  commands.updateBlockProperties(blockId, {
-                    columns: cols,
-                    has_header_row: grid.hasHeaderRow === true,
-                    rows: nextRows,
-                  }),
-                );
-              }
-            }
             return;
           }
         }
@@ -770,6 +681,7 @@ export function createSurface(
         relStore();
         for (const rel of extraListenerReleases) rel();
         extraListenerReleases.length = 0;
+        detachTable();
         detachDnd();
         detachKeyboard();
         detachBeforeInput();
