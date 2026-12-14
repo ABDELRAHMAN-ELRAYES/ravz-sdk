@@ -94,8 +94,6 @@ jobs:
 
   ios-xcframework:
     name: iOS XCFramework & SwiftPM Conformance
-    # Temporarily disabled due to GitHub-hosted macos-latest runner capacity outages.
-    if: false
     runs-on: macos-latest
     steps:
       - name: Checkout repository
