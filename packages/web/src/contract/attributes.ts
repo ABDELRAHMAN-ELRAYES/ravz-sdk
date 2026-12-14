@@ -96,7 +96,7 @@ export function resolveBlockTagName(kind: string, role: string, attrs: Readonly<
   if (kind === 'core.code' || role === 'block.code') return 'pre';
   if (kind === 'core.divider' || role === 'block.divider') return 'hr';
   if (kind === 'core.image' || role === 'block.image') return 'figure';
-  if (kind === 'core.table' || role === 'block.table') return 'table';
+  if (kind === 'core.table' || role === 'block.table') return 'div';
   if (kind === 'core.table_row' || role === 'block.table_row') return 'tr';
   if (kind === 'core.table_cell' || role === 'block.table_cell') {
     return attrs.header === true ? 'th' : 'td';
@@ -132,6 +132,7 @@ export function resolveInlineRoleTag(role: string): {
     case 'highlight':
       return { tag: 'mark', markName: 'highlight' };
     case 'inline.text_color':
+    case 'inline.textColor':
     case 'textColor':
       return { tag: 'span', markName: 'textColor' };
     default:
