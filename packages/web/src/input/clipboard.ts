@@ -12,6 +12,7 @@
 
 import { commands, intents, type IntentPayload, type RavzCoreEditor } from '@ravz/core';
 import { cloneNullProtoRecord } from '../security/url-policy';
+import { htmlClipboardCodec } from './html-clipboard';
 
 /** @public */
 export const RAVZ_SLICE_MIME = 'application/x-ravz-slice+json' as const;
@@ -83,6 +84,7 @@ export class ClipboardCodecRegistry {
     this.codecs = Object.freeze([
       nativeSliceClipboardCodec,
       ...(customCodecs ?? []),
+      htmlClipboardCodec,
       plainTextClipboardCodec,
     ]);
     this.maxBytes = maxBytes;
