@@ -29,6 +29,7 @@ import {
 import type { IslandController } from '../islands/host';
 import { sanitizeAssetUrl, sanitizeLinkUrl, type UrlSecurityPolicy } from '../security/url-policy';
 import { tokenizeCode } from '../syntax/tokenizer';
+import { renderTableBlock } from '../table/table-view';
 import { DomBlockIndex, type BlockDomRecord, type RunDomSpan } from './index-map';
 
 /** @public */
@@ -150,26 +151,6 @@ function formatWireListMarker(
     return `${ord}.`;
   }
   return null;
-}
-
-interface WireTableGridCell {
-  readonly slotIndex: number;
-  readonly text: string;
-  readonly pos?: { readonly rowIndex?: number; readonly colIndex?: number; readonly isHeaderRow?: boolean };
-}
-
-interface WireTableGridRow {
-  readonly rowIndex: number;
-  readonly isHeaderRow: boolean;
-  readonly cells: readonly WireTableGridCell[];
-}
-
-interface WireTableGrid {
-  readonly rowCount: number;
-  readonly colCount: number;
-  readonly hasHeaderRow: boolean;
-  readonly degradedFallback?: boolean;
-  readonly rows: readonly WireTableGridRow[];
 }
 
 const CODE_LANGUAGES: ReadonlyArray<readonly [string, string]> = Object.freeze([
@@ -1339,90 +1320,20 @@ export class DomRenderer {
   }
 
   private syncTableBlock(el: HTMLElement, node: RenderBlockMirror): void {
-    el.contentEditable = 'false';
-    const grid = node.tableGrid as WireTableGrid | null | undefined;
+    // Never rebuild a table while a pointer gesture (resize / extend / reorder) owns its live preview.
+    // The gesture calls `refreshTableBlock` when it commits or cancels.
+    const inner = el.querySelector('[data-ravz-table-inner="true"]');
+    if (inner?.getAttribute('data-ravz-table-gesture') === 'active') return;
+    renderTableBlock(this.opts.doc, el, node);
+  }
 
-    // Preserve active cell focus if user is currently typing inside a cell of this table
-    const activeEl = this.opts.doc.activeElement as HTMLElement | null;
-    let activeCellKey: string | null = null;
-    if (activeEl && el.contains(activeEl) && activeEl.hasAttribute('data-ravz-table-cell')) {
-      activeCellKey = `${activeEl.getAttribute('data-ravz-table-row')}:${activeEl.getAttribute('data-ravz-table-col')}`;
-    }
-
-    while (el.firstChild) {
-      el.removeChild(el.firstChild);
-    }
-
-    if (!grid || !Array.isArray(grid.rows) || grid.rows.length === 0) {
-      return;
-    }
-
-    const headRows = grid.rows.filter((r) => r.isHeaderRow);
-    const bodyRows = grid.rows.filter((r) => !r.isHeaderRow);
-    const isEditable = node.editable !== false;
-
-    const buildRow = (row: WireTableGridRow): HTMLTableRowElement => {
-      const tr = this.opts.doc.createElement('tr');
-      for (const cell of row.cells) {
-        const colIdx = cell.pos?.colIndex ?? cell.slotIndex;
-        const cellTag = row.isHeaderRow ? 'th' : 'td';
-        const td = this.opts.doc.createElement(cellTag);
-        const inputEl = this.opts.doc.createElement('input');
-        inputEl.type = 'text';
-        inputEl.setAttribute('data-ravz-table-cell', 'true');
-        inputEl.setAttribute('data-ravz-table-block-id', String(node.id));
-        inputEl.setAttribute('data-ravz-table-row', String(row.rowIndex));
-        inputEl.setAttribute('data-ravz-table-col', String(colIdx));
-        inputEl.setAttribute(DOM_CONTRACT_ATTRIBUTES.island, 'core.table.cell');
-        inputEl.readOnly = !isEditable;
-        inputEl.setAttribute('aria-label', `Row ${row.rowIndex + 1}, Column ${colIdx + 1}`);
-        inputEl.value = cell.text ?? '';
-        td.appendChild(inputEl);
-        tr.appendChild(td);
-      }
-      return tr;
-    };
-
-    if (headRows.length > 0) {
-      const thead = this.opts.doc.createElement('thead');
-      for (const r of headRows) thead.appendChild(buildRow(r));
-      el.appendChild(thead);
-    }
-    const tbody = this.opts.doc.createElement('tbody');
-    for (const r of bodyRows) tbody.appendChild(buildRow(r));
-    el.appendChild(tbody);
-
-    if (isEditable) {
-      const cap = this.opts.doc.createElement('caption');
-      cap.setAttribute('data-ravz-table-edge-controls', 'true');
-      cap.setAttribute(DOM_CONTRACT_ATTRIBUTES.island, 'core.table.controls');
-
-      const addColBtn = this.opts.doc.createElement('button');
-      addColBtn.type = 'button';
-      addColBtn.setAttribute('data-ravz-block-control', 'table-add-col');
-      addColBtn.setAttribute('aria-label', 'Add column');
-      addColBtn.setAttribute('title', 'Add column');
-      addColBtn.textContent = '+';
-      cap.appendChild(addColBtn);
-
-      const addRowBtn = this.opts.doc.createElement('button');
-      addRowBtn.type = 'button';
-      addRowBtn.setAttribute('data-ravz-block-control', 'table-add-row');
-      addRowBtn.setAttribute('aria-label', 'Add row');
-      addRowBtn.setAttribute('title', 'Add row');
-      addRowBtn.textContent = '+';
-      cap.appendChild(addRowBtn);
-
-      el.appendChild(cap);
-    }
-
-    if (activeCellKey) {
-      const [rStr, cStr] = activeCellKey.split(':');
-      const target = el.querySelector(
-        `[data-ravz-table-cell="true"][data-ravz-table-row="${rStr}"][data-ravz-table-col="${cStr}"]`,
-      ) as HTMLElement | null;
-      target?.focus();
-    }
+  /** Re-projects a table block from its current mirror (used after a table gesture ends). */
+  public refreshTableBlock(blockId: string): void {
+    const rec = this.index.get(blockId);
+    if (!rec || rec.mirror.kind !== 'core.table') return;
+    this.withMutationGuard(() => {
+      this.syncTableBlock(rec.element, rec.mirror);
+    });
   }
 
   private syncImageBlock(el: HTMLElement, node: RenderBlockMirror): void {
