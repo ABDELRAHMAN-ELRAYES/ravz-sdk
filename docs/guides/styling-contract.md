@@ -80,7 +80,7 @@
 - `data-orientation`
 - `data-placement`
 
-## CSS Custom Properties (`--ravz-*`, 134 total)
+## CSS Custom Properties (`--ravz-*`, 168 total)
 
 | Custom Property | Layer | Category | Description |
 | --- | --- | --- | --- |
@@ -90,6 +90,7 @@
 | `--ravz-accent-subtle` | semantic | color | Tinted royal-purple background for selected/pressed toggles and active menu items. |
 | `--ravz-block-gap` | semantic | spacing | Vertical rhythm gap between sibling document blocks. |
 | `--ravz-block-handle-size` | component | sizing | Inline/block size of gutter block-handle buttons. |
+| `--ravz-block-selected-bg` | semantic | color | Soft rounded highlight behind selected block(s). |
 | `--ravz-block-selection-bg` | semantic | color | Whole-block selection highlight background. |
 | `--ravz-body-font-size` | semantic | typography | Document base body font size. |
 | `--ravz-body-line-height` | semantic | typography | Document base body line height. |
@@ -116,6 +117,7 @@
 | `--ravz-dialog-radius` | semantic | radius | Modal dialog border radius. |
 | `--ravz-dialog-shadow` | semantic | shadow | Modal dialog elevation shadow. |
 | `--ravz-divider-color` | semantic | color | Horizontal divider rule color. |
+| `--ravz-drop-indicator` | semantic | color | Horizontal block drag-and-drop insertion indicator line. |
 | `--ravz-dropdown-trigger-bg` | semantic | color | Soft neutral pill background for toolbar dropdown triggers. |
 | `--ravz-editor-padding` | semantic | spacing | Default inline/block padding around the document editing canvas. |
 | `--ravz-focus-ring` | semantic | color | Visible keyboard focus indicator color meeting >=3:1 contrast against adjacent surfaces. |
@@ -137,12 +139,31 @@
 | `--ravz-inline-pad` | semantic | spacing | Inline code and chip padding. |
 | `--ravz-inline-radius` | semantic | radius | Inline code and badge border radius. |
 | `--ravz-link-text` | semantic | color | Hyperlink text color with non-color underline styling. |
+| `--ravz-marquee-bg` | semantic | color | Translucent canvas marquee drag-selection rectangle fill. |
 | `--ravz-menu-min-width` | component | sizing | Minimum inline-size of dropdown and block menus. |
 | `--ravz-menu-padding` | semantic | spacing | Internal padding of dropdown and context menus. |
 | `--ravz-motion-duration-fast` | semantic | motion | Fast control state transition duration (0ms under prefers-reduced-motion). |
 | `--ravz-motion-duration-normal` | semantic | motion | Popover and dialog entrance transition duration (0ms under prefers-reduced-motion). |
 | `--ravz-motion-easing` | semantic | motion | Standard UI transition easing curve. |
 | `--ravz-opacity-disabled` | semantic | opacity | Opacity applied to non-text disabled chrome affordances. |
+| `--ravz-palette-bg-blue` | semantic | color | Semantic blue highlight/background. |
+| `--ravz-palette-bg-brown` | semantic | color | Semantic brown highlight/background. |
+| `--ravz-palette-bg-gray` | semantic | color | Semantic gray highlight/background. |
+| `--ravz-palette-bg-green` | semantic | color | Semantic green highlight/background. |
+| `--ravz-palette-bg-orange` | semantic | color | Semantic orange highlight/background. |
+| `--ravz-palette-bg-pink` | semantic | color | Semantic pink highlight/background. |
+| `--ravz-palette-bg-purple` | semantic | color | Semantic purple highlight/background. |
+| `--ravz-palette-bg-red` | semantic | color | Semantic red highlight/background. |
+| `--ravz-palette-bg-yellow` | semantic | color | Semantic yellow highlight/background. |
+| `--ravz-palette-text-blue` | semantic | color | Semantic blue text color. |
+| `--ravz-palette-text-brown` | semantic | color | Semantic brown text color. |
+| `--ravz-palette-text-gray` | semantic | color | Semantic gray text color. |
+| `--ravz-palette-text-green` | semantic | color | Semantic green text color. |
+| `--ravz-palette-text-orange` | semantic | color | Semantic orange text color. |
+| `--ravz-palette-text-pink` | semantic | color | Semantic pink text color. |
+| `--ravz-palette-text-purple` | semantic | color | Semantic purple text color. |
+| `--ravz-palette-text-red` | semantic | color | Semantic red text color. |
+| `--ravz-palette-text-yellow` | semantic | color | Semantic yellow text color. |
 | `--ravz-panel-width` | semantic | sizing | Default width of optional outline and insert side panels. |
 | `--ravz-paragraph-spacing` | semantic | spacing | Paragraph block-end spacing. |
 | `--ravz-popover-max-width` | component | sizing | Maximum inline-size of link and contextual popovers. |
@@ -183,7 +204,20 @@
 | `--ravz-surface-overlay` | semantic | color | Modal dialog and floating overlay background surface. |
 | `--ravz-surface-radius` | semantic | radius | Editor shell, menu, and popover border radius. |
 | `--ravz-surface-raised` | semantic | color | Elevated chrome surface for toolbars, popovers, and menus. |
+| `--ravz-syntax-attr` | semantic | color | Code syntax attribute token. |
+| `--ravz-syntax-comment` | semantic | color | Code syntax comment token. |
+| `--ravz-syntax-function` | semantic | color | Code syntax function token. |
+| `--ravz-syntax-keyword` | semantic | color | Code syntax keyword token. |
+| `--ravz-syntax-macro` | semantic | color | Code syntax macro/preprocessor token. |
+| `--ravz-syntax-number` | semantic | color | Code syntax numeric literal token. |
+| `--ravz-syntax-operator` | semantic | color | Code syntax operator token. |
+| `--ravz-syntax-property` | semantic | color | Code syntax property key token. |
+| `--ravz-syntax-punctuation` | semantic | color | Code syntax punctuation token. |
+| `--ravz-syntax-string` | semantic | color | Code syntax string literal token. |
+| `--ravz-syntax-tag` | semantic | color | Code syntax HTML/CSS tag token. |
+| `--ravz-syntax-type` | semantic | color | Code syntax type token. |
 | `--ravz-table-border` | semantic | color | Table cell and grid border color. |
+| `--ravz-table-handle-bg` | semantic | color | Table column and row pill handle fill. |
 | `--ravz-table-header-bg` | semantic | color | Table header row background. |
 | `--ravz-target-min-coarse` | semantic | sizing | Minimum interactive target size for coarse touch pointers (44px). |
 | `--ravz-target-min-fine` | semantic | sizing | Minimum interactive target size for fine pointers (>=24px WCAG 2.5.8 AA). |
