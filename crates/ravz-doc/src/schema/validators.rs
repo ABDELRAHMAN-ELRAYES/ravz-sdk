@@ -1,4 +1,4 @@
-use crate::richtext::{validate_safe_url, InlineAttrValue, InlineAttrs};
+use crate::richtext::{validate_safe_color_token, validate_safe_url, InlineAttrValue, InlineAttrs};
 
 use crate::model::block::{MediaRef, PropertyMap, PropertyValue};
 use crate::model::error::DocumentError;
@@ -23,6 +23,33 @@ fn reject_unknown_keys(
     Ok(())
 }
 
+fn validate_optional_block_colors(
+    type_id: &'static str,
+    props: &PropertyMap,
+) -> Result<(), DocumentError> {
+    for key in ["text_color", "background_color"] {
+        match props.get(key) {
+            None | Some(PropertyValue::Null) => {}
+            Some(PropertyValue::String(s)) if s.is_empty() => {}
+            Some(PropertyValue::String(s)) => {
+                validate_safe_color_token(s).map_err(|_| DocumentError::InvalidProperty {
+                    type_id: type_id.to_owned(),
+                    property: key.to_owned(),
+                    reason: "color must be a safe token or hex color",
+                })?;
+            }
+            _ => {
+                return Err(DocumentError::InvalidProperty {
+                    type_id: type_id.to_owned(),
+                    property: key.to_owned(),
+                    reason: "color property must be a string or null",
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
 #[derive(Debug)]
 pub(super) struct EmptyPropertyValidator {
     pub type_id: &'static str,
@@ -34,7 +61,8 @@ impl PropertyValidator for EmptyPropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(self.type_id, props, &[])
+        reject_unknown_keys(self.type_id, props, &["text_color", "background_color"])?;
+        validate_optional_block_colors(self.type_id, props)
     }
 }
 
@@ -49,7 +77,12 @@ impl PropertyValidator for HeadingPropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::HEADING, props, &["level"])?;
+        reject_unknown_keys(
+            builtin::HEADING,
+            props,
+            &["level", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::HEADING, props)?;
         match props.get("level") {
             Some(PropertyValue::Int(1..=3)) => Ok(()),
             _ => Err(DocumentError::InvalidProperty {
@@ -70,7 +103,12 @@ impl PropertyValidator for NumberedListPropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::NUMBERED_LIST_ITEM, props, &["start"])?;
+        reject_unknown_keys(
+            builtin::NUMBERED_LIST_ITEM,
+            props,
+            &["start", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::NUMBERED_LIST_ITEM, props)?;
         match props.get("start") {
             None | Some(PropertyValue::Null) => Ok(()),
             Some(PropertyValue::Int(n)) if *n >= 1 && *n <= i64::from(u32::MAX) => Ok(()),
@@ -94,7 +132,12 @@ impl PropertyValidator for TodoPropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::TODO_ITEM, props, &["checked"])?;
+        reject_unknown_keys(
+            builtin::TODO_ITEM,
+            props,
+            &["checked", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::TODO_ITEM, props)?;
         match props.get("checked") {
             Some(PropertyValue::Bool(_)) => Ok(()),
             _ => Err(DocumentError::InvalidProperty {
@@ -117,7 +160,12 @@ impl PropertyValidator for CalloutPropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::CALLOUT, props, &["icon", "tone"])?;
+        reject_unknown_keys(
+            builtin::CALLOUT,
+            props,
+            &["icon", "tone", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::CALLOUT, props)?;
         match props.get("tone") {
             Some(PropertyValue::String(s)) if !s.trim().is_empty() => {}
             _ => {
@@ -151,7 +199,12 @@ impl PropertyValidator for TogglePropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::TOGGLE, props, &["collapsed_default"])?;
+        reject_unknown_keys(
+            builtin::TOGGLE,
+            props,
+            &["collapsed_default", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::TOGGLE, props)?;
         match props.get("collapsed_default") {
             Some(PropertyValue::Bool(_)) => Ok(()),
             _ => Err(DocumentError::InvalidProperty {
@@ -313,7 +366,12 @@ impl PropertyValidator for CodePropertyValidator {
     }
 
     fn validate(&self, props: &PropertyMap) -> Result<(), DocumentError> {
-        reject_unknown_keys(builtin::CODE, props, &["language", "caption"])?;
+        reject_unknown_keys(
+            builtin::CODE,
+            props,
+            &["language", "caption", "text_color", "background_color"],
+        )?;
+        validate_optional_block_colors(builtin::CODE, props)?;
         let _ = extract_opt_string(builtin::CODE, props, "caption")?;
         match props.get("language") {
             Some(PropertyValue::String(_)) => Ok(()),
@@ -403,7 +461,16 @@ impl PropertyValidator for TablePropertyValidator {
         reject_unknown_keys(
             builtin::TABLE,
             props,
-            &["columns", "has_header_row", "rows"],
+            &[
+                "columns",
+                "has_header_row",
+                "rows",
+                "column_widths",
+                "column_alignments",
+                "column_valignments",
+                "column_colors",
+                "row_colors",
+            ],
         )?;
         let cols = match props.get("columns") {
             Some(PropertyValue::Int(c))
@@ -465,6 +532,109 @@ impl PropertyValidator for TablePropertyValidator {
                         property: "rows".to_owned(),
                         reason: "table cell value must be a string",
                     });
+                }
+            }
+        }
+        if let Some(PropertyValue::List(widths)) = props.get("column_widths") {
+            if widths.len() != cols {
+                return Err(DocumentError::InvalidProperty {
+                    type_id: builtin::TABLE.to_owned(),
+                    property: "column_widths".to_owned(),
+                    reason: "column_widths length must match columns",
+                });
+            }
+            for w in widths {
+                match w {
+                    PropertyValue::Int(px) if (60..=1200).contains(px) => {}
+                    _ => {
+                        return Err(DocumentError::InvalidProperty {
+                            type_id: builtin::TABLE.to_owned(),
+                            property: "column_widths".to_owned(),
+                            reason: "each column width must be an integer in 60..=1200",
+                        });
+                    }
+                }
+            }
+        }
+        if let Some(PropertyValue::List(aligns)) = props.get("column_alignments") {
+            if aligns.len() != cols {
+                return Err(DocumentError::InvalidProperty {
+                    type_id: builtin::TABLE.to_owned(),
+                    property: "column_alignments".to_owned(),
+                    reason: "column_alignments length must match columns",
+                });
+            }
+            for a in aligns {
+                match a {
+                    PropertyValue::String(s)
+                        if matches!(s.as_str(), "left" | "center" | "right") => {}
+                    _ => {
+                        return Err(DocumentError::InvalidProperty {
+                            type_id: builtin::TABLE.to_owned(),
+                            property: "column_alignments".to_owned(),
+                            reason: "column alignment must be 'left', 'center', or 'right'",
+                        });
+                    }
+                }
+            }
+        }
+        if let Some(PropertyValue::List(valigns)) = props.get("column_valignments") {
+            if valigns.len() != cols {
+                return Err(DocumentError::InvalidProperty {
+                    type_id: builtin::TABLE.to_owned(),
+                    property: "column_valignments".to_owned(),
+                    reason: "column_valignments length must match columns",
+                });
+            }
+            for a in valigns {
+                match a {
+                    PropertyValue::String(s)
+                        if matches!(s.as_str(), "top" | "middle" | "bottom") => {}
+                    _ => {
+                        return Err(DocumentError::InvalidProperty {
+                            type_id: builtin::TABLE.to_owned(),
+                            property: "column_valignments".to_owned(),
+                            reason:
+                                "column vertical alignment must be 'top', 'middle', or 'bottom'",
+                        });
+                    }
+                }
+            }
+        }
+        for (key, expected_len) in [("column_colors", cols), ("row_colors", rows.len())] {
+            if let Some(PropertyValue::List(entries)) = props.get(key) {
+                if entries.len() != expected_len {
+                    return Err(DocumentError::InvalidProperty {
+                        type_id: builtin::TABLE.to_owned(),
+                        property: key.to_owned(),
+                        reason: "table color metadata length must match axis count",
+                    });
+                }
+                for entry in entries {
+                    let PropertyValue::String(raw) = entry else {
+                        return Err(DocumentError::InvalidProperty {
+                            type_id: builtin::TABLE.to_owned(),
+                            property: key.to_owned(),
+                            reason: "table color metadata entries must be strings",
+                        });
+                    };
+                    if !raw.is_empty() {
+                        for part in raw.split('|') {
+                            let token = part
+                                .strip_prefix("text:")
+                                .or_else(|| part.strip_prefix("bg:"))
+                                .unwrap_or(part);
+                            if !token.is_empty() {
+                                validate_safe_color_token(token).map_err(|_| {
+                                    DocumentError::InvalidProperty {
+                                        type_id: builtin::TABLE.to_owned(),
+                                        property: key.to_owned(),
+                                        reason: "invalid table color token",
+                                    }
+                                })?;
+                            }
+                        }
+                    }
                 }
             }
         }
