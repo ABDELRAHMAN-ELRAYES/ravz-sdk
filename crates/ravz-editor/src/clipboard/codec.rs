@@ -325,6 +325,35 @@ fn decode_marks(val: &JsonValue) -> Result<MarkSet, EditorError> {
     Ok(MarkSet::from_vec_normalized(vec))
 }
 
+fn decode_prop_value(k: &str, v: &JsonValue, depth: usize) -> Result<PropertyValue, EditorError> {
+    if depth > 8 {
+        return Err(EditorError::ClipboardMalformedSlice {
+            reason: format!("nested property depth exceeded for key {k:?}"),
+        });
+    }
+    match v {
+        JsonValue::Null => Ok(PropertyValue::Null),
+        JsonValue::Bool(b) => Ok(PropertyValue::Bool(*b)),
+        JsonValue::Int(i) => Ok(PropertyValue::Int(*i)),
+        JsonValue::Float(f) => Ok(PropertyValue::Float(*f)),
+        JsonValue::String(s) => Ok(PropertyValue::String(s.clone())),
+        JsonValue::Array(items) => {
+            let mut list = Vec::with_capacity(items.len());
+            for item in items {
+                list.push(decode_prop_value(k, item, depth + 1)?);
+            }
+            Ok(PropertyValue::List(list))
+        }
+        JsonValue::Object(map) => {
+            let mut m = BTreeMap::new();
+            for (mk, mv) in map {
+                m.insert(mk.clone(), decode_prop_value(mk, mv, depth + 1)?);
+            }
+            Ok(PropertyValue::Map(m))
+        }
+    }
+}
+
 fn decode_props(val: &JsonValue) -> Result<PropertyMap, EditorError> {
     let obj = val
         .as_object()
@@ -333,19 +362,7 @@ fn decode_props(val: &JsonValue) -> Result<PropertyMap, EditorError> {
         })?;
     let mut out = BTreeMap::new();
     for (k, v) in obj {
-        let pv = match v {
-            JsonValue::Null => PropertyValue::Null,
-            JsonValue::Bool(b) => PropertyValue::Bool(*b),
-            JsonValue::Int(i) => PropertyValue::Int(*i),
-            JsonValue::Float(f) => PropertyValue::Float(*f),
-            JsonValue::String(s) => PropertyValue::String(s.clone()),
-            _ => {
-                return Err(EditorError::ClipboardMalformedSlice {
-                    reason: format!("unsupported nested property value for key {k:?}"),
-                });
-            }
-        };
-        out.insert(k.clone(), pv);
+        out.insert(k.clone(), decode_prop_value(k, v, 0)?);
     }
     Ok(out)
 }
