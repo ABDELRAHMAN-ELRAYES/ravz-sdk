@@ -147,8 +147,8 @@ async function loadWasmModule(options?: WasmInitOptions): Promise<WebAssembly.Mo
   // Node.js local artifact loader (never executed in browsers when wasmBytes/wasmUrl is passed)
   const fsModuleName = 'node:fs/promises';
   const urlModuleName = 'node:url';
-  const fsMod = (await import(fsModuleName)) as { readFile(p: string): Promise<Uint8Array> };
-  const urlMod = (await import(urlModuleName)) as { fileURLToPath(u: URL): string };
+  const fsMod = (await import(/* @vite-ignore */ fsModuleName)) as { readFile(p: string): Promise<Uint8Array> };
+  const urlMod = (await import(/* @vite-ignore */ urlModuleName)) as { fileURLToPath(u: URL): string };
   const wasmFileUrl = new URL('../wasm/ravz_wasm.wasm', metaUrl);
   const wasmPath = urlMod.fileURLToPath(wasmFileUrl);
   const buf = await fsMod.readFile(wasmPath);
