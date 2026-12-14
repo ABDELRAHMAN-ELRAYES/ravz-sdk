@@ -28,6 +28,7 @@ import {
   defaultFloatingPositionAdapter,
   defaultMenuKeyboardAdapter,
 } from '../internal/overlay-adapters';
+import { registerEscapeLayer } from '../internal/escape-stack';
 import type { FloatingPlacementOption } from '../types';
 import {
   composeEventHandlers,
@@ -122,8 +123,10 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
     const { asChild, children, onClick, onKeyDown, onMouseDown, disabled, ...rest } = props;
 
     const handleMouseDown = composeEventHandlers(onMouseDown, (ev: MouseEvent<HTMLButtonElement>) => {
-      // Preserve editor selection (`§8.3.2`)
-      ev.preventDefault();
+      // Preserve editor selection (`§8.3.2`) unless trigger is draggable (preventDefault cancels HTML5 drag)
+      if (!(rest as { draggable?: boolean }).draggable) {
+        ev.preventDefault();
+      }
     });
 
     const handleClick = composeEventHandlers(onClick, () => {
@@ -249,7 +252,11 @@ export const MenuContent = forwardRef<HTMLDivElement, MenuContentProps>(
       };
 
       doc.addEventListener('pointerdown', onDocPointerDown, true);
+      const releaseEscape = registerEscapeLayer(doc, () => {
+        ctx.setOpen(false, true);
+      });
       return () => {
+        releaseEscape();
         doc.removeEventListener('pointerdown', onDocPointerDown, true);
         if (typeaheadRef.current.timer) {
           clearTimeout(typeaheadRef.current.timer);
