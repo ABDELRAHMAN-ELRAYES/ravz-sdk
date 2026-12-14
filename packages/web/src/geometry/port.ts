@@ -225,14 +225,22 @@ export function createWebGeometryPort(
           cur = cur.parentElement;
         }
       }
-      // Fallback: vertical band search across rendered blocks for gutter hover
+      // Fallback: vertical band search across rendered blocks for gutter hover & inter-block gaps
+      let nearestId: string | null = null;
+      let nearestDist = 28;
       for (const rec of renderer.index.values()) {
         const r = rec.element.getBoundingClientRect();
-        if (clientY >= r.top && clientY <= r.bottom && r.height > 0) {
+        if (r.height <= 0) continue;
+        if (clientY >= r.top && clientY <= r.bottom) {
           return rec.blockId;
         }
+        const dist = clientY < r.top ? r.top - clientY : clientY - r.bottom;
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestId = rec.blockId;
+        }
       }
-      return null;
+      return nearestId;
     },
 
     scrollPositionIntoView(position: WirePosition, options?: ScrollIntoViewOptions): void {
