@@ -23,6 +23,20 @@ export const commands = {
   toggleMark(mark: MarkKindWire): CommandPayload {
     return { name: 'ToggleMark', mark };
   },
+  applyMark(
+    mark:
+      | { readonly kind: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' }
+      | { readonly kind: 'textColor' | 'highlight'; readonly color: string }
+      | { readonly kind: 'link'; readonly href: string; readonly title?: string },
+  ): CommandPayload {
+    return { name: 'ApplyMark', mark } as unknown as CommandPayload;
+  },
+  applyTextColor(color: string): CommandPayload {
+    return { name: 'ApplyMark', mark: { kind: 'textColor', color } } as unknown as CommandPayload;
+  },
+  applyHighlight(color: string): CommandPayload {
+    return { name: 'ApplyMark', mark: { kind: 'highlight', color } } as unknown as CommandPayload;
+  },
   removeMark(mark: MarkKindWire): CommandPayload {
     return { name: 'RemoveMark', mark };
   },
@@ -76,6 +90,18 @@ export const commands = {
       ...(afterSibling !== undefined ? { afterSibling } : {}),
     };
   },
+  moveBlocks(
+    blockIds: readonly string[],
+    newParent?: string | null,
+    afterSibling?: string | null,
+  ): CommandPayload {
+    return {
+      name: 'MoveBlocks',
+      blockIds,
+      ...(newParent !== undefined ? { newParent } : {}),
+      ...(afterSibling !== undefined ? { afterSibling } : {}),
+    } as unknown as CommandPayload;
+  },
   moveBlockUp(blockId: string): CommandPayload {
     return { name: 'MoveBlockUp', blockId };
   },
@@ -95,6 +121,20 @@ export const commands = {
       ...(newProperties !== undefined ? { newProperties } : {}),
       ...(childPolicy !== undefined ? { childPolicy } : {}),
     };
+  },
+  transformBlocks(
+    blockIds: readonly string[],
+    newType: string,
+    newProperties?: Record<string, unknown>,
+    childPolicy?: 'rejectIfDisallowed' | 'liftToParent' | 'cascadeDelete',
+  ): CommandPayload {
+    return {
+      name: 'TransformBlocks',
+      blockIds,
+      newType,
+      ...(newProperties !== undefined ? { newProperties } : {}),
+      ...(childPolicy !== undefined ? { childPolicy } : {}),
+    } as unknown as CommandPayload;
   },
   updateBlockProperties(blockId: string, patch: Record<string, unknown>): CommandPayload {
     return { name: 'UpdateBlockProperties', blockId, patch };

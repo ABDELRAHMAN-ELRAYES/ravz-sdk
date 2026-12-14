@@ -142,6 +142,8 @@ pub enum AttrKey {
     Label,
     Count,
     Flag,
+    BlockTextColor,
+    BlockBackgroundColor,
 }
 
 impl AttrKey {
@@ -173,6 +175,8 @@ impl AttrKey {
         Self::Label,
         Self::Count,
         Self::Flag,
+        Self::BlockTextColor,
+        Self::BlockBackgroundColor,
     ];
 
     #[must_use]
@@ -205,6 +209,8 @@ impl AttrKey {
             Self::Label => "label",
             Self::Count => "count",
             Self::Flag => "flag",
+            Self::BlockTextColor => "blockTextColor",
+            Self::BlockBackgroundColor => "blockBackgroundColor",
         }
     }
 

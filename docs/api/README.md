@@ -7,7 +7,7 @@ Generated directly from `contracts/api/snapshots/`. All `internal` carrier and i
 | Surface | Package | Stable | Experimental | Snapshot Hash |
 | :--- | :--- | ---: | ---: | :--- |
 | [Rust (`ravz-api`)](./rust.md) | `ravz-api` | 51 | 15 | `a63abbb9266b` |
-| [TypeScript (`@ravz/core`)](./typescript.md) | `@ravz/core` | 69 | 13 | `dac37428490c` |
+| [TypeScript (`@ravz/core`)](./typescript.md) | `@ravz/core` | 69 | 13 | `6aa7543e6e16` |
 | [TypeScript Web Adapter (`@ravz/web`)](./typescript_web.md) | `@ravz/web` | 43 | 2 | `1516665f4465` |
 | [TypeScript React Headless (`@ravz/react`)](./typescript_react.md) | `@ravz/react` | 64 | 64 | `938366c521f1` |
 | [Swift (`RavzCore`)](./swift.md) | `RavzCore` | 12 | 0 | `b59d79bd3c16` |
