@@ -72,3 +72,10 @@ During the Phase 5 public API audit, **30 accidental exports and leaky signature
 - **Checklist Verification:**
   - `@ravz/web` (`typescript_web`) promotes proven core contracts (`createSurface`, `DOM_CONTRACT_ATTRIBUTES`, `FUNCTIONAL_STYLE_CONTRACT`, `DEFAULT_ENGLISH_MESSAGES`, `detectWebCapabilities`, `sanitizeLinkUrl`, `sanitizeAssetUrl`, `toFixedPxQ26_6`, `fromFixedPxQ26_6`, `normalizeKeyboardEventToChord`) to `stable` freeze candidate while keeping pluggable codecs/ports/telemetry option types `experimental`. Zero React or `@ravz/wasm` types appear in `.d.ts`.
   - `@ravz/react` (`typescript_react`) promotes `RavzProvider`, `EditorContent`, selector hooks (`useEditor`, `useOptionalEditor`, `useEditorStatus`, `useEditorState`, `useSelection`, `useCommands`, `useCommand`, `useCapabilities`, `useEditorEvent`, `useDiagnostics`, `useUiItems`, `shallowEqual`), `RavzMessagesProvider`, and `Toolbar` primitives (`Toolbar`, `ToolbarGroup`, `ToolbarButton`, `ToolbarToggle`, `ToolbarDropdown`, `ToolbarSeparator`) to `stable` freeze candidate while retaining `ToolbarCustomItem`, `Menu*`, `Dialog*`, `Tooltip*`, `FloatingLayer`, and `SelectionToolbar` in `experimental` (`§14.1.2`). Zero internal wrapper types (`primitives/internal/*`) or `./testing` symbols leak into public `.d.ts`.
+
+### `REV-2026-CORE-002` — Additive Color Mark & Multi-Block Command Builders (`0.1.0`)
+
+- **Date:** 2026-12-14
+- **Classification:** `additive` (pre-1.0 freeze-candidate additive methods on `typescript :: commands`: `applyMark`, `applyTextColor`, `applyHighlight`, `moveBlocks`, `transformBlocks`)
+- **Checklist Verification:**
+  - Exposes existing engine `ApplyMark` (`textColor`, `highlight`), `MoveBlocks`, and `TransformBlocks` commands on `commands` with zero breaking changes to existing method signatures.
