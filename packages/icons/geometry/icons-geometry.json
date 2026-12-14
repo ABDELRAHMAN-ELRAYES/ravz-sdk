@@ -1,6 +1,6 @@
 {
   "generator": "tools/icons-gen/generate.mjs@1.0.0",
-  "inputSha256": "ca4e34b8ee72683b",
+  "inputSha256": "62318bea84f50ab9",
   "contractVersion": 1,
   "grid": 24,
   "strokeWidth": 2,
@@ -1079,7 +1079,7 @@
           "tag": "circle",
           "attrs": {
             "cx": "9",
-            "cy": "12",
+            "cy": "5",
             "r": "1"
           }
         },
@@ -1087,7 +1087,7 @@
           "tag": "circle",
           "attrs": {
             "cx": "9",
-            "cy": "5",
+            "cy": "12",
             "r": "1"
           }
         },
@@ -1103,7 +1103,7 @@
           "tag": "circle",
           "attrs": {
             "cx": "15",
-            "cy": "12",
+            "cy": "5",
             "r": "1"
           }
         },
@@ -1111,7 +1111,7 @@
           "tag": "circle",
           "attrs": {
             "cx": "15",
-            "cy": "5",
+            "cy": "12",
             "r": "1"
           }
         },
