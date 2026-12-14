@@ -75,6 +75,7 @@ import { PageTitle, type PageTitleOptions } from './surfaces/page-title';
 import { InsertPanel, OutlinePanel } from './surfaces/panels';
 import { KitSelectionToolbar } from './surfaces/selection-toolbar';
 import { SlashMenu } from './surfaces/slash-menu';
+import { TableAxisMenu } from './surfaces/table-axis-menu';
 import { TableInsertDialog } from './surfaces/table-controls';
 import {
   applyThemeToElement,
@@ -183,7 +184,7 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const contentContainerRef = useRef<HTMLDivElement | null>(null);
   const contentHandleRef = useRef<EditorContentHandle | null>(null);
-  const rootPortalRef = useRef<HTMLDivElement | null>(null);
+  const [rootPortalEl, setRootPortalEl] = useState<HTMLDivElement | null>(null);
   const appliedCustomVarsRef = useRef<readonly string[]>([]);
 
   const [sizeClass, setSizeClass] = useState<SizeClass>('wide');
@@ -271,8 +272,8 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
   useEffect(() => {
     if (portalMode === 'root') {
       setExternalPortalEl(null);
-      if (rootPortalRef.current) {
-        applyThemeToElement(rootPortalRef.current, themeCtx.theme);
+      if (rootPortalEl) {
+        applyThemeToElement(rootPortalEl, themeCtx.theme);
       }
       return;
     }
@@ -291,7 +292,7 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
       wrapper.remove();
       setExternalPortalEl(null);
     };
-  }, [portalMode, themeCtx.theme, themeCtx.dir]);
+  }, [portalMode, rootPortalEl, themeCtx.theme, themeCtx.dir]);
 
   // Container ResizeObserver for `data-size` fallback (`§7.6`, `§12.5`)
   useEffect(() => {
@@ -415,15 +416,23 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
         ? outerProps.toolbar.placement
         : 'top';
 
+  // Keep floating selection toolbar enabled in block-first mode unless explicitly turned off
   const selectionToolbarConfig =
-    outerProps.toolbar === false
-      ? false
-      : typeof outerProps.toolbar === 'object'
-        ? outerProps.toolbar.selectionToolbar
-        : undefined;
+    typeof outerProps.toolbar === 'object' && outerProps.toolbar.selectionToolbar !== undefined
+      ? outerProps.toolbar.selectionToolbar
+      : undefined;
+
+  // Listen for `Mod+K` link popover shortcut emitted by the surface
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const onOpenLink = (): void => setLinkPopoverOpen(true);
+    root.addEventListener('ravz:open-link-popover', onOpenLink);
+    return () => root.removeEventListener('ravz:open-link-popover', onOpenLink);
+  }, []);
 
   const activePortalTarget: Element | null =
-    portalMode === 'root' ? rootPortalRef.current : externalPortalEl;
+    portalMode === 'root' ? rootPortalEl : externalPortalEl;
 
   const rootStyle: CSSProperties = {
     ...(outerProps.layout?.height !== undefined ? { height: outerProps.layout.height } : {}),
@@ -728,6 +737,15 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
       !isLoading && !isError
         ? createElement(
             ChromeSurfaceBoundary,
+            { surfaceName: 'table-axis-menu', onError: reportError },
+            createElement(TableAxisMenu, {
+              portalContainer: activePortalTarget,
+            }),
+          )
+        : null,
+      !isLoading && !isError
+        ? createElement(
+            ChromeSurfaceBoundary,
             { surfaceName: 'table-dialog', onError: reportError },
             createElement(TableInsertDialog, {
               open: tableDialogOpen,
@@ -750,7 +768,7 @@ function RavzEditorInnerShell(props: InnerShellProps): ReactElement {
     ),
     portalMode === 'root'
       ? createElement('div', {
-          ref: rootPortalRef,
+          ref: setRootPortalEl,
           'data-ravz-portal': 'true',
           'data-ravz-theme': isThemeDefinition(themeCtx.theme) ? themeCtx.theme.extends : themeCtx.theme,
           'data-dir': themeCtx.dir,
