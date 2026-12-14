@@ -1,4 +1,4 @@
-.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm rn-test web-test phase4-bindings-check stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web bench-ext
+.PHONY: check phase0-check zero-dep-audit test lint architecture conformance ffi-asan wasm build-web-packages build-web dev-web rn-test web-test phase4-bindings-check stress release-check release-dry-run bench bench-core bench-ffi bench-rn bench-web bench-ext
 
 check: phase0-check zero-dep-audit lint architecture test conformance ffi-asan wasm rn-test web-test phase4-bindings-check release-check
 
@@ -41,6 +41,14 @@ ffi-asan:
 
 wasm:
 	./tools/build/build-wasm.sh
+
+build-web-packages:
+	./tools/build/build-web-packages.sh
+
+build-web: wasm build-web-packages
+
+dev-web: build-web
+	pnpm --dir apps/example-react-complete dev
 
 web-test: wasm
 	node tools/tokens-gen/generate.mjs --check
