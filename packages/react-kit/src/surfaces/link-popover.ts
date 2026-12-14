@@ -53,18 +53,40 @@ export function LinkPopover(props: LinkPopoverProps): ReactElement | null {
   const [href, setHref] = useState(capabilities.activeLink?.href ?? '');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
   const inputId = useId();
   const errorId = useId();
 
   useEffect(() => {
-    if (open) {
-      setHref(capabilities.activeLink?.href ?? '');
-      setErrorMsg(null);
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
-    }
-  }, [open, capabilities.activeLink?.href]);
+    if (!open) return;
+    setHref(capabilities.activeLink?.href ?? '');
+    setErrorMsg(null);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    const surf = geometry.getSurfaceElement();
+    const doc = surf?.ownerDocument;
+    if (!doc) return;
+    const onDocKeyDown = (ev: globalThis.KeyboardEvent): void => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onOpenChange(false);
+        surf?.focus({ preventScroll: true });
+      }
+    };
+    const onDocPointerDown = (ev: Event): void => {
+      const t = ev.target as Node | null;
+      if (t && popoverRef.current?.contains(t)) return;
+      onOpenChange(false);
+    };
+    doc.addEventListener('keydown', onDocKeyDown, true);
+    doc.addEventListener('pointerdown', onDocPointerDown, true);
+    return () => {
+      doc.removeEventListener('keydown', onDocKeyDown, true);
+      doc.removeEventListener('pointerdown', onDocPointerDown, true);
+    };
+  }, [open, capabilities.activeLink?.href, geometry, onOpenChange]);
 
   const closeAndReturnFocus = (): void => {
     onOpenChange(false);
@@ -120,6 +142,7 @@ export function LinkPopover(props: LinkPopoverProps): ReactElement | null {
     createElement(
       'div',
       {
+        ref: popoverRef,
         role: 'dialog',
         'aria-label': themeCtx.messages['link.title'],
         className: classNames?.['link-popover'],

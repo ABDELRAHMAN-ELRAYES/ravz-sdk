@@ -1,15 +1,11 @@
 "use client";
 
 /**
- * Floating Selection Toolbar (`@ravz/react-kit/src/surfaces/selection-toolbar.ts`, §10.4, ADR-K07).
+ * Redesigned Floating Selection Popup Toolbar with Block Switcher, Inline Marks,
+ * Link Action, and Color/Highlight Swatch Popover (`@ravz/react-kit/src/surfaces/selection-toolbar.ts`).
  *
- * Visibility rules:
- * - Shown only for non-collapsed text range selections while editable.
- * - Hidden during IME composition, during pointer drag (appears on pointerup), when selection
- *   collapses, when editor blurs (unless focus moves inside this toolbar), and when selection
- *   rect scrolls outside the visible container/viewport.
- * - Off by default on coarse touch pointers unless `config.showOnTouch === true`.
- * - Keyboard reachable via `Alt+Shift+T`; `Escape` dismisses and returns focus to the editor.
+ * - Strictly excludes any AI / "Improve" controls.
+ * - Zero external dependencies; engine-backed via `@ravz/react` hooks & `commands`.
  */
 
 import {
@@ -22,24 +18,23 @@ import {
   type ReactElement,
 } from 'react';
 import {
+  commands,
   FloatingLayer,
   useCapabilityDetails,
   useCommands,
-  useEffectiveShortcuts,
   useSchemaFeatures,
   useSelection,
   useSurfaceGeometry,
-  useUiItems,
   type PlatformShortcutHint,
   type VirtualAnchorRect,
 } from '@ravz/react';
+import { KitIcon } from '../icons/icons';
 import type { PartClassNames } from '../styles/parts';
 import { useKitTheme } from '../theme/theme';
-import type { CustomItemContext, SelectionToolbarConfig } from '../toolbar/config';
+import type { SelectionToolbarConfig } from '../toolbar/config';
 import type { BuiltInItemId } from '../toolbar/items';
-import { DEFAULT_SELECTION_TOOLBAR_ITEMS } from '../toolbar/presets';
-import { resolveToolbar, type ResolvedToolbar } from '../toolbar/resolve';
-import { KitToolbar } from '../toolbar/toolbar-ui';
+import { buildBlockTypeOptions } from '../toolbar/toolbar-ui';
+import { ColorPickerPanel } from './color-picker';
 
 /** @public */
 export interface KitSelectionToolbarProps {
@@ -57,11 +52,8 @@ export interface KitSelectionToolbarProps {
 export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactElement | null {
   const {
     config,
-    platform = 'unknown',
-    shortcuts: shortcutOverrides,
     onBuiltInAction,
     onChangeBlockType,
-    onExtensionAction,
     classNames,
     portalContainer,
   } = props;
@@ -72,14 +64,14 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
   const selection = useSelection();
   const geometry = useSurfaceGeometry();
   const { dispatch } = useCommands();
-  const extensionItems = useUiItems('selection');
-  const shortcuts = useEffectiveShortcuts(platform, shortcutOverrides);
 
   const [isDragging, setIsDragging] = useState(false);
   const [hasFocusInEditorOrToolbar, setHasFocusInEditorOrToolbar] = useState(true);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const [openPopover, setOpenPopover] = useState<'block' | 'color' | null>(null);
+  const [lastTextColor, setLastTextColor] = useState<string>('default');
+  const [lastBgColor, setLastBgColor] = useState<string>('default');
   const toolbarContainerRef = useRef<HTMLDivElement | null>(null);
-  const prevResolvedRef = useRef<ResolvedToolbar | null>(null);
 
   const enabled = config !== false && (config?.enabled ?? true);
   const showOnTouch = config !== false && Boolean(config?.showOnTouch);
@@ -91,14 +83,28 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
     return view.matchMedia('(pointer: coarse)').matches;
   }, [geometry, selection]);
 
-  // Track pointer drag on surface so selection toolbar waits until pointerup (§10.4)
+  const selectionKey =
+    selection.kind === 'range'
+      ? `${selection.anchor.blockId}:${selection.anchor.offset.value}-${selection.focus.blockId}:${selection.focus.offset.value}`
+      : '';
+
+  useEffect(() => {
+    setOpenPopover(null);
+  }, [selectionKey]);
+
   useEffect(() => {
     if (!enabled) return;
     const surf = geometry.getSurfaceElement();
     const doc = surf?.ownerDocument;
     if (!surf || !doc) return;
 
-    const onPointerDown = (): void => setIsDragging(true);
+    const onPointerDown = (ev: PointerEvent): void => {
+      if (toolbarContainerRef.current?.contains(ev.target as Node)) return;
+      setOpenPopover(null);
+      if (surf.contains(ev.target as Node)) {
+        setIsDragging(true);
+      }
+    };
     const onPointerUp = (): void => setIsDragging(false);
     const onFocusIn = (): void => setHasFocusInEditorOrToolbar(true);
     const onFocusOut = (ev: FocusEvent): void => {
@@ -107,9 +113,9 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
         return;
       }
       setHasFocusInEditorOrToolbar(false);
+      setOpenPopover(null);
     };
     const onKeyDown = (ev: KeyboardEvent): void => {
-      // Alt+Shift+T jumps focus into the floating selection toolbar (§10.4, ADR-K07)
       if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && ev.key.toLowerCase() === 't') {
         const firstBtn = toolbarContainerRef.current?.querySelector<HTMLElement>(
           'button:not([disabled]), [tabindex="0"]',
@@ -118,31 +124,34 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
           ev.preventDefault();
           firstBtn.focus();
         }
-      } else if (ev.key === 'Escape' && toolbarContainerRef.current?.contains(ev.target as Node)) {
-        ev.preventDefault();
-        setDismissedKey(selectionKey);
-        surf.focus({ preventScroll: true });
+      } else if (ev.key === 'Escape') {
+        if (openPopover !== null) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setOpenPopover(null);
+          surf.focus({ preventScroll: true });
+        } else if (selection.kind === 'range' && dismissedKey !== selectionKey) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setDismissedKey(selectionKey);
+          surf.focus({ preventScroll: true });
+        }
       }
     };
 
-    surf.addEventListener('pointerdown', onPointerDown);
+    doc.addEventListener('pointerdown', onPointerDown, true);
     doc.addEventListener('pointerup', onPointerUp, true);
     surf.addEventListener('focusin', onFocusIn);
     surf.addEventListener('focusout', onFocusOut);
     doc.addEventListener('keydown', onKeyDown, true);
     return () => {
-      surf.removeEventListener('pointerdown', onPointerDown);
+      doc.removeEventListener('pointerdown', onPointerDown, true);
       doc.removeEventListener('pointerup', onPointerUp, true);
       surf.removeEventListener('focusin', onFocusIn);
       surf.removeEventListener('focusout', onFocusOut);
       doc.removeEventListener('keydown', onKeyDown, true);
     };
-  });
-
-  const selectionKey =
-    selection.kind === 'range'
-      ? `${selection.anchor.blockId}:${selection.anchor.offset.value}-${selection.focus.blockId}:${selection.focus.offset.value}`
-      : '';
+  }, [enabled, geometry, openPopover, selection.kind, dismissedKey, selectionKey]);
 
   const shouldOpen =
     enabled &&
@@ -161,53 +170,40 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
     const surf = geometry.getSurfaceElement();
     const view = surf?.ownerDocument?.defaultView;
     const vh = view?.innerHeight ?? 768;
-    // Hide when scrolled out of viewport (§10.4)
     if (first.bottom < 0 || first.top > vh) return null;
     return first;
   }, [geometry, selection]);
 
-  const customContext = useMemo<CustomItemContext>(() => {
-    const ctx: CustomItemContext = {
-      run: (req) => dispatch(req),
-      canRun: (cmdName) => !(cmdName in capabilities.refusalReasons) && !capabilities.readOnly,
-      capabilities,
-      selection,
-      mode: capabilities.readOnly ? 'readOnly' : 'editable',
-    };
-    return Object.freeze(ctx);
-  }, [dispatch, capabilities, selection]);
-
-  const items = config && config.items ? config.items : DEFAULT_SELECTION_TOOLBAR_ITEMS;
-  const resolved = useMemo(() => {
-    const next = resolveToolbar(
-      { items, overflow: 'scroll' },
-      {
-        capabilities,
-        schemaFeatures,
-        mode: capabilities.readOnly ? 'readOnly' : 'editable',
-        size: 'wide',
-        extensionItems,
-        messages: themeCtx.messages,
-        platform,
-        shortcuts,
-        customContext,
-      },
-      prevResolvedRef.current,
-    );
-    prevResolvedRef.current = next;
-    return next;
-  }, [
-    items,
-    capabilities,
-    schemaFeatures,
-    extensionItems,
-    themeCtx.messages,
-    platform,
-    shortcuts,
-    customContext,
-  ]);
-
   if (!shouldOpen) return null;
+
+  const m = themeCtx.messages;
+  const blockOptions = buildBlockTypeOptions(schemaFeatures, capabilities, m, (bt, propsObj) => {
+    onChangeBlockType(bt, propsObj);
+    setOpenPopover(null);
+  });
+  const activeBlockOpt = blockOptions.find((o) => o.active) ?? blockOptions[0];
+
+  const markButtons: ReadonlyArray<{
+    readonly id: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code';
+    readonly icon: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code';
+    readonly label: string;
+  }> = [
+    { id: 'bold', icon: 'bold', label: m['toolbar.bold'] },
+    { id: 'italic', icon: 'italic', label: m['toolbar.italic'] },
+    { id: 'underline', icon: 'underline', label: m['toolbar.underline'] },
+    { id: 'strikethrough', icon: 'strikethrough', label: m['toolbar.strikethrough'] },
+    { id: 'code', icon: 'code', label: m['toolbar.code'] },
+  ];
+
+  const applyInlineColor = (kind: 'text' | 'bg', colorId: string): void => {
+    if (kind === 'text') setLastTextColor(colorId);
+    else setLastBgColor(colorId);
+    if (colorId === 'default') {
+      dispatch(commands.removeMark(kind === 'text' ? 'textColor' : 'highlight'));
+    } else {
+      dispatch(kind === 'text' ? commands.applyTextColor(colorId) : commands.applyHighlight(colorId));
+    }
+  };
 
   return createElement(
     FloatingLayer,
@@ -222,22 +218,135 @@ export function KitSelectionToolbar(props: KitSelectionToolbarProps): ReactEleme
       'div',
       {
         ref: toolbarContainerRef,
+        role: 'toolbar',
+        'aria-label': m['toolbar.selectionLabel'],
         className: classNames?.['selection-toolbar'],
         'data-ravz-part': 'selection-toolbar',
+        onMouseDown: (ev: { preventDefault(): void }) => ev.preventDefault(),
       },
-      createElement(KitToolbar, {
-        resolved,
-        capabilities,
-        schemaFeatures,
-        customContext,
-        onBuiltInAction,
-        onChangeBlockType,
-        onExtensionAction,
-        primaryEditorToolbar: false,
-        ariaLabel: themeCtx.messages['toolbar.selectionLabel'],
-        classNames,
-        portalContainer: portalContainer ?? themeCtx.portalContainer,
+      // Block-type switcher button
+      createElement(
+        'div',
+        { 'data-ravz-sel-group': 'true' },
+        createElement(
+          'button',
+          {
+            type: 'button',
+            'data-ravz-sel-btn': 'block-type',
+            'data-active': openPopover === 'block' ? 'true' : undefined,
+            'aria-expanded': openPopover === 'block' ? 'true' : 'false',
+            'aria-haspopup': 'menu',
+            onClick: () => setOpenPopover((p) => (p === 'block' ? null : 'block')),
+          },
+          activeBlockOpt?.label ?? m['block.paragraph'],
+          createElement(KitIcon, { name: 'chevron-down', size: 13 }),
+        ),
+        openPopover === 'block'
+          ? createElement(
+              'div',
+              { role: 'menu', 'data-ravz-part': 'selection-dropdown' },
+              ...blockOptions.map((opt) =>
+                createElement(
+                  'button',
+                  {
+                    key: opt.id,
+                    type: 'button',
+                    role: 'menuitem',
+                    disabled: opt.disabled,
+                    'data-ravz-part': 'menu-item',
+                    'data-active': opt.active ? 'true' : undefined,
+                    onClick: opt.onSelect,
+                  },
+                  createElement(
+                    'span',
+                    { 'data-ravz-menu-row': 'true' },
+                    createElement(
+                      'span',
+                      { 'data-ravz-menu-label': 'true' },
+                      opt.icon ? createElement(KitIcon, { name: opt.icon, size: 15 }) : null,
+                      opt.label,
+                    ),
+                    opt.active ? createElement(KitIcon, { name: 'check', size: 14 }) : null,
+                  ),
+                ),
+              ),
+            )
+          : null,
+      ),
+      createElement('span', { 'data-ravz-sel-sep': 'true', 'aria-hidden': 'true' }),
+      // Inline mark toggles
+      ...markButtons.map((mb) => {
+        const cov = capabilities.activeMarks.includes(mb.id)
+          ? 'full'
+          : capabilities.partialMarks.includes(mb.id)
+            ? 'partial'
+            : 'none';
+        return createElement(
+          'button',
+          {
+            key: mb.id,
+            type: 'button',
+            'aria-label': mb.label,
+            'aria-pressed': cov === 'full' ? 'true' : cov === 'partial' ? 'mixed' : 'false',
+            'data-ravz-sel-btn': mb.id,
+            'data-active': cov === 'full' ? 'true' : undefined,
+            'data-mixed': cov === 'partial' ? 'true' : undefined,
+            title: mb.label,
+            onClick: () => onBuiltInAction(mb.id),
+          },
+          createElement(KitIcon, { name: mb.icon, size: 15 }),
+        );
       }),
+      createElement('span', { 'data-ravz-sel-sep': 'true', 'aria-hidden': 'true' }),
+      // Link toggle
+      createElement(
+        'button',
+        {
+          type: 'button',
+          'aria-label': m['toolbar.link'],
+          'aria-pressed': capabilities.activeLink ? 'true' : 'false',
+          'data-ravz-sel-btn': 'link',
+          'data-active': capabilities.activeLink ? 'true' : undefined,
+          title: m['toolbar.link'],
+          onClick: () => {
+            setOpenPopover(null);
+            onBuiltInAction('link');
+          },
+        },
+        createElement(KitIcon, { name: 'link', size: 15 }),
+      ),
+      // Text & Highlight Color Swatch Picker
+      createElement(
+        'div',
+        { 'data-ravz-sel-group': 'true' },
+        createElement(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Text and highlight color',
+            'aria-expanded': openPopover === 'color' ? 'true' : 'false',
+            'aria-haspopup': 'dialog',
+            'data-ravz-sel-btn': 'color',
+            'data-active': openPopover === 'color' ? 'true' : undefined,
+            title: 'Text and highlight color',
+            onClick: () => setOpenPopover((p) => (p === 'color' ? null : 'color')),
+          },
+          createElement('span', { 'data-ravz-sel-color-a': 'true' }, 'A'),
+          createElement(KitIcon, { name: 'chevron-down', size: 12 }),
+        ),
+        openPopover === 'color'
+          ? createElement(
+              'div',
+              { 'data-ravz-popover-anchor': 'true' },
+              createElement(ColorPickerPanel, {
+                activeTextColor: lastTextColor,
+                activeBgColor: lastBgColor,
+                onSelectTextColor: (id: string) => applyInlineColor('text', id),
+                onSelectBgColor: (id: string) => applyInlineColor('bg', id),
+              }),
+            )
+          : null,
+      ),
     ),
   );
 }
