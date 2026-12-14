@@ -45,6 +45,11 @@ pub struct DerivedTableGrid {
     pub has_header_row: bool,
     pub degraded_fallback: bool,
     pub rows: Vec<DerivedTableRow>,
+    pub column_widths: Vec<u32>,
+    pub column_alignments: Vec<String>,
+    pub column_valignments: Vec<String>,
+    pub column_colors: Vec<String>,
+    pub row_colors: Vec<String>,
 }
 
 /// Derives [`DerivedTableGrid`] from a `PropertyMatrix` block (`core.table`).
@@ -116,6 +121,30 @@ pub fn derive_property_matrix_table(block: &Block) -> (DerivedTableGrid, Option<
             }
 
             if valid {
+                let col_usize = usize::try_from(cols).unwrap_or(0);
+                let row_usize = parsed_rows.len();
+                let column_widths = match block.properties.get("column_widths") {
+                    Some(PropertyValue::List(list)) if list.len() == col_usize => list
+                        .iter()
+                        .filter_map(|v| match v {
+                            PropertyValue::Int(n) => u32::try_from(*n).ok(),
+                            _ => None,
+                        })
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                let extract_str_list = |key: &str, expected: usize| -> Vec<String> {
+                    match block.properties.get(key) {
+                        Some(PropertyValue::List(list)) if list.len() == expected => list
+                            .iter()
+                            .filter_map(|v| match v {
+                                PropertyValue::String(s) => Some(s.clone()),
+                                _ => None,
+                            })
+                            .collect(),
+                        _ => Vec::new(),
+                    }
+                };
                 return (
                     DerivedTableGrid {
                         row_count,
@@ -123,6 +152,11 @@ pub fn derive_property_matrix_table(block: &Block) -> (DerivedTableGrid, Option<
                         has_header_row,
                         degraded_fallback: false,
                         rows: parsed_rows,
+                        column_widths,
+                        column_alignments: extract_str_list("column_alignments", col_usize),
+                        column_valignments: extract_str_list("column_valignments", col_usize),
+                        column_colors: extract_str_list("column_colors", col_usize),
+                        row_colors: extract_str_list("row_colors", row_usize),
                     },
                     None,
                 );
@@ -190,6 +224,11 @@ pub fn derive_property_matrix_table(block: &Block) -> (DerivedTableGrid, Option<
             has_header_row: false,
             degraded_fallback: true,
             rows,
+            column_widths: Vec::new(),
+            column_alignments: Vec::new(),
+            column_valignments: Vec::new(),
+            column_colors: Vec::new(),
+            row_colors: Vec::new(),
         },
         Some(diag),
     )

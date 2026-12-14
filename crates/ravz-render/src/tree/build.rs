@@ -573,6 +573,22 @@ fn build_single_block_node(
             attrs.insert(mapping.attr_key, val);
         }
     }
+    if let Some(ravz_doc::PropertyValue::String(tc)) = block.properties.get("text_color") {
+        if !tc.is_empty() {
+            attrs.insert(
+                AttrKey::BlockTextColor,
+                AttrValue::BoundedText(truncate_utf8(tc, 32)),
+            );
+        }
+    }
+    if let Some(ravz_doc::PropertyValue::String(bg)) = block.properties.get("background_color") {
+        if !bg.is_empty() {
+            attrs.insert(
+                AttrKey::BlockBackgroundColor,
+                AttrValue::BoundedText(truncate_utf8(bg, 32)),
+            );
+        }
+    }
 
     let content = match spec.content_mapping {
         ContentMapping::None => Content::None,
@@ -1343,7 +1359,37 @@ pub(crate) fn encode_table_grid_json(
                 }
                 out.push_str("]}");
             }
-            out.push_str("]}");
+            out.push(']');
+            if !grid.column_widths.is_empty() {
+                out.push_str(",\"columnWidths\":[");
+                for (i, w) in grid.column_widths.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&w.to_string());
+                }
+                out.push(']');
+            }
+            for (field, vals) in [
+                ("columnAlignments", &grid.column_alignments),
+                ("columnValignments", &grid.column_valignments),
+                ("columnColors", &grid.column_colors),
+                ("rowColors", &grid.row_colors),
+            ] {
+                if !vals.is_empty() {
+                    out.push_str(",\"");
+                    out.push_str(field);
+                    out.push_str("\":[");
+                    for (i, v) in vals.iter().enumerate() {
+                        if i > 0 {
+                            out.push(',');
+                        }
+                        push_escaped_json_str(out, v);
+                    }
+                    out.push(']');
+                }
+            }
+            out.push('}');
         }
     }
 }
