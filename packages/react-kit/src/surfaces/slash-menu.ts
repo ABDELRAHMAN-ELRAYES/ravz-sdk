@@ -136,24 +136,65 @@ export function SlashMenu(props: SlashMenuProps): ReactElement | null {
   });
 
   const [dismissedTriggerKey, setDismissedTriggerKey] = useState<string | null>(null);
+  const [directPickerBlockId, setDirectPickerBlockId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const listboxId = useId();
+
+  // Direct new-block picker opened by `+` button without inserting literal `'/'`
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const doc = geometry.getSurfaceElement()?.ownerDocument ?? document;
+    const onOpenPicker = (ev: Event): void => {
+      const surf = geometry.getSurfaceElement();
+      if (surf && ev.target && ev.target !== surf && !surf.contains(ev.target as Node)) return;
+      const bid = (ev as CustomEvent<{ blockId?: string }>).detail?.blockId;
+      if (bid) {
+        setDismissedTriggerKey(null);
+        setDirectPickerBlockId(bid);
+      }
+    };
+    doc.addEventListener('ravz:open-block-picker', onOpenPicker);
+    return () => doc.removeEventListener('ravz:open-block-picker', onOpenPicker);
+  }, [geometry]);
+
+  // Dismiss direct picker if user moves collapsed caret to a different block
+  useEffect(() => {
+    if (!directPickerBlockId) return;
+    if (selection.kind === 'collapsed' && selection.position.blockId !== directPickerBlockId) {
+      setDirectPickerBlockId(null);
+    }
+  }, [directPickerBlockId, selection]);
 
   const trigger: SlashTriggerMatch | null = useMemo(() => {
     if (
       !enabled ||
       capabilities.readOnly ||
       capabilities.isComposing ||
-      capabilities.activeBlockType === 'core.code' ||
-      selection.kind !== 'collapsed' ||
-      activeBlockText === null
+      capabilities.activeBlockType === 'core.code'
     ) {
       return null;
     }
+    if (directPickerBlockId) {
+      const text = activeBlockText ?? '';
+      if (/\s/.test(text)) return null;
+      const offsetVal =
+        selection.kind === 'collapsed' && selection.position.blockId === directPickerBlockId
+          ? selection.position.offset.value
+          : text.length;
+      return {
+        blockId: directPickerBlockId,
+        slashStartUtf16: 0,
+        slashEndUtf16: offsetVal,
+        query: text,
+      };
+    }
+    if (selection.kind !== 'collapsed' || activeBlockText === null) {
+      return null;
+    }
     return matchSlashTrigger(activeBlockText, selection.position.offset.value, selection.position.blockId);
-  }, [enabled, capabilities.readOnly, capabilities.isComposing, capabilities.activeBlockType, selection, activeBlockText]);
+  }, [enabled, capabilities.readOnly, capabilities.isComposing, capabilities.activeBlockType, selection, activeBlockText, directPickerBlockId]);
 
-  const triggerKey = trigger ? `${trigger.blockId}:${trigger.slashStartUtf16}` : null;
+  const triggerKey = trigger ? `${trigger.blockId}:${trigger.slashStartUtf16}:${directPickerBlockId ? 'direct' : 'slash'}` : null;
   const isOpen = trigger !== null && triggerKey !== dismissedTriggerKey;
 
   const allItems = useMemo<SlashMenuItem[]>(() => {
@@ -222,42 +263,47 @@ export function SlashMenu(props: SlashMenuProps): ReactElement | null {
   const executeItem = useCallback(
     (item: SlashMenuItem) => {
       if (!trigger) return;
+      const isDirectEmpty =
+        directPickerBlockId === trigger.blockId && trigger.slashStartUtf16 === 0 && trigger.slashEndUtf16 === 0;
+      setDirectPickerBlockId(null);
+
       if (item.id === 'image' && onRequestImage) {
-        // Strip `/query` then open image dialog
-        dispatch(
-          commands.executeSlashCommand({
-            blockId: trigger.blockId,
-            slashStartUtf16: trigger.slashStartUtf16,
-            slashEndUtf16: trigger.slashEndUtf16,
-            blockType: 'core.paragraph',
-          }),
-        );
+        if (!isDirectEmpty) {
+          dispatch(
+            commands.executeSlashCommand({
+              blockId: trigger.blockId,
+              slashStartUtf16: trigger.slashStartUtf16,
+              slashEndUtf16: trigger.slashEndUtf16,
+              blockType: 'core.paragraph',
+            }),
+          );
+        }
         onRequestImage();
         return;
       }
       if (item.id === 'table') {
-        // Instant 1-click neutral 3x3 table with clean empty cells
+        const tableProps = {
+          columns: 3,
+          has_header_row: false,
+          rows: [
+            ['', '', ''],
+            ['', '', ''],
+            ['', '', ''],
+          ],
+        };
         dispatch(
           commands.executeSlashCommand({
             blockId: trigger.blockId,
             slashStartUtf16: trigger.slashStartUtf16,
             slashEndUtf16: trigger.slashEndUtf16,
             blockType: 'core.table',
-            properties: {
-              columns: 3,
-              has_header_row: false,
-              rows: [
-                ['', '', ''],
-                ['', '', ''],
-                ['', '', ''],
-              ],
-            },
+            properties: tableProps,
           }),
         );
         setDismissedTriggerKey(null);
         return;
       }
-      // Single-transaction ExecuteSlashCommand (`§10.8`)
+      // Single-transaction ExecuteSlashCommand (`§10.8`) — handles both `/` replacement and direct-empty `ReplaceBlock`
       dispatch(
         commands.executeSlashCommand({
           blockId: trigger.blockId,
@@ -270,7 +316,7 @@ export function SlashMenu(props: SlashMenuProps): ReactElement | null {
       );
       setDismissedTriggerKey(null);
     },
-    [trigger, dispatch, onRequestImage, onRequestTable],
+    [trigger, directPickerBlockId, dispatch, onRequestImage, onRequestTable],
   );
 
   // Notify siblings (e.g., BlockMenu) when SlashMenu opens so menus never overlap
@@ -281,16 +327,18 @@ export function SlashMenu(props: SlashMenuProps): ReactElement | null {
     surf.dispatchEvent(new CustomEvent('ravz:slash-open'));
   }, [isOpen, geometry]);
 
-  // Intercept ArrowDown / ArrowUp / Enter / Tab / Escape on surface while SlashMenu is open
+  // Intercept ArrowDown / ArrowUp / Enter / Tab / Escape on document while SlashMenu is open
   useEffect(() => {
     if (!isOpen) return;
     const surf = geometry.getSurfaceElement();
-    if (!surf) return;
+    const doc = surf?.ownerDocument;
+    if (!surf || !doc) return;
     const onKeyDown = (ev: KeyboardEvent): void => {
       if (ev.isComposing) return;
       if (ev.key === 'Escape') {
         ev.preventDefault();
         ev.stopPropagation();
+        setDirectPickerBlockId(null);
         setDismissedTriggerKey(triggerKey);
         return;
       }
@@ -312,13 +360,24 @@ export function SlashMenu(props: SlashMenuProps): ReactElement | null {
         }
       }
     };
-    surf.addEventListener('keydown', onKeyDown, true);
-    return () => surf.removeEventListener('keydown', onKeyDown, true);
-  }, [isOpen, filtered, activeIndex, executeItem, geometry, triggerKey]);
+    const onDocPointerDown = (ev: Event): void => {
+      const t = ev.target as Element | null;
+      if (t?.closest?.(`[id="${listboxId}"]`)) return;
+      setDirectPickerBlockId(null);
+      setDismissedTriggerKey(triggerKey);
+    };
+    doc.addEventListener('keydown', onKeyDown, true);
+    doc.addEventListener('pointerdown', onDocPointerDown, true);
+    return () => {
+      doc.removeEventListener('keydown', onKeyDown, true);
+      doc.removeEventListener('pointerdown', onDocPointerDown, true);
+    };
+  }, [isOpen, filtered, activeIndex, executeItem, geometry, triggerKey, listboxId]);
 
   if (!isOpen) return null;
 
-  const getAnchorRect = (): VirtualAnchorRect | null => geometry.getCaretRect();
+  const getAnchorRect = (): VirtualAnchorRect | null =>
+    geometry.getCaretRect() ?? (trigger ? geometry.getBlockRect(trigger.blockId) : null);
   const countAnnouncement = formatSlashResultCount(themeCtx.messages, filtered.length, themeCtx.locale);
 
   return createElement(

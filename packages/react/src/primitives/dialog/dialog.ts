@@ -29,6 +29,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { RavzInternalContext } from '../../provider/provider';
+import { registerEscapeLayer } from '../internal/escape-stack';
 import { defaultDialogFocusTrapAdapter } from '../internal/overlay-adapters';
 import {
   composeEventHandlers,
@@ -196,8 +197,12 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
         }
       };
       doc.addEventListener('pointerdown', onDocPointerDown, true);
+      const releaseEscape = registerEscapeLayer(doc, () => {
+        ctx.setOpen(false);
+      });
 
       return () => {
+        releaseEscape();
         doc.removeEventListener('pointerdown', onDocPointerDown, true);
         releaseInert();
       };
